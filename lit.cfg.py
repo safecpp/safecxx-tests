@@ -164,3 +164,12 @@ for env_var, name, feature, subst in (
         config.substitutions.append((subst, compiler))
     else:
         lit_config.note("%s not found; %s tests will be UNSUPPORTED" % (name, feature))
+
+# The applications under apps/ are separate checkouts that this repository
+# does not track. A test of one requires the feature app-<directory name>,
+# and is UNSUPPORTED when the checkout is absent.
+apps_dir = os.path.join(os.path.dirname(config.test_source_root), "apps")
+if os.path.isdir(apps_dir):
+    for app in sorted(os.listdir(apps_dir)):
+        if os.path.isdir(os.path.join(apps_dir, app)):
+            config.available_features.add("app-" + app)

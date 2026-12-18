@@ -2,7 +2,7 @@
 // serializes through std2 types, and the legacy json11 API (json11.cpp)
 // wraps it. This file drives the core directly in safe code; the second
 // program is json11's own test, which uses the legacy API.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, app-json11
 // RUN: %safecxx -std=c++20 -O -I %S/../../apps/json11 %s %S/../../apps/json11/core.cpp -lstdc++ -lm -fno-exceptions -o %t
 // RUN: %t | FileCheck %s
 // RUN: %safecxx -std=c++20 -O -Wno-unqualified-std-cast-call %S/../../apps/json11/json11.cpp %S/../../apps/json11/core.cpp %S/../../apps/json11/test.cpp -lstdc++ -lm -fno-rtti -fno-exceptions -o %t.legacy
