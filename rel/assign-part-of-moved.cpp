@@ -1,0 +1,58 @@
+// Assigning to a member that has a destructor, in an object that was
+// relocated as a whole, is a use of the uninitialized object, as in Rust
+// ("assign to part of moved value"): the assignment would destroy the
+// member's old value, which the relocation gave to another object. A member
+// that was itself relocated out of an object whose other members are still
+// initialized can be assigned again. Members without a destructor can be
+// assigned one at a time (Rust rejects that too; here it is how a trivially
+// default-constructed object is filled in), and only the members assigned
+// can be read.
+// Found by the differential test against rustc (test/tools/borrow-diff.py).
+// REQUIRES: safecxx
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
+
+#feature on safety
+#include <std2.h>
+
+struct S { int a; int b; };
+struct T { std2::string a; int b; };
+
+int whole_then_trivial_member() safe {
+  S s{1, 2}; // expected-note {{'s' declared here}}
+  S t = rel s;
+  s.a = 9;
+  int n = s.a + t.a;
+  return n + s.b; // expected-error {{cannot use uninitialized object 's.b' of type 'int'}}
+}
+
+int whole_then_class_member() safe {
+  T s{std2::string("x"), 2}; // expected-note {{'s' declared here}}
+  T t = rel s;
+  s.a = std2::string("y"); // expected-error {{cannot use uninitialized object 's' of type 'T'}}
+  return t.b;
+}
+
+int in_one_branch(bool c) safe {
+  T s{std2::string("x"), 2}; // expected-note {{'s' declared here}}
+  if (c) { T t = rel s; }
+  s.a = std2::string("y"); // expected-error {{cannot use potentially uninitialized object 's' of type 'T'}}
+  return 0;
+}
+
+// The object as a whole can be given a new value, and then its members
+// assigned.
+int reinitialized() safe {
+  S s{1, 2};
+  S t = rel s;
+  s = S{3, 4};
+  s.a = 9;
+  return s.a + s.b + t.a;
+}
+
+// A member relocated out on its own is put back by an assignment.
+std::size_t member_put_back() safe {
+  T s{std2::string("x"), 2};
+  std2::string taken = rel s.a;
+  s.a = std2::string("yz");
+  return s.a.size() + taken.size();
+}
