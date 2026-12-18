@@ -229,8 +229,6 @@ class UpstreamFormat(lit.formats.base.TestFormat):
         os.makedirs(tmp_dir, exist_ok=True)
 
         flags = ["-std=c++20", "-include", CIRCLE_PRELUDE, "-I", os.path.dirname(src)]
-        if rel.startswith("libsafecxx/"):
-            flags.append("-DLIBSAFECXX_PANIC_THROWS")
         flags += self.extra_flags
 
         if kind in ("compile", "fail"):

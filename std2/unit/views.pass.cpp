@@ -1,0 +1,131 @@
+// std2::views (transform, filter, enumerate, take, drop) and
+// the consuming functions (fold_left, count, any_of, all_of, none_of,
+// to_vector); iteration of deque, and of a map's keys and values.
+// REQUIRES: safecxx, asan
+// RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
+// RUN: %t
+
+#include "Inputs/check.h"
+
+#feature on safety
+
+using sv = std2::string_view;
+namespace views = std2::views;
+
+std2::vector<int> numbers(int n) safe {
+  std2::vector<int> v{};
+  for (int i = 1; i <= n; ++i) mut v.push_back(i);
+  return rel v;
+}
+
+void adaptors() safe {
+  std2::vector<int> v = numbers(6);
+
+  // transform, in a ranged-for.
+  int sum = 0;
+  for (int x : views::transform(v.iter(), [](const int^ x) safe -> int { return *x * 10; }))
+    sum += x;
+  CHECK_EQ(sum, 210);
+
+  // filter keeps the borrows.
+  std2::vector<const int^> even =
+      std2::to_vector(views::filter(v.iter(), [](const int^ const^ x) safe -> bool { return **x % 2 == 0; }));
+  CHECK_EQ(even.size(), 3u);
+  CHECK_EQ(*even[0], 2);
+  CHECK_EQ(*even[2], 6);
+
+  // Chained: the squares of the odd numbers.
+  std2::vector<int> squares = std2::to_vector(views::transform(
+      views::filter(v.iter(), [](const int^ const^ x) safe -> bool { return **x % 2 == 1; }),
+      [](const int^ x) safe -> int { return *x * *x; }));
+  CHECK_EQ(squares.size(), 3u);
+  CHECK_EQ(squares[0], 1);
+  CHECK_EQ(squares[1], 9);
+  CHECK_EQ(squares[2], 25);
+
+  // enumerate.
+  std::size_t positions = 0;
+  for (std2::pair<std::size_t, const int^> p : views::enumerate(v.iter())) {
+    CHECK_EQ(static_cast<int>(p.first) + 1, *p.second);
+    positions += p.first;
+  }
+  CHECK_EQ(positions, 15u);
+
+  // take and drop.
+  CHECK_EQ(std2::count(views::take(v.iter(), 4)), 4u);
+  CHECK_EQ(std2::count(views::take(v.iter(), 100)), 6u);
+  CHECK_EQ(std2::count(views::take(v.iter(), 0)), 0u);
+  CHECK_EQ(std2::count(views::drop(v.iter(), 2)), 4u);
+  CHECK_EQ(std2::count(views::drop(v.iter(), 100)), 0u);
+  std2::vector<const int^> middle = std2::to_vector(views::take(views::drop(v.iter(), 1), 2));
+  CHECK_EQ(middle.size(), 2u);
+  CHECK_EQ(*middle[0], 2);
+  CHECK_EQ(*middle[1], 3);
+}
+
+void consumers() safe {
+  std2::vector<int> v = numbers(5);
+  int total = std2::fold_left(v.iter(), 0, [](int acc, const int^ x) safe -> int { return acc + *x; });
+  CHECK_EQ(total, 15);
+  std2::string joined = std2::fold_left(v.iter(), std2::string(),
+      [](std2::string acc, const int^ x) safe -> std2::string {
+        mut acc.append(std2::to_string(*x).str());
+        return rel acc;
+      });
+  CHECK(joined.str() == sv("12345"));
+
+  CHECK(std2::any_of(v.iter(), [](const int^ x) safe -> bool { return *x == 3; }));
+  CHECK(!std2::any_of(v.iter(), [](const int^ x) safe -> bool { return *x == 9; }));
+  CHECK(std2::all_of(v.iter(), [](const int^ x) safe -> bool { return *x > 0; }));
+  CHECK(!std2::all_of(v.iter(), [](const int^ x) safe -> bool { return *x > 1; }));
+  CHECK(std2::none_of(v.iter(), [](const int^ x) safe -> bool { return *x > 5; }));
+
+  std2::vector<int> empty{};
+  CHECK_EQ(std2::count(empty.iter()), 0u);
+  CHECK(std2::all_of(empty.iter(), [](const int^ x) safe -> bool { return false; }));
+  CHECK(!std2::any_of(empty.iter(), [](const int^ x) safe -> bool { return true; }));
+
+  // Over a string's pieces and characters.
+  CHECK_EQ(std2::count(sv("a,b,c").split(sv(","))), 3u);
+  std2::vector<std2::string> upper = std2::to_vector(views::transform(
+      sv("ab,cd").split(sv(",")),
+      [](sv piece) safe -> std2::string { std2::string s(piece); return s.to_upper(); }));
+  CHECK_EQ(upper.size(), 2u);
+  CHECK(upper[1].str() == sv("CD"));
+}
+
+void containers() safe {
+  std2::deque<std2::string> d{};
+  mut d.push_back(std2::string("b"));
+  mut d.push_back(std2::string("c"));
+  mut d.push_front(std2::string("a"));
+  std2::string all{};
+  for (const std2::string^ s : d.iter()) mut all.append(s.str());
+  CHECK(all.str() == sv("abc"));
+  CHECK_EQ(std2::count(d.iter()), 3u);
+
+  std2::map<int, std2::string> m{};
+  mut m.insert(2, std2::string("two"));
+  mut m.insert(1, std2::string("one"));
+  mut m.insert(3, std2::string("three"));
+  int keys = 0;
+  for (const int^ k : m.keys()) keys = keys * 10 + *k;
+  CHECK_EQ(keys, 123);
+  std2::string values{};
+  for (const std2::string^ v : m.values()) mut values.append(v.str());
+  CHECK(values.str() == sv("onetwothree"));
+  CHECK_EQ(std2::count(m.keys()), 3u);
+
+  std2::unordered_map<int, int> um{};
+  for (int i = 1; i <= 10; ++i) mut um.insert(i, i * i);
+  int key_sum = std2::fold_left(um.keys(), 0, [](int acc, const int^ k) safe -> int { return acc + *k; });
+  CHECK_EQ(key_sum, 55);
+}
+
+int main() safe {
+  adaptors();
+  consumers();
+  containers();
+  CHECK_EQ(unit::live(), 0);
+  return 0;
+}

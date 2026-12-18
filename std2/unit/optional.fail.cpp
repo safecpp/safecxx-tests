@@ -42,9 +42,9 @@ void fine() safe {
 }
 
 // Diagnostics reported inside the header, at any line of it.
-// expected-error@std2.h:* 1 {{calling 'operator()', which is not 'safe', is unsafe in a safe context}}
-// expected-error@std2.h:* 7 {{calling a function that is not 'safe' is unsafe in a safe context}}
-// expected-note@std2.h:* 1 {{because 'FnMut<}}
-// expected-note@std2.h:* 1 {{because 'safe(mut f(^args))' evaluated to false}}
-// expected-note@std2.h:* 1 {{candidate template ignored: constraints not satisfied [with P =}}
-// expected-note@std2.h:* 8 {{wrap the statement in an 'unsafe' block}}
+// expected-error@std2/core.h:* 1 {{calling 'operator()', which is not 'safe', is unsafe in a safe context}}
+// expected-error@std2/core.h:* 7 {{calling a function that is not 'safe' is unsafe in a safe context}}
+// expected-note@std2/core.h:* 1 {{because 'FnMut<}}
+// expected-note@std2/core.h:* 1 {{because 'safe(mut f(^args))' evaluated to false}}
+// expected-note@std2/core.h:* 1 {{candidate template ignored: constraints not satisfied [with P =}}
+// expected-note@std2/core.h:* 8 {{wrap the statement in an 'unsafe' block}}

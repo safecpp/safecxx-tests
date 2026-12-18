@@ -1,7 +1,7 @@
 // What std2's containers require of their element and key types, and of
 // the callables passed to them: a container of mutable borrows has no copy,
 // a copy must be written `cpy`, map::for_each takes only a safe callable,
-// the key of a map or set needs `<`, and the key of an unordered_map needs
+// the key of a map or set needs `<` or an ordered impl, and the key of an unordered_map needs
 // a std2::hash, which it has through a specialization or a hashable impl.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
@@ -80,16 +80,19 @@ void map_key_needs_less() safe {
 }
 
 // Diagnostics reported inside the header, at any line of it.
-// expected-error@std2.h:* 1 {{no matching function for call to object of type 'hash<equal_only>'}}
-// expected-error@std2.h:* 2 {{invalid operands to binary expression ('const plain' and 'const plain')}}
-// expected-note@std2.h:* 6 {{because 'is_clone_v<int ^>' evaluated to false}}
-// expected-note@std2.h:* 1 {{because 'safe(g(k, v))' evaluated to false}}
-// expected-note@std2.h:* 1 {{because 'safe(g(k, v))' would be invalid: no matching function for call to object of type '}}
-// expected-note@std2.h:* 6 {{candidate constructor not viable: constraints not satisfied}}
-// expected-note@std2.h:* 6 {{candidate constructor not viable: requires 0 arguments, but 1 was provided}}
-// expected-note@std2.h:* 2 {{candidate template ignored: constraints not satisfied [with F =}}
-// expected-note@std2.h:* 1 {{in instantiation of member function 'std2::map<plain, int>::found' requested here}}
-// expected-note@std2.h:* 1 {{in instantiation of member function 'std2::map<plain, int>::lower_bound' requested here}}
-// expected-note@std2.h:* 1 {{in instantiation of member function 'std2::unordered_map<equal_only, int>::bucket_of' requested here}}
-// expected-note@std2.h:* 1 {{candidate function not viable: constraints not satisfied}}
-// expected-note@std2.h:* 1 {{because 'impl<equal_only, hashable>' evaluated to false}}
+// expected-error@std2/core.h:* 1 {{no matching function for call to object of type 'hash<equal_only>'}}
+// expected-error@std2/core.h:* 1 {{invalid operands to binary expression ('const plain' and 'const plain')}}
+// expected-error@std2/core.h:* 1 {{no matching function for call to 'less_than'}}
+// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::detail::less_than<plain>' requested here}}
+// expected-note@std2/core.h:* 1 {{candidate template ignored: substitution failure [with T = plain]}}
+// expected-note@std2/core.h:* 6 {{because 'is_clone_v<int ^>' evaluated to false}}
+// expected-note@std2/core.h:* 1 {{because 'safe(g(k, v))' evaluated to false}}
+// expected-note@std2/core.h:* 1 {{because 'safe(g(k, v))' would be invalid: no matching function for call to object of type '}}
+// expected-note@std2/core.h:* 6 {{candidate constructor not viable: constraints not satisfied}}
+// expected-note@std2/core.h:* 6 {{candidate constructor not viable: requires 0 arguments, but 1 was provided}}
+// expected-note@std2/core.h:* 2 {{candidate template ignored: constraints not satisfied [with F =}}
+// expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::map<plain, int>::found' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::map<plain, int>::lower_bound' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::unordered_map<equal_only, int>::bucket_of' requested here}}
+// expected-note@std2/core.h:* 1 {{candidate function not viable: constraints not satisfied}}
+// expected-note@std2/core.h:* 1 {{because 'impl<equal_only, hashable>' evaluated to false}}
