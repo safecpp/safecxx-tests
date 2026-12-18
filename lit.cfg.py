@@ -1,0 +1,166 @@
+# lit configuration for the Safe C++ conformance tests.
+#
+# Substitutions:
+#   %circle   - Circle compiler (third_party/circle/circle, or $CIRCLE).
+#   %safecxx  - the Safe C++ Clang fork under development ($SAFECXX,
+#               --param safecxx=PATH, or build/llvm-clang/bin/clang when it has
+#               been built). Tests that use it declare "REQUIRES: safecxx"
+#               and report UNSUPPORTED until one of these exists.
+#
+# Run from the repository root:  lit -v test
+
+import glob
+import os
+import resource
+import shlex
+import shutil
+import subprocess
+import sys
+
+import lit.formats
+
+# No core files: an assertion failure in the development compiler would
+# otherwise dump a multi-gigabyte core per crashing test. Child processes
+# inherit the limit from the lit process.
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+config.name = "SafeCxx"
+config.test_format = lit.formats.ShTest(execute_external=False)
+config.suffixes = [".cpp", ".test"]
+config.excludes = ["Inputs"]
+
+repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+config.test_source_root = os.path.dirname(os.path.abspath(__file__))
+config.test_exec_root = os.path.join(repo_root, "build", "test")
+
+# Forward the environment variables the tools need.
+for var in ("PATH", "HOME", "TMPDIR", "LD_LIBRARY_PATH"):
+    if var in os.environ:
+        config.environment[var] = os.environ[var]
+
+filecheck = lit_config.params.get("filecheck") or shutil.which("FileCheck")
+if not filecheck:
+    lit_config.fatal("FileCheck not found; install LLVM tools or pass --param filecheck=PATH")
+# Tests run in their own directories, so a relative path would not resolve.
+filecheck = os.path.abspath(filecheck)
+config.substitutions.append(("FileCheck", filecheck))
+
+circle = (
+    lit_config.params.get("circle")
+    or os.environ.get("CIRCLE")
+    or os.path.join(repo_root, "third_party", "circle", "circle")
+)
+if os.access(circle, os.X_OK):
+    config.available_features.add("circle")
+    config.substitutions.append(("%circle", circle))
+else:
+    lit_config.note("Circle not found at %s; circle tests will be UNSUPPORTED" % circle)
+
+safecxx = lit_config.params.get("safecxx") or os.environ.get("SAFECXX")
+if not safecxx:
+    # The fork's build directory, when it has been built.
+    built = os.path.join(repo_root, "build", "llvm-clang", "bin", "clang")
+    if os.access(built, os.X_OK):
+        safecxx = built
+if safecxx:
+    safecxx = os.path.abspath(safecxx)
+config.safecxx = safecxx
+if safecxx:
+    if not os.access(safecxx, os.X_OK):
+        lit_config.fatal("safecxx compiler is not executable: %s" % safecxx)
+    config.available_features.add("safecxx")
+    config.substitutions.append(("%safecxx", safecxx))
+    # std2.h ships with the compiler's resource headers, so tests include
+    # <std2.h> with no include path.
+    try:
+        resource_dir = subprocess.check_output(
+            [safecxx, "-print-resource-dir"], text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        resource_dir = ""
+    # The migration tools built with the fork, next to it:
+    #   %clang_tidy (feature clang-tidy) and %clangd (feature clangd).
+    for tool in ("clang-tidy", "clangd"):
+        path = os.path.join(os.path.dirname(safecxx), tool)
+        if os.access(path, os.X_OK):
+            config.available_features.add(tool)
+            config.substitutions.append(("%" + tool.replace("-", "_"), path))
+    #   %llvm_ar, the archiver built with the fork.
+    llvm_ar = os.path.join(os.path.dirname(safecxx), "llvm-ar")
+    if os.access(llvm_ar, os.X_OK):
+        config.available_features.add("llvm-ar")
+        config.substitutions.append(("%llvm_ar", llvm_ar))
+    # Feature asan: the fork's resource directory has the AddressSanitizer
+    # runtime (compiler-rt built with LLVM_ENABLE_RUNTIMES=compiler-rt).
+    if resource_dir and glob.glob(os.path.join(resource_dir, "lib", "*", "libclang_rt.asan.a")):
+        config.available_features.add("asan")
+    # Feature tsan: the ThreadSanitizer runtime (COMPILER_RT_SANITIZERS_TO_BUILD
+    # includes tsan).
+    if resource_dir and glob.glob(os.path.join(resource_dir, "lib", "*", "libclang_rt.tsan.a")):
+        config.available_features.add("tsan")
+else:
+    lit_config.note("SAFECXX not set; Safe C++ compiler tests will be UNSUPPORTED")
+
+# The adapter kit generator in the fork (%adapter_kit), and cargo (feature
+# cargo) for building the Rust crate it writes.
+config.substitutions.append(
+    ("%adapter_kit", shlex.quote(sys.executable) + " " + os.path.join(
+        repo_root, "llvm-project", "clang", "utils", "safecxx-adapter-kit",
+        "safecxx_adapter_kit.py")))
+cargo = shutil.which("cargo", path=config.environment.get("PATH"))
+if cargo:
+    config.available_features.add("cargo")
+    config.substitutions.append(("%cargo", cargo))
+for var in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
+    if var in os.environ:
+        config.environment[var] = os.environ[var]
+
+# Probe which parts of the dialect the compiler implements, and expose each as
+# a feature (safecxx-safe, safecxx-borrow, safecxx-borrowck, ...) so tests for
+# later phases are UNSUPPORTED rather than failing until those phases land.
+sys.path.insert(0, os.path.join(config.test_source_root, "upstream"))
+import safecxx_upstream  # noqa: E402
+
+config.safecxx_capabilities = safecxx_upstream.probe_capabilities(
+    safecxx,
+    shlex.split(lit_config.params.get("safecxx_flags", "")),
+)
+for cap in config.safecxx_capabilities:
+    config.available_features.add("safecxx-" + cap)
+if safecxx:
+    lit_config.note("Safe C++ capabilities: %s" % (", ".join(sorted(config.safecxx_capabilities)) or "none"))
+
+# The fork's resource headers in the source tree (safecxx_compat.h), for
+# tests that compile with other compilers. Not named %safecxx_..., because
+# lit would substitute the %safecxx prefix first.
+config.substitutions.append(
+    ("%compat_headers", os.path.join(repo_root, "llvm-project", "clang", "lib", "Headers")))
+
+# System compilers, for checking that code using the compatibility macros
+# builds without the fork. Real binaries are preferred over ccache wrappers.
+#   %system_gxx     - GCC (feature system-gxx); $SYSTEM_GXX overrides
+#   %system_clangxx - an upstream Clang (feature system-clangxx); $SYSTEM_CLANGXX
+#                     overrides. Never the fork itself.
+def find_system_compiler(env_var, name):
+    path = os.environ.get(env_var)
+    if not path:
+        for candidate in (os.path.join("/usr/bin", name), shutil.which(name)):
+            if candidate and os.access(candidate, os.X_OK):
+                path = candidate
+                break
+    if not path:
+        return None
+    if safecxx and os.path.realpath(path) == os.path.realpath(safecxx):
+        return None
+    return path
+
+config.environment["CCACHE_DISABLE"] = "1"
+for env_var, name, feature, subst in (
+    ("SYSTEM_GXX", "g++", "system-gxx", "%system_gxx"),
+    ("SYSTEM_CLANGXX", "clang++", "system-clangxx", "%system_clangxx"),
+):
+    compiler = find_system_compiler(env_var, name)
+    if compiler:
+        config.available_features.add(feature)
+        config.substitutions.append((subst, compiler))
+    else:
+        lit_config.note("%s not found; %s tests will be UNSUPPORTED" % (name, feature))

@@ -1,0 +1,10 @@
+---
+Name: mylib
+Namespaces:
+  - Name: mylib
+    Functions:
+      - { Name: checked, SafeCxxSafe: true }
+    Tags:
+      - Name: Widget
+        Methods:
+          - { Name: size, SafeCxxSafe: true }

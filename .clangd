@@ -1,0 +1,10 @@
+# The tests are written in the Safe C++ dialect (#feature, safe, unsafe,
+# borrows), which clangd's built-in parser does not understand, so every
+# diagnostic it reports for them is noise. The tests are checked by lit with
+# the fork instead.
+Diagnostics:
+  Suppress: ["*"]
+  UnusedIncludes: None
+  MissingIncludes: None
+  ClangTidy:
+    Remove: ["*"]

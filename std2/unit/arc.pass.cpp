@@ -1,0 +1,151 @@
+// std2::arc and arc::weak on one thread: sharing, ->, *, the strong and weak counts through
+// every copy, drop, downgrade and upgrade, and the
+// value dropped exactly once however long weak references last.
+// REQUIRES: safecxx, asan
+// RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
+// RUN: %t
+
+#include "Inputs/check.h"
+
+#feature on safety
+
+void read() safe {
+  std2::arc<int> r(5);
+  CHECK_EQ(*r, 5);
+  std2::arc<std2::string> s(std2::string("shared"));
+  CHECK_EQ(s->size(), 6u);
+  CHECK(*s == std2::string_view("shared"));
+}
+
+// A copy shares the value; the count follows the copies.
+void strong_count() safe {
+  {
+    std2::arc<unit::counted> a(unit::counted(1));
+    CHECK_EQ(a.strong_count(), 1u);
+    CHECK_EQ(a.weak_count(), 0u);
+    int copies = unit::copies();
+    {
+      std2::arc<unit::counted> b = cpy a;
+      CHECK_EQ(a.strong_count(), 2u);
+      CHECK_EQ(b.strong_count(), 2u);
+      std2::arc<unit::counted> c = cpy b;
+      CHECK_EQ(a.strong_count(), 3u);
+      // The same object, not a copy of it.
+      unsafe { CHECK(addr *a == addr *c); }
+      CHECK_EQ(unit::live(), 1);
+      CHECK_EQ(unit::copies(), copies);
+    }
+    CHECK_EQ(a.strong_count(), 1u);
+    // Relocating an rc changes no count.
+    std2::arc<unit::counted> moved = rel a;
+    CHECK_EQ(moved.strong_count(), 1u);
+    CHECK_EQ(unit::live(), 1);
+  }
+  CHECK_EQ(unit::live(), 0);
+}
+
+// The value lives until the last rc goes, whichever that is.
+void last_owner_drops() safe {
+  std2::arc<unit::counted> a(unit::counted(2));
+  std2::arc<unit::counted> b = cpy a;
+  drp a;
+  CHECK_EQ(unit::live(), 1);
+  CHECK_EQ(b->value, 2);
+  CHECK_EQ(b.strong_count(), 1u);
+  drp b;
+  CHECK_EQ(unit::live(), 0);
+}
+
+void weak_counts() safe {
+  {
+    std2::arc<unit::counted> a(unit::counted(3));
+    auto w1 = a.downgrade();
+    CHECK_EQ(a.weak_count(), 1u);
+    CHECK_EQ(a.strong_count(), 1u);
+    {
+      auto w2 = cpy w1;
+      auto w3 = a.downgrade();
+      CHECK_EQ(a.weak_count(), 3u);
+    }
+    CHECK_EQ(a.weak_count(), 1u);
+    CHECK_EQ(unit::live(), 1);
+  }
+  CHECK_EQ(unit::live(), 0);
+}
+
+// An upgrade is a new strong reference while the value lives.
+void upgrade_alive() safe {
+  {
+    std2::arc<unit::counted> a(unit::counted(4));
+    auto w = a.downgrade();
+    {
+      std2::arc<unit::counted> b = w.upgrade().unwrap();
+      CHECK_EQ(b->value, 4);
+      CHECK_EQ(a.strong_count(), 2u);
+      CHECK_EQ(a.weak_count(), 1u);
+    }
+    CHECK_EQ(a.strong_count(), 1u);
+    CHECK(w.upgrade().is_some());
+    CHECK_EQ(a.strong_count(), 1u);
+  }
+  CHECK_EQ(unit::live(), 0);
+}
+
+// When the last rc goes the value is dropped at once; weak references that
+// remain give none, and the allocation is freed with the last of them
+// (AddressSanitizer checks the leak).
+void upgrade_dead() safe {
+  std2::arc<unit::counted> a(unit::counted(5));
+  auto w1 = a.downgrade();
+  auto w2 = cpy w1;
+  drp a;
+  CHECK_EQ(unit::live(), 0);
+  CHECK(w1.upgrade().is_none());
+  CHECK(w2.upgrade().is_none());
+  drp w1;
+  CHECK(w2.upgrade().is_none());
+  auto w3 = cpy w2;
+  CHECK(w3.upgrade().is_none());
+}
+
+// An rc upgraded from a weak reference keeps the value alive by itself.
+void upgrade_outlives_original() safe {
+  std2::arc<unit::counted> a(unit::counted(6));
+  auto w = a.downgrade();
+  std2::arc<unit::counted> b = w.upgrade().unwrap();
+  drp a;
+  CHECK_EQ(unit::live(), 1);
+  CHECK_EQ(b->value, 6);
+  CHECK_EQ(b.strong_count(), 1u);
+  drp b;
+  CHECK_EQ(unit::live(), 0);
+  CHECK(w.upgrade().is_none());
+}
+
+// The converting constructor builds the value from its argument.
+void converting() safe {
+  std2::arc<long> a(5);
+  CHECK_EQ(*a, 5L);
+}
+
+// An atomic is how a value shared between threads changes.
+void with_atomic() safe {
+  std2::arc<std2::atomic<int>> a(std2::atomic<int>(1));
+  std2::arc<std2::atomic<int>> b = cpy a;
+  b->store(7);
+  CHECK_EQ(a->load(), 7);
+}
+
+int main() safe {
+  read();
+  strong_count();
+  last_owner_drops();
+  weak_counts();
+  upgrade_alive();
+  upgrade_dead();
+  upgrade_outlives_original();
+  converting();
+  with_atomic();
+  CHECK_EQ(unit::live(), 0);
+  return 0;
+}

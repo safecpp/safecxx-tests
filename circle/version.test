@@ -1,0 +1,4 @@
+REQUIRES: circle
+RUN: %circle --version | FileCheck %s
+
+CHECK: Circle build {{[0-9]+}}
