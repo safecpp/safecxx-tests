@@ -10,7 +10,9 @@ drops, generic and lifetime-constrained calls, member functions of plain,
 lifetime-carrying and generic structs, functions that take and return
 structs with lifetimes, the guards of a checked cell, closures that capture
 a borrow or own a mutable one, interfaces and generic functions constrained
-by them, a shared borrow of a struct that holds a mutable borrow, iteration
+by them, a shared borrow of a struct that holds a mutable borrow, atomically
+counted values, mutexes and their guards, threads and what they are given,
+iteration
 over two vectors at once and one after the other, match, iteration, blocks,
 branches, loops and early exits; writes each one in Rust and
 in Safe C++; and asks both compilers whether it is accepted. Nothing that is
@@ -76,6 +78,9 @@ fn mkv<'a>(x: &'a i32) -> V<'a> { V { p: x } }
 fn getp<'a, 'b>(v: &'b V<'a>) -> &'a i32 { v.p }
 fn setp<'a>(v: &mut V<'a>, x: &'a i32) { v.p = x; }
 fn mkm<'a>(x: &'a mut i32) -> M<'a> { M { p: x } }
+type AM = std::sync::Arc<std::sync::Mutex<i32>>;
+fn work0(a: AM) { let mut g = a.lock().unwrap(); *g += 1; }
+fn work1(a: AM, r: &i32) { let mut g = a.lock().unwrap(); *g += *r; }
 trait Peek { fn look(&self) -> &i32; }
 trait Poke { fn touch(&mut self) -> &mut i32; }
 impl Peek for S { fn look(&self) -> &i32 { &self.a } }
@@ -101,6 +106,7 @@ RUST_END = "    sink\n}\n"
 CXX_PRELUDE = """\
 #feature on safety
 #include <std2/core.h>
+#include <std2/sync.h>
 struct S {
   int a; int b;
   int^ am(self^) safe { return ^self->a; }
@@ -133,6 +139,9 @@ auto mkv/(a)(const int^/a x) safe -> V/a { return V{x}; }
 auto getp/(a, b)(const V/a^/b v) safe -> const int^/a { return v->p; }
 void setp/(a)(V/a^ v, const int^/a x) safe { v->p = x; }
 auto mkm/(a)(int^/a x) safe -> M/a { return M{x}; }
+using AM = std2::arc<std2::mutex<int>>;
+void work0(AM a) safe { auto g = a->lock(); mut *g += 1; }
+void work1(AM a, const int^ r) safe { auto g = a->lock(); mut *g += *r; }
 interface peek { const int^ look(const self^) safe; };
 interface poke { int^ touch(self^) safe; };
 impl S : peek { const int^ look(const self^) safe override { return ^const self->a; } };
@@ -166,7 +175,10 @@ class Var:
         # 'fn': a closure that returns the int a captured borrow refers to;
         # 'fnr': one that returns the captured borrow. 'fnm': a closure that
         # writes through a mutable borrow moved into it. 'mref': a shared
-        # borrow of a struct that holds a mutable borrow.
+        # borrow of a struct that holds a mutable borrow. 'arc': an
+        # atomically counted int. 'arcm': an atomically counted mutex of an
+        # int. 'mtx': a mutex of an int (its guard is a 'gmut'). 'thr': a
+        # thread that was started.
         self.kind = kind
 
 
@@ -220,6 +232,9 @@ class Generator:
             (5, self.interface_call), (3, self.decl_mutable_closure),
             (3, self.call_mutable_closure), (3, self.borrow_mview),
             (4, self.use_mview_borrow),
+            (3, self.decl_arc), (3, self.use_arc), (4, self.decl_mutex),
+            (5, self.lock_mutex), (2, self.move_mutex), (4, self.spawn),
+            (2, self.join),
         ]
         self.total = sum(w for w, _ in self.actions)
 
@@ -861,7 +876,8 @@ class Generator:
     # An object destroyed before the end of its scope.
     def explicit_drop(self):
         kinds = ['str', 'box', 'vec', 'rc', 'pair', 'opt', 'enum',
-                 'map', 'dtor', 'wstr', 'rcell', 'guard', 'gmut']
+                 'map', 'dtor', 'wstr', 'rcell', 'guard', 'gmut', 'arc',
+                 'arcm', 'mtx']
         vs = [v for k in kinds for v in self.visible(k)]
         if not vs:
             return False
@@ -1249,6 +1265,111 @@ class Generator:
             self.emit("let mut %s = &mut *%s.p;" % (name, v.name),
                       "int^ %s = ^mut *%s->p;" % (name, v.name))
             self.declare(name, 'mut')
+
+    # Atomically counted ints: as 'rc', and what a thread may be given.
+    def decl_arc(self):
+        name = self.fresh("aa")
+        self.emit("let mut %s = std::sync::Arc::new(1);" % name,
+                  "std2::arc<int> %s(1);" % name)
+        self.declare(name, 'arc')
+
+    def use_arc(self):
+        v = self.one('arc')
+        if not v:
+            return False
+        r = self.rng.random()
+        if r < 0.35:
+            name = self.fresh("aa")
+            self.emit("let mut %s = %s.clone();" % (name, v.name),
+                      "std2::arc<int> %s = cpy %s;" % (name, v.name))
+            self.declare(name, 'arc')
+        elif r < 0.6:
+            self.emit("sink += *%s;" % v.name, "sink += *%s;" % v.name)
+        else:
+            name = self.fresh("r")
+            self.emit("let mut %s = &*%s;" % (name, v.name),
+                      "const int^ %s = ^const *%s;" % (name, v.name))
+            self.declare(name, 'shr')
+
+    # Mutexes, alone and shared through an atomic count. A guard borrows
+    # the mutex (through the count, when there is one).
+    def decl_mutex(self):
+        if self.rng.random() < 0.5:
+            name = self.fresh("mx")
+            self.emit("let mut %s = std::sync::Mutex::new(3);" % name,
+                      "std2::mutex<int> %s(3);" % name)
+            self.declare(name, 'mtx')
+            return
+        old = self.one('arcm')
+        name = self.fresh("am")
+        if old and self.rng.random() < 0.5:
+            self.emit("let mut %s = %s.clone();" % (name, old.name),
+                      "AM %s = cpy %s;" % (name, old.name))
+        else:
+            self.emit("let mut %s: AM = std::sync::Arc::new("
+                      "std::sync::Mutex::new(1));" % name,
+                      "AM %s(std2::mutex<int>(1));" % name)
+        self.declare(name, 'arcm')
+
+    def lock_mutex(self):
+        vs = self.visible('mtx') + self.visible('arcm')
+        if not vs:
+            return False
+        v = self.rng.choice(vs)
+        name = self.fresh("g")
+        self.emit("let mut %s = %s.lock().unwrap();" % (name, v.name),
+                  "auto %s = %s%slock();" %
+                  (name, v.name, "." if v.kind == 'mtx' else "->"))
+        self.declare(name, 'gmut')
+
+    def move_mutex(self):
+        vs = self.visible('mtx') + self.visible('arcm')
+        if not vs:
+            return False
+        old = self.rng.choice(vs)
+        if old.kind == 'mtx':
+            name = self.fresh("mx")
+            self.emit("let mut %s = %s;" % (name, old.name),
+                      "std2::mutex<int> %s = rel %s;" % (name, old.name))
+        else:
+            name = self.fresh("am")
+            self.emit("let mut %s = %s;" % (name, old.name),
+                      "AM %s = rel %s;" % (name, old.name))
+        self.declare(name, old.kind)
+
+    # Threads: what one is given must own its data, so a borrow of a local
+    # is never accepted.
+    def spawn(self):
+        v = self.one('arcm')
+        if not v:
+            return False
+        name = self.fresh("th")
+        r = self.rng.random()
+        if r < 0.45:
+            self.emit("let mut %s = std::thread::spawn("
+                      "{ let a = %s.clone(); move || work0(a) });" %
+                      (name, v.name),
+                      "std2::thread %s(work0, cpy %s);" % (name, v.name))
+        elif r < 0.75:
+            self.emit("let mut %s = std::thread::spawn(move || work0(%s));" %
+                      (name, v.name),
+                      "std2::thread %s(work0, rel %s);" % (name, v.name))
+        else:
+            src = self.shared_value()
+            if not src:
+                return False
+            self.emit("let mut %s = std::thread::spawn("
+                      "{ let a = %s.clone(); let r = %s; "
+                      "move || work1(a, r) });" % (name, v.name, src[0]),
+                      "std2::thread %s(work1, cpy %s, %s);" %
+                      (name, v.name, src[1]))
+        self.declare(name, 'thr')
+
+    def join(self):
+        v = self.one('thr')
+        if not v:
+            return False
+        self.emit("%s.join().unwrap();" % v.name, "(rel %s).join();" % v.name)
 
     def nested(self):
         if self.depth >= 3:
