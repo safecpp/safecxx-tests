@@ -78,11 +78,12 @@ Opt<int> fine;
 Opt<void> *bad; // no instantiation needed for a pointer
 static_assert(sizeof(Opt<void>)); // expected-note {{in instantiation of template class 'Opt<void>' requested here}}
 
-// Naming an alternative through a member access is not supported yet
-// (construction is tested in choice-construct.cpp).
+// Naming an alternative through a member access is its payload, so the
+// alternative needs one (choice-payload-access.cpp; construction is tested
+// in choice-construct.cpp).
 choice Expr { a, b(int) };
 void use_alternatives(Expr e) {
-  e.b; // expected-error {{naming choice alternative 'b' in an expression is not supported yet}}
+  e.a; // expected-error {{choice alternative 'a' has no payload to name}}
 }
 
 // In a safe context 'choice' is a keyword, so it can't name a variable.

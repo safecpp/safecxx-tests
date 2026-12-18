@@ -21,7 +21,7 @@ void errors(C val) {
   auto x8 = .a; // expected-error {{cannot determine the choice type of '.a'}}
   C x9; // expected-error {{call to implicitly-deleted default constructor of 'C'}}
   C x10 { }; // expected-error {{call to implicitly-deleted default constructor of 'C'}}
-  (void)val.b; // expected-error {{naming choice alternative 'b' in an expression is not supported yet}}
+  (void)val.a; // expected-error {{choice alternative 'a' has no payload to name}}
   (void)&C::a; // expected-error {{choice alternative 'a' must be called to construct 'C'}}
 }
 

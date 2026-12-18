@@ -8,11 +8,11 @@
 // The feature is per file: the header turned it on for itself only.
 #feature on safety
 
-// [3] "wrong-member": reading the member that the tag doesn't name. An
-// alternative of a choice is not a member; the only way to its contents is a
-// match on the tag.
+// [3] "wrong-member": reading the member that the tag doesn't name. Naming
+// an alternative reads its payload without looking at the tag, which is
+// unsafe; the safe way to the contents is a match on the tag.
 std::size_t wrong_member(const value^ v) safe {
-  return v->text.size(); // expected-error {{naming choice alternative 'text' in an expression is not supported yet}}
+  return v->text.size(); // expected-error {{naming an alternative of a choice object, which reads its payload unchecked, is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
 }
 
 // [9] The C table of function pointers had one row per tag and nothing

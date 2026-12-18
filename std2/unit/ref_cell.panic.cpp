@@ -2,13 +2,15 @@
 // would break the rule of one writer or many readers, in each combination.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 %s -lstdc++ -o %t
-// RUN: not --crash %t shared-then-mut 2>&1 | FileCheck %s
-// RUN: not --crash %t two-shared-then-mut 2>&1 | FileCheck %s
-// RUN: not --crash %t mut-then-shared 2>&1 | FileCheck %s
-// RUN: not --crash %t mut-then-mut 2>&1 | FileCheck %s
-// RUN: not --crash %t try-mut-then-shared 2>&1 | FileCheck %s
+// RUN: not --crash %t shared-then-mut 2>&1 | FileCheck %s --check-prefix=MUT
+// RUN: not --crash %t two-shared-then-mut 2>&1 | FileCheck %s --check-prefix=MUT
+// RUN: not --crash %t mut-then-shared 2>&1 | FileCheck %s --check-prefix=SHARED
+// RUN: not --crash %t mut-then-mut 2>&1 | FileCheck %s --check-prefix=MUT
+// RUN: not --crash %t try-mut-then-shared 2>&1 | FileCheck %s --check-prefix=SHARED
 // RUN: %t none
-// CHECK: ref_cell failed to acquire
+// The message names the kind of borrow that was refused.
+// MUT: ref_cell failed to acquire mutable borrow
+// SHARED: ref_cell failed to acquire const borrow
 
 #include <cstring>
 

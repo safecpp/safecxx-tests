@@ -1,4 +1,4 @@
-// std2::views (transform, filter, enumerate, take, drop) and
+// std2::views (transform, filter, enumerate, take, drop, zip, concat) and
 // the consuming functions (fold_left, count, any_of, all_of, none_of,
 // to_vector); iteration of deque, and of a map's keys and values.
 // REQUIRES: safecxx, asan
@@ -122,8 +122,54 @@ void containers() safe {
   CHECK_EQ(key_sum, 55);
 }
 
+void two_sources() safe {
+  std2::vector<int> v = numbers(4);
+  std2::vector<int> w = numbers(3);
+
+  // zip pairs items and stops at the shorter source.
+  int dot = 0;
+  std::size_t pairs = 0;
+  for (std2::pair<const int^, const int^> p : views::zip(v.iter(), w.iter())) {
+    dot += *p.first * *p.second;
+    ++pairs;
+  }
+  CHECK_EQ(pairs, 3u);
+  CHECK_EQ(dot, 14);
+  CHECK_EQ(std2::count(views::zip(w.iter(), v.iter())), 3u);
+
+  // The borrows of both sources outlive the adaptor.
+  std2::vector<std2::pair<const int^, const int^>> kept =
+      std2::to_vector(views::zip(v.iter(), w.iter()));
+  CHECK_EQ(kept.size(), 3u);
+  CHECK_EQ(*kept[2].first + *kept[2].second, 6);
+
+  // zip of sources with different item types.
+  std2::vector<std2::string> names{};
+  mut names.push_back(std2::string("a"));
+  mut names.push_back(std2::string("bc"));
+  std::size_t total = 0;
+  for (std2::pair<const int^, const std2::string^> p : views::zip(v.iter(), names.iter()))
+    total += static_cast<std::size_t>(*p.first) * p.second->size();
+  CHECK_EQ(total, 5u);
+
+  // concat runs the first source, then the second.
+  std2::vector<int> joined = std2::to_vector(views::transform(
+      views::concat(v.iter(), w.iter()), [](const int^ x) safe -> int { return *x; }));
+  CHECK_EQ(joined.size(), 7u);
+  CHECK_EQ(joined[3], 4);
+  CHECK_EQ(joined[4], 1);
+  CHECK_EQ(joined[6], 3);
+
+  std2::vector<int> none{};
+  CHECK_EQ(std2::count(views::concat(none.iter(), w.iter())), 3u);
+  CHECK_EQ(std2::count(views::concat(w.iter(), none.iter())), 3u);
+  CHECK_EQ(std2::count(views::concat(none.iter(), none.iter())), 0u);
+  CHECK_EQ(std2::count(views::zip(none.iter(), w.iter())), 0u);
+}
+
 int main() safe {
   adaptors();
+  two_sources();
   consumers();
   containers();
   CHECK_EQ(unit::live(), 0);
