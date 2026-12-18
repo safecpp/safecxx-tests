@@ -6,7 +6,10 @@ vectors, boxes, optionals, maps), borrows and reborrows of them, slices,
 structs that hold a shared or mutable borrow (with and without a destructor,
 generic or not), choices, cells, reference-counted values, vectors and
 optionals of borrows, writes, reads, whole and partial moves, explicit
-drops, generic and lifetime-constrained calls, match, iteration, blocks,
+drops, generic and lifetime-constrained calls, member functions of plain,
+lifetime-carrying and generic structs, functions that take and return
+structs with lifetimes, the guards of a checked cell, closures that capture
+a borrow, iteration over two vectors at once, match, iteration, blocks,
 branches, loops and early exits; writes each one in Rust and
 in Safe C++; and asks both compilers whether it is accepted. Nothing that is
 generated is ever run: rustc stops after its analysis (--emit=metadata) and
@@ -15,7 +18,9 @@ clang is given -fsyntax-only.
 A program Rust rejects and Safe C++ accepts is a candidate soundness hole. A
 program Rust accepts and Safe C++ rejects is a candidate false positive. Both
 kinds are saved, as a .rs and a .cpp file with the two compilers' messages,
-under the output directory.
+under the output directory. So is a program both reject when either gives an
+error that is not a borrow, move or initialization error, since that is a
+mistake in this generator and not an agreement.
 
 Only constructs with the same meaning in both languages are generated. In
 particular a mutable borrow is never copied (Rust moves it, Safe C++
@@ -30,6 +35,7 @@ import argparse
 import concurrent.futures
 import os
 import random
+import re
 import subprocess
 import sys
 
@@ -37,6 +43,7 @@ RUST_PRELUDE = """\
 #![allow(warnings)]
 use std::collections::BTreeMap;
 use std::cell::Cell;
+use std::cell::RefCell;
 use std::rc::Rc;
 struct S { a: i32, b: i32 }
 struct V<'a> { p: &'a i32 }
@@ -44,6 +51,24 @@ struct P { n: String, m: String }
 enum E { A(i32), B(String), C }
 struct W<T> { v: T }
 struct M<'a> { p: &'a mut i32 }
+impl S {
+    fn am(&mut self) -> &mut i32 { &mut self.a }
+    fn ar(&self) -> &i32 { &self.a }
+}
+impl<'a> V<'a> {
+    fn get(&self) -> &'a i32 { self.p }
+    fn near(&self) -> &i32 { self.p }
+    fn set(&mut self, x: &'a i32) { self.p = x; }
+}
+impl<T> W<T> {
+    fn get(&self) -> &T { &self.v }
+    fn set(&mut self, t: T) { self.v = t; }
+    fn take(self) -> T { self.v }
+}
+fn mkv<'a>(x: &'a i32) -> V<'a> { V { p: x } }
+fn getp<'a, 'b>(v: &'b V<'a>) -> &'a i32 { v.p }
+fn setp<'a>(v: &mut V<'a>, x: &'a i32) { v.p = x; }
+fn mkm<'a>(x: &'a mut i32) -> M<'a> { M { p: x } }
 struct D<'a> { p: &'a i32 }
 impl<'a> Drop for D<'a> { fn drop(&mut self) {} }
 fn ident<T>(x: T) -> T { x }
@@ -61,11 +86,25 @@ RUST_END = "    sink\n}\n"
 CXX_PRELUDE = """\
 #feature on safety
 #include <std2/core.h>
-struct S { int a; int b; };
-struct V/(a) { const int^/a p; };
+struct S {
+  int a; int b;
+  int^ am(self^) safe { return ^self->a; }
+  const int^ ar(const self^) safe { return ^const self->a; }
+};
+struct V/(a) {
+  const int^/a p;
+  const int^/a get(const self^) safe { return self->p; }
+  const int^ near(const self^) safe { return self->p; }
+  void set(self^, const int^/a x) safe { self->p = x; }
+};
 struct P { std2::string n; std2::string m; };
 choice E { default c, a(int), b(std2::string) };
-template<class T> struct W { T v; };
+template<class T> struct W {
+  T v;
+  const T^ get(const self^) safe { return ^const self->v; }
+  void set(self^, T t) safe { self->v = rel t; }
+  T take(self) safe { return rel self.v; }
+};
 struct M/(a) { int^/a p; };
 struct D/(a) { const int^/a p; ~D() safe {} };
 template<class T> T ident(T x) safe { return rel x; }
@@ -75,6 +114,10 @@ auto first/(a, b)(const int^/a x, const int^/b y) safe -> const int^/a { return 
 auto longer/(a, b where a : b)(const int^/a x, const int^/b y) safe -> const int^/b { return x; }
 auto idm/(a)(int^/a x) safe -> int^/a { return x; }
 void bump(int^ x) safe { *x += 1; }
+auto mkv/(a)(const int^/a x) safe -> V/a { return V{x}; }
+auto getp/(a, b)(const V/a^/b v) safe -> const int^/a { return v->p; }
+void setp/(a)(V/a^ v, const int^/a x) safe { v->p = x; }
+auto mkm/(a)(int^/a x) safe -> M/a { return M{x}; }
 int test() safe {
   int sink = 0;
 """
@@ -95,6 +138,10 @@ class Var:
         # struct that holds a shared borrow. 'mview': a struct that holds a
         # mutable borrow. 'cell', 'cref': a cell of an int and a borrow of
         # one. 'rc': a reference-counted int. 'oref': an optional borrow.
+        # 'wstr': the generic struct holding a string. 'rcell': a checked
+        # cell of an int; 'guard', 'gmut': its shared and mutable guards.
+        # 'fn': a closure that returns the int a captured borrow refers to;
+        # 'fnr': one that returns the captured borrow.
         self.kind = kind
 
 
@@ -138,6 +185,13 @@ class Generator:
             (3, self.reassign_mutable), (3, self.decl_mview),
             (3, self.decl_optional_borrow), (3, self.use_optional_borrow),
             (4, self.early_exit),
+            (3, self.struct_method), (3, self.call_mkv), (3, self.call_getp),
+            (3, self.call_setp), (4, self.view_method), (4, self.wrap_method),
+            (3, self.decl_wrap_string), (4, self.wrap_string_method),
+            (2, self.call_mkm), (3, self.decl_ref_cell), (4, self.guard),
+            (4, self.use_guard), (2, self.move_ref_cell),
+            (3, self.decl_closure), (3, self.call_closure),
+            (2, self.for_zip),
         ]
         self.total = sum(w for w, _ in self.actions)
 
@@ -779,7 +833,7 @@ class Generator:
     # An object destroyed before the end of its scope.
     def explicit_drop(self):
         kinds = ['str', 'box', 'vec', 'rc', 'pair', 'opt', 'enum', 'vref',
-                 'map', 'dtor']
+                 'map', 'dtor', 'wstr', 'rcell', 'guard', 'gmut']
         vs = [v for k in kinds for v in self.visible(k)]
         if not vs:
             return False
@@ -842,6 +896,235 @@ class Generator:
             self.emit("if cond() { return sink; }",
                       "if (cond()) { return sink; }")
 
+    # Member functions of a plain struct: a borrow of a member comes back.
+    def struct_method(self):
+        v = self.one('S')
+        if not v:
+            return False
+        if self.rng.random() < 0.5:
+            name = self.fresh("m")
+            self.emit("let mut %s = %s.am();" % (name, v.name),
+                      "int^ %s = mut %s.am();" % (name, v.name))
+            self.declare(name, 'mut')
+        else:
+            name = self.fresh("r")
+            self.emit("let mut %s = %s.ar();" % (name, v.name),
+                      "const int^ %s = %s.ar();" % (name, v.name))
+            self.declare(name, 'shr')
+
+    # Functions that make, read and change a struct with a lifetime.
+    def call_mkv(self):
+        src = self.shared_value()
+        if not src:
+            return False
+        name = self.fresh("c")
+        self.emit("let mut %s = mkv(%s);" % (name, src[0]),
+                  "V %s = mkv(%s);" % (name, src[1]))
+        self.declare(name, 'view')
+
+    def call_getp(self):
+        v = self.one('view')
+        if not v:
+            return False
+        name = self.fresh("r")
+        self.emit("let mut %s = getp(&%s);" % (name, v.name),
+                  "const int^ %s = getp(^const %s);" % (name, v.name))
+        self.declare(name, 'shr')
+
+    def call_setp(self):
+        v, src = self.one('view'), self.shared_value()
+        if not v or not src:
+            return False
+        self.emit("setp(&mut %s, %s);" % (v.name, src[0]),
+                  "setp(^mut %s, %s);" % (v.name, src[1]))
+
+    # Member functions of a struct with a lifetime: 'get' returns the borrow
+    # it holds, 'near' one that lasts only as long as the struct is borrowed.
+    def view_method(self):
+        v = self.one('view')
+        if not v:
+            return False
+        r = self.rng.random()
+        if r < 0.7:
+            fn = "get" if r < 0.35 else "near"
+            name = self.fresh("r")
+            self.emit("let mut %s = %s.%s();" % (name, v.name, fn),
+                      "const int^ %s = %s.%s();" % (name, v.name, fn))
+            self.declare(name, 'shr')
+        else:
+            src = self.shared_value()
+            if not src:
+                return False
+            self.emit("%s.set(%s);" % (v.name, src[0]),
+                      "mut %s.set(%s);" % (v.name, src[1]))
+
+    # Member functions of the generic struct, instantiated with a borrow.
+    def wrap_method(self):
+        v = self.one('wrap')
+        if not v:
+            return False
+        r = self.rng.random()
+        if r < 0.4:
+            name = self.fresh("r")
+            self.emit("let mut %s = *%s.get();" % (name, v.name),
+                      "const int^ %s = *%s.get();" % (name, v.name))
+            self.declare(name, 'shr')
+        elif r < 0.7:
+            src = self.shared_value()
+            if not src:
+                return False
+            self.emit("%s.set(%s);" % (v.name, src[0]),
+                      "mut %s.set(%s);" % (v.name, src[1]))
+        else:
+            name = self.fresh("r")
+            self.emit("let mut %s = %s.take();" % (name, v.name),
+                      "const int^ %s = (rel %s).take();" % (name, v.name))
+            self.declare(name, 'shr')
+
+    # The generic struct instantiated with an owned string.
+    def decl_wrap_string(self):
+        old = self.one('str')
+        if not old:
+            return False
+        name = self.fresh("z")
+        self.emit("let mut %s = W { v: %s };" % (name, old.name),
+                  "W<std2::string> %s{rel %s};" % (name, old.name))
+        self.declare(name, 'wstr')
+
+    def wrap_string_method(self):
+        v = self.one('wstr')
+        if not v:
+            return False
+        r = self.rng.random()
+        if r < 0.4:
+            name = self.fresh("q")
+            self.emit("let mut %s = %s.get();" % (name, v.name),
+                      "const std2::string^ %s = %s.get();" % (name, v.name))
+            self.declare(name, 'sref')
+        elif r < 0.7:
+            self.emit('%s.set(String::from("d"));' % v.name,
+                      'mut %s.set(std2::string("d"));' % v.name)
+        else:
+            name = self.fresh("t")
+            self.emit("let mut %s = %s.take();" % (name, v.name),
+                      "std2::string %s = (rel %s).take();" % (name, v.name))
+            self.declare(name, 'str')
+
+    def call_mkm(self):
+        p = self.place()
+        if not p:
+            return False
+        name = self.fresh("h")
+        self.emit("let mut %s = mkm(&mut %s);" % (name, p[0]),
+                  "M %s = mkm(^mut %s);" % (name, p[1]))
+        self.declare(name, 'mview')
+
+    # A checked cell and its guards. A guard holds a borrow of the cell and
+    # has a destructor; what it hands out is a borrow of the guard.
+    def decl_ref_cell(self):
+        name = self.fresh("f")
+        self.emit("let mut %s = RefCell::new(1);" % name,
+                  "std2::ref_cell<int> %s(1);" % name)
+        self.declare(name, 'rcell')
+
+    def guard(self):
+        v = self.one('rcell')
+        if not v:
+            return False
+        name = self.fresh("g")
+        if self.rng.random() < 0.5:
+            self.emit("let mut %s = %s.borrow();" % (name, v.name),
+                      "auto %s = %s.borrow();" % (name, v.name))
+            self.declare(name, 'guard')
+        else:
+            self.emit("let mut %s = %s.borrow_mut();" % (name, v.name),
+                      "auto %s = %s.borrow_mut();" % (name, v.name))
+            self.declare(name, 'gmut')
+
+    def use_guard(self):
+        r = self.rng.random()
+        if r < 0.3 and self.visible('guard'):
+            v = self.one('guard')
+            self.emit("sink += *%s;" % v.name, "sink += *%s;" % v.name)
+        elif r < 0.55 and self.visible('guard'):
+            v = self.one('guard')
+            name = self.fresh("r")
+            self.emit("let mut %s = &*%s;" % (name, v.name),
+                      "const int^ %s = *%s;" % (name, v.name))
+            self.declare(name, 'shr')
+        elif r < 0.8 and self.visible('gmut'):
+            v = self.one('gmut')
+            self.emit("*%s = 3;" % v.name, "mut *%s = 3;" % v.name)
+        elif self.visible('gmut'):
+            v = self.one('gmut')
+            name = self.fresh("m")
+            self.emit("let mut %s = &mut *%s;" % (name, v.name),
+                      "int^ %s = *mut %s;" % (name, v.name))
+            self.declare(name, 'mut')
+        else:
+            return False
+
+    def move_ref_cell(self):
+        old = self.one('rcell')
+        if not old:
+            return False
+        name = self.fresh("f")
+        self.emit("let mut %s = %s;" % (name, old.name),
+                  "std2::ref_cell<int> %s = rel %s;" % (name, old.name))
+        self.declare(name, 'rcell')
+
+    # Closures that capture a copy of a shared borrow.
+    def decl_closure(self):
+        v = self.one('shr')
+        if not v:
+            return False
+        name = self.fresh("n")
+        if self.rng.random() < 0.5:
+            self.emit("let mut %s = move || *%s;" % (name, v.name),
+                      "auto %s = [%s]() safe { return *%s; };" %
+                      (name, v.name, v.name))
+            self.declare(name, 'fn')
+        else:
+            self.emit("let mut %s = move || %s;" % (name, v.name),
+                      "auto %s = [%s]() safe { return %s; };" %
+                      (name, v.name, v.name))
+            self.declare(name, 'fnr')
+
+    def call_closure(self):
+        if self.rng.random() < 0.5 and self.visible('fn'):
+            v = self.one('fn')
+            self.emit("sink += %s();" % v.name, "sink += %s();" % v.name)
+        elif self.visible('fnr'):
+            v = self.one('fnr')
+            name = self.fresh("r")
+            self.emit("let mut %s = %s();" % (name, v.name),
+                      "const int^ %s = %s();" % (name, v.name))
+            self.declare(name, 'shr')
+        else:
+            return False
+
+    # Iteration over two vectors at once: both stay borrowed.
+    def for_zip(self):
+        a, b = self.one('vec'), self.one('vec')
+        if not a or not b or self.depth >= 3:
+            return False
+        pair, x, y = self.fresh("zp"), self.fresh("e"), self.fresh("e")
+        self.open("for mut %s in %s.iter().zip(%s.iter()) {" %
+                  (pair, a.name, b.name),
+                  "for (std2::pair<const int^, const int^> %s : "
+                  "std2::views::zip(%s.iter(), %s.iter())) {" %
+                  (pair, a.name, b.name))
+        self.emit("let mut %s = %s.0;" % (x, pair),
+                  "const int^ %s = %s.first;" % (x, pair))
+        self.emit("let mut %s = %s.1;" % (y, pair),
+                  "const int^ %s = %s.second;" % (y, pair))
+        self.declare(x, 'shr')
+        self.declare(y, 'shr')
+        self.loops += 1
+        self.body(self.rng.randrange(1, 4))
+        self.loops -= 1
+        self.close()
+
     def nested(self):
         if self.depth >= 3:
             return False
@@ -903,6 +1186,24 @@ def run(cmd):
     return p.returncode, p.stdout
 
 
+# The errors a generated program may have: those of the borrow checker and of
+# the analysis of moved and uninitialized objects. Any other error means the
+# generator wrote something that is not a valid program in that language, so
+# the two rejections say nothing about each other.
+RUST_CODE = re.compile(r"^error\[(E\d+)\]", re.M)
+RUST_BORROW = re.compile(
+    r"E0381|E0382|E0499|E0502|E0503|E0505|E0506|E0597|E0713|E0716")
+CXX_ERROR = re.compile(r"error: (.*)")
+CXX_BORROW = re.compile(
+    r"borrow|relocat|goes out of scope|uninitialized|lifetime|"
+    r"cannot (assign|drop|use|move)|holds no value|moved")
+
+
+def borrow_errors_only(output, error, allowed):
+    found = error.findall(output)
+    return bool(found) and all(allowed.search(e) for e in found)
+
+
 def check(args, seed):
     rng = random.Random(seed)
     rust, cxx = Generator(rng, args.size).program()
@@ -921,11 +1222,15 @@ def check(args, seed):
     if os.path.exists(meta):
         os.remove(meta)
     rust_ok, cxx_ok = rc_rust == 0, rc_cxx == 0
-    if rust_ok == cxx_ok:
+    if rust_ok == cxx_ok and (rust_ok or (borrow_errors_only(out_rust, RUST_CODE,
+                                                             RUST_BORROW)
+                                          and borrow_errors_only(out_cxx,
+                                                                 CXX_ERROR,
+                                                                 CXX_BORROW))):
         os.remove(rs)
         os.remove(cpp)
         return ("accept" if rust_ok else "reject"), seed
-    kind = "unsound" if cxx_ok else "strict"
+    kind = "other" if rust_ok == cxx_ok else "unsound" if cxx_ok else "strict"
     dest = os.path.join(args.out, kind)
     os.replace(rs, os.path.join(dest, "p%d.rs" % seed))
     os.replace(cpp, os.path.join(dest, "p%d.cpp" % seed))
@@ -945,9 +1250,10 @@ def main():
     ap.add_argument("--jobs", type=int, default=8)
     ap.add_argument("--size", type=int, default=14)
     args = ap.parse_args()
-    for d in ("work", "unsound", "strict"):
+    for d in ("work", "unsound", "strict", "other"):
         os.makedirs(os.path.join(args.out, d), exist_ok=True)
-    totals = {"accept": 0, "reject": 0, "unsound": [], "strict": []}
+    totals = {"accept": 0, "reject": 0, "unsound": [], "strict": [],
+              "other": []}
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for kind, seed in pool.map(lambda s: check(args, s),
                                    range(args.seed, args.seed + args.count)):
@@ -962,6 +1268,8 @@ def main():
           (len(totals["unsound"]), totals["unsound"][:40]))
     print("Rust accepts, Safe C++ rejects (candidate false positive): %d %s" %
           (len(totals["strict"]), totals["strict"][:40]))
+    print("both reject, one for a reason that is not a borrow error: %d %s" %
+          (len(totals["other"]), totals["other"][:40]))
     return 0
 
 
