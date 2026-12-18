@@ -16,6 +16,7 @@
 
 struct S { int a; int b; };
 struct T { std2::string a; int b; };
+struct T2 { std2::string a; std2::string b; };
 
 int whole_then_trivial_member() safe {
   S s{1, 2}; // expected-note {{'s' declared here}}
@@ -55,4 +56,24 @@ std::size_t member_put_back() safe {
   std2::string taken = rel s.a;
   s.a = std2::string("yz");
   return s.a.size() + taken.size();
+}
+
+// Each member may have been relocated out on its own, on different paths;
+// the object was never relocated as a whole, so a member can be put back.
+std::size_t members_moved_separately(bool c, bool d) safe {
+  T2 s{std2::string("x"), std2::string("y")};
+  if (c) { std2::string a = rel s.a; }
+  if (d) { std2::string b = rel s.b; }
+  s.a = std2::string("z");
+  return s.a.size();
+}
+
+// Putting every member back one at a time does not undo a relocation of the
+// whole object.
+int whole_then_each_member() safe {
+  T2 s{std2::string("x"), std2::string("y")}; // expected-note {{'s' declared here}}
+  T2 t = rel s;
+  s.a = std2::string("z"); // expected-error {{cannot use uninitialized object 's' of type 'T2'}}
+  s.b = std2::string("w");
+  return 0;
 }

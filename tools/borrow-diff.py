@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential test of the Safe C++ borrow checker against rustc.
 
-Generates small random programs of owned values (ints, a struct, strings,
-vectors), borrows and reborrows of them, a struct with a lifetime parameter,
-vectors of borrows, writes, reads, moves, calls, iteration, blocks, branches
-and loops; writes each one in Rust and
+Generates small random programs of owned values (ints, structs, strings,
+vectors, boxes, optionals, maps), borrows and reborrows of them, slices,
+structs that hold a borrow (with and without a destructor), vectors of
+borrows, writes, reads, whole and partial moves, generic and lifetime-
+constrained calls, match, iteration, blocks, branches and loops; writes each one in Rust and
 in Safe C++; and asks both compilers whether it is accepted. Nothing that is
 generated is ever run: rustc stops after its analysis (--emit=metadata) and
 clang is given -fsyntax-only.
@@ -32,8 +33,13 @@ import sys
 
 RUST_PRELUDE = """\
 #![allow(warnings)]
+use std::collections::BTreeMap;
 struct S { a: i32, b: i32 }
 struct V<'a> { p: &'a i32 }
+struct P { n: String, m: String }
+struct D<'a> { p: &'a i32 }
+impl<'a> Drop for D<'a> { fn drop(&mut self) {} }
+fn ident<T>(x: T) -> T { x }
 fn cond() -> bool { true }
 fn pick<'a>(x: &'a i32, y: &'a i32) -> &'a i32 { if cond() { x } else { y } }
 fn first<'a, 'b>(x: &'a i32, y: &'b i32) -> &'a i32 { x }
@@ -50,6 +56,9 @@ CXX_PRELUDE = """\
 #include <std2/core.h>
 struct S { int a; int b; };
 struct V/(a) { const int^/a p; };
+struct P { std2::string n; std2::string m; };
+struct D/(a) { const int^/a p; ~D() safe {} };
+template<class T> T ident(T x) safe { return rel x; }
 bool cond() safe { return true; }
 auto pick/(a)(const int^/a x, const int^/a y) safe -> const int^/a { if (cond()) return x; return y; }
 auto first/(a, b)(const int^/a x, const int^/b y) safe -> const int^/a { return x; }
@@ -68,7 +77,10 @@ class Var:
         # 'int', 'S': owned values. 'shr', 'mut': borrows of an int.
         # 'str': an owned string; 'sref', 'smut': borrows of one.
         # 'vec': a vector of ints; 'vref': a vector of shared borrows.
-        # 'view': a struct that holds a shared borrow.
+        # 'view': a struct that holds a shared borrow; 'dtor': the same with
+        # a destructor. 'box': a box of an int. 'opt': an optional string.
+        # 'slice': a shared slice of ints. 'map': a map from int to int.
+        # 'pair': a struct of two strings, for partial moves.
         self.kind = kind
 
 
@@ -95,6 +107,14 @@ class Generator:
             (3, self.decl_borrow_vector), (4, self.push_borrow_vector),
             (3, self.read_borrow_vector), (4, self.decl_view),
             (3, self.use_view), (2, self.assign_view), (9, self.nested),
+            (4, self.decl_box), (2, self.move_box), (3, self.decl_optional),
+            (3, self.match_optional), (2, self.move_optional),
+            (3, self.decl_dtor), (2, self.use_dtor), (3, self.call_ident),
+            (3, self.element_mutable), (3, self.decl_slice),
+            (3, self.use_slice), (3, self.decl_map), (3, self.insert_map),
+            (3, self.get_map), (3, self.decl_pair), (4, self.member_move),
+            (3, self.member_assign), (3, self.member_use),
+            (2, self.move_pair),
         ]
         self.total = sum(w for w, _ in self.actions)
 
@@ -132,7 +152,7 @@ class Generator:
                 continue
             for f in ('a', 'b'):
                 choices.append(("%s.%s" % (v.name, f), "%s.%s" % (v.name, f)))
-        for v in self.visible('mut'):
+        for v in self.visible('mut') + self.visible('box'):
             choices.append(("*" + v.name, "*" + v.name))
         return self.rng.choice(choices) if choices else None
 
@@ -178,7 +198,7 @@ class Generator:
             return False
         name = self.fresh("m")
         self.emit("let mut %s = &mut %s;" % (name, p[0]),
-                  "int^ %s = ^%s;" % (name, p[1]))
+                  "int^ %s = ^mut %s;" % (name, p[1]))
         self.declare(name, 'mut')
 
     def decl_late(self):
@@ -204,7 +224,7 @@ class Generator:
         if not p:
             return False
         val = self.rng.randrange(10)
-        self.emit("%s = %d;" % (p[0], val), "%s = %d;" % (p[1], val))
+        self.emit("%s = %d;" % (p[0], val), "mut %s = %d;" % (p[1], val))
 
     def read(self):
         v = self.one('shr')
@@ -240,7 +260,7 @@ class Generator:
         p = self.place()
         if not p:
             return False
-        self.emit("bump(&mut %s);" % p[0], "bump(^%s);" % p[1])
+        self.emit("bump(&mut %s);" % p[0], "bump(^mut %s);" % p[1])
 
     def call_idm(self):
         p = self.place()
@@ -248,7 +268,7 @@ class Generator:
             return False
         name = self.fresh("m")
         self.emit("let mut %s = idm(&mut %s);" % (name, p[0]),
-                  "int^ %s = idm(^%s);" % (name, p[1]))
+                  "int^ %s = idm(^mut %s);" % (name, p[1]))
         self.declare(name, 'mut')
 
     # Strings: an owned type with a destructor.
@@ -418,6 +438,198 @@ class Generator:
             return False
         self.emit("%s.p = %s;" % (v.name, src[0]), "%s.p = %s;" % (v.name, src[1]))
 
+    # A box of an int: an owning pointer, read and written through '*'.
+    def decl_box(self):
+        name = self.fresh("o")
+        self.emit("let mut %s = Box::new(5);" % name,
+                  "std2::box<int> %s(5);" % name)
+        self.declare(name, 'box')
+
+    def move_box(self):
+        old = self.one('box')
+        if not old:
+            return False
+        name = self.fresh("o")
+        self.emit("let mut %s = %s;" % (name, old.name),
+                  "std2::box<int> %s = rel %s;" % (name, old.name))
+        self.declare(name, 'box')
+
+    # An optional string, read through a match that borrows the payload.
+    def decl_optional(self):
+        name = self.fresh("n")
+        self.emit('let mut %s: Option<String> = Some(String::from("a"));' % name,
+                  'std2::optional<std2::string> %s = .some(std2::string("a"));'
+                  % name)
+        self.declare(name, 'opt')
+
+    def match_optional(self):
+        v = self.one('opt')
+        if not v:
+            return False
+        self.emit("sink += match &%s { Some(t) => t.len() as i32, None => 0 };"
+                  % v.name,
+                  "sink += match (%s) -> int { .some(^const t) => "
+                  "static_cast<int>(t.size()); .none => 0; };" % v.name)
+
+    def move_optional(self):
+        v = self.one('opt')
+        if not v:
+            return False
+        if self.rng.random() < 0.5:
+            name = self.fresh("n")
+            self.emit("let mut %s = %s;" % (name, v.name),
+                      "std2::optional<std2::string> %s = rel %s;" %
+                      (name, v.name))
+            self.declare(name, 'opt')
+        else:
+            self.emit("%s = None;" % v.name, "%s = .none;" % v.name)
+
+    # A struct that holds a borrow and has a destructor: destroying it is a
+    # use of the borrow.
+    def decl_dtor(self):
+        src = self.shared_value()
+        if not src:
+            return False
+        name = self.fresh("d")
+        self.emit("let mut %s = D { p: %s };" % (name, src[0]),
+                  "D %s{%s};" % (name, src[1]))
+        self.declare(name, 'dtor')
+
+    def use_dtor(self):
+        v = self.one('dtor')
+        if not v:
+            return False
+        self.emit("sink += *%s.p;" % v.name, "sink += *%s.p;" % v.name)
+
+    # A generic function that returns its argument.
+    def call_ident(self):
+        if self.rng.random() < 0.5:
+            src = self.shared_value()
+            if not src:
+                return False
+            name = self.fresh("r")
+            self.emit("let mut %s = ident(%s);" % (name, src[0]),
+                      "const int^ %s = ident(%s);" % (name, src[1]))
+            self.declare(name, 'shr')
+        else:
+            old = self.one('str')
+            if not old:
+                return False
+            name = self.fresh("t")
+            self.emit("let mut %s = ident(%s);" % (name, old.name),
+                      "std2::string %s = ident(rel %s);" % (name, old.name))
+            self.declare(name, 'str')
+
+    def element_mutable(self):
+        v = self.one('vec')
+        if not v:
+            return False
+        name = self.fresh("m")
+        self.emit("let mut %s = &mut %s[0];" % (name, v.name),
+                  "int^ %s = ^mut %s[0];" % (name, v.name))
+        self.declare(name, 'mut')
+
+    # Slices of a vector.
+    def decl_slice(self):
+        v = self.one('vec')
+        if not v:
+            return False
+        name = self.fresh("l")
+        self.emit("let mut %s = &%s[..];" % (name, v.name),
+                  "const [int; dyn]^ %s = %s.slice();" % (name, v.name))
+        self.declare(name, 'slice')
+
+    def use_slice(self):
+        v = self.one('slice')
+        if not v:
+            return False
+        if self.rng.random() < 0.5:
+            self.emit("sink += %s[0];" % v.name, "sink += %s[0];" % v.name)
+        else:
+            name = self.fresh("r")
+            self.emit("let mut %s = &%s[0];" % (name, v.name),
+                      "const int^ %s = ^const %s[0];" % (name, v.name))
+            self.declare(name, 'shr')
+
+    # Maps: a lookup borrows the map, not the key it was given.
+    def decl_map(self):
+        name = self.fresh("g")
+        self.emit("let mut %s: BTreeMap<i32, i32> = BTreeMap::new();" % name,
+                  "std2::map<int, int> %s{};" % name)
+        self.declare(name, 'map')
+
+    def insert_map(self):
+        v = self.one('map')
+        if not v:
+            return False
+        self.emit("%s.insert(1, 2);" % v.name, "mut %s.insert(1, 2);" % v.name)
+
+    def get_map(self):
+        v, key = self.one('map'), self.place()
+        if not v or not key:
+            return False
+        name = self.fresh("r")
+        self.emit("let mut %s = %s.get(&%s).unwrap();" % (name, v.name, key[0]),
+                  "const int^ %s = %s.get(^const %s).unwrap();" %
+                  (name, v.name, key[1]))
+        self.declare(name, 'shr')
+
+    # A struct of two strings: members are moved out and put back.
+    def decl_pair(self):
+        name = self.fresh("p")
+        self.emit('let mut %s = P { n: String::from("a"), m: String::from("b") };'
+                  % name,
+                  'P %s{std2::string("a"), std2::string("b")};' % name)
+        self.declare(name, 'pair')
+
+    def member_move(self):
+        v = self.one('pair')
+        if not v:
+            return False
+        f = self.rng.choice(["n", "m"])
+        name = self.fresh("t")
+        self.emit("let mut %s = %s.%s;" % (name, v.name, f),
+                  "std2::string %s = rel %s.%s;" % (name, v.name, f))
+        self.declare(name, 'str')
+
+    def member_assign(self):
+        v = self.one('pair')
+        if not v:
+            return False
+        f = self.rng.choice(["n", "m"])
+        self.emit('%s.%s = String::from("c");' % (v.name, f),
+                  '%s.%s = std2::string("c");' % (v.name, f))
+
+    def member_use(self):
+        v = self.one('pair')
+        if not v:
+            return False
+        f = self.rng.choice(["n", "m"])
+        r = self.rng.random()
+        if r < 0.4:
+            self.emit("sink += %s.%s.len() as i32;" % (v.name, f),
+                      "sink += static_cast<int>(%s.%s.size());" % (v.name, f))
+        elif r < 0.7:
+            name = self.fresh("q")
+            self.emit("let mut %s = &%s.%s;" % (name, v.name, f),
+                      "const std2::string^ %s = ^const %s.%s;" %
+                      (name, v.name, f))
+            self.declare(name, 'sref')
+        else:
+            name = self.fresh("w")
+            self.emit("let mut %s = &mut %s.%s;" % (name, v.name, f),
+                      "std2::string^ %s = ^mut %s.%s;" % (name, v.name, f))
+            self.declare(name, 'smut')
+
+    def move_pair(self):
+        old = self.one('pair')
+        if not old:
+            return False
+        name = self.fresh("p")
+        self.emit("let mut %s = %s;" % (name, old.name),
+                  "P %s = rel %s;" % (name, old.name))
+        self.declare(name, 'pair')
+
     def nested(self):
         if self.depth >= 3:
             return False
@@ -517,7 +729,7 @@ def main():
     ap.add_argument("--count", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=8)
-    ap.add_argument("--size", type=int, default=12)
+    ap.add_argument("--size", type=int, default=14)
     args = ap.parse_args()
     for d in ("work", "unsound", "strict"):
         os.makedirs(os.path.join(args.out, d), exist_ok=True)
