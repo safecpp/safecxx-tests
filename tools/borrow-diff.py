@@ -3,9 +3,11 @@
 
 Generates small random programs of owned values (ints, structs, strings,
 vectors, boxes, optionals, maps), borrows and reborrows of them, slices,
-structs that hold a borrow (with and without a destructor), vectors of
-borrows, writes, reads, whole and partial moves, generic and lifetime-
-constrained calls, match, iteration, blocks, branches and loops; writes each one in Rust and
+structs that hold a shared or mutable borrow (with and without a destructor,
+generic or not), choices, cells, reference-counted values, vectors and
+optionals of borrows, writes, reads, whole and partial moves, explicit
+drops, generic and lifetime-constrained calls, match, iteration, blocks,
+branches, loops and early exits; writes each one in Rust and
 in Safe C++; and asks both compilers whether it is accepted. Nothing that is
 generated is ever run: rustc stops after its analysis (--emit=metadata) and
 clang is given -fsyntax-only.
@@ -34,9 +36,14 @@ import sys
 RUST_PRELUDE = """\
 #![allow(warnings)]
 use std::collections::BTreeMap;
+use std::cell::Cell;
+use std::rc::Rc;
 struct S { a: i32, b: i32 }
 struct V<'a> { p: &'a i32 }
 struct P { n: String, m: String }
+enum E { A(i32), B(String), C }
+struct W<T> { v: T }
+struct M<'a> { p: &'a mut i32 }
 struct D<'a> { p: &'a i32 }
 impl<'a> Drop for D<'a> { fn drop(&mut self) {} }
 fn ident<T>(x: T) -> T { x }
@@ -57,6 +64,9 @@ CXX_PRELUDE = """\
 struct S { int a; int b; };
 struct V/(a) { const int^/a p; };
 struct P { std2::string n; std2::string m; };
+choice E { default c, a(int), b(std2::string) };
+template<class T> struct W { T v; };
+struct M/(a) { int^/a p; };
 struct D/(a) { const int^/a p; ~D() safe {} };
 template<class T> T ident(T x) safe { return rel x; }
 bool cond() safe { return true; }
@@ -81,6 +91,10 @@ class Var:
         # a destructor. 'box': a box of an int. 'opt': an optional string.
         # 'slice': a shared slice of ints. 'map': a map from int to int.
         # 'pair': a struct of two strings, for partial moves.
+        # 'enum': a choice of an int, a string or nothing. 'wrap': a generic
+        # struct that holds a shared borrow. 'mview': a struct that holds a
+        # mutable borrow. 'cell', 'cref': a cell of an int and a borrow of
+        # one. 'rc': a reference-counted int. 'oref': an optional borrow.
         self.kind = kind
 
 
@@ -94,6 +108,7 @@ class Generator:
         self.cxx = []
         self.depth = 0
         self.moved = set()
+        self.loops = 0
         self.actions = [
             (14, self.decl_int), (4, self.decl_struct), (10, self.decl_shared),
             (10, self.decl_mutable), (3, self.decl_late), (6, self.assign_shared),
@@ -115,6 +130,14 @@ class Generator:
             (3, self.get_map), (3, self.decl_pair), (4, self.member_move),
             (3, self.member_assign), (3, self.member_use),
             (2, self.move_pair),
+            (4, self.decl_choice), (3, self.match_choice),
+            (3, self.match_choice_borrow), (2, self.change_choice),
+            (3, self.decl_wrap), (2, self.use_wrap), (3, self.decl_cell),
+            (3, self.use_cell), (2, self.borrow_cell), (3, self.decl_rc),
+            (3, self.use_rc), (4, self.explicit_drop),
+            (3, self.reassign_mutable), (3, self.decl_mview),
+            (3, self.decl_optional_borrow), (3, self.use_optional_borrow),
+            (4, self.early_exit),
         ]
         self.total = sum(w for w, _ in self.actions)
 
@@ -154,6 +177,8 @@ class Generator:
                 choices.append(("%s.%s" % (v.name, f), "%s.%s" % (v.name, f)))
         for v in self.visible('mut') + self.visible('box'):
             choices.append(("*" + v.name, "*" + v.name))
+        for v in self.visible('mview'):
+            choices.append(("*%s.p" % v.name, "*%s.p" % v.name))
         return self.rng.choice(choices) if choices else None
 
     # A shared borrow value: an existing shared borrow, the borrow a view
@@ -166,6 +191,9 @@ class Generator:
         if r < 0.5 and self.visible('view'):
             v = self.one('view')
             return (v.name + ".p", v.name + ".p")
+        if r < 0.58 and self.visible('wrap'):
+            v = self.one('wrap')
+            return (v.name + ".v", v.name + ".v")
         p = self.place()
         if not p:
             return None
@@ -383,7 +411,9 @@ class Generator:
         self.open("for mut %s in %s.iter() {" % (name, v.name),
                   "for (const int^ %s : %s.iter()) {" % (name, v.name))
         self.declare(name, 'shr')
+        self.loops += 1
         self.body(self.rng.randrange(1, 4))
+        self.loops -= 1
         self.close()
 
     # Vectors that hold borrows.
@@ -630,6 +660,188 @@ class Generator:
                   "P %s = rel %s;" % (name, old.name))
         self.declare(name, 'pair')
 
+    # A choice of an int, a string or nothing, read through match.
+    def decl_choice(self):
+        name = self.fresh("e")
+        form = self.rng.choice([("E::A(1)", ".a(1)"),
+                                ('E::B(String::from("x"))',
+                                 '.b(std2::string("x"))'),
+                                ("E::C", ".c")])
+        self.emit("let mut %s = %s;" % (name, form[0]),
+                  "E %s = %s;" % (name, form[1]))
+        self.declare(name, 'enum')
+
+    def match_choice(self):
+        v = self.one('enum')
+        if not v:
+            return False
+        self.emit("sink += match &%s { E::A(n) => *n, E::B(t) => t.len() as i32, "
+                  "E::C => 0 };" % v.name,
+                  "sink += match (%s) -> int { .a(^const n) => *n; "
+                  ".b(^const t) => static_cast<int>(t.size()); .c => 0; };"
+                  % v.name)
+
+    # A borrow of the payload leaves the match.
+    def match_choice_borrow(self):
+        v, other = self.one('enum'), self.shared_value()
+        if not v or not other:
+            return False
+        name = self.fresh("r")
+        self.emit("let mut %s = match &%s { E::A(n) => n, _ => %s };" %
+                  (name, v.name, other[0]),
+                  "const int^ %s = match (%s) -> const int^ "
+                  "{ .a(^const n) => n; _ => %s; };" % (name, v.name, other[1]))
+        self.declare(name, 'shr')
+
+    def change_choice(self):
+        v = self.one('enum')
+        if not v:
+            return False
+        if self.rng.random() < 0.5:
+            self.emit("%s = E::A(4);" % v.name, "%s = .a(4);" % v.name)
+        else:
+            name = self.fresh("e")
+            self.emit("let mut %s = %s;" % (name, v.name),
+                      "E %s = rel %s;" % (name, v.name))
+            self.declare(name, 'enum')
+
+    # A generic struct instantiated with a borrow.
+    def decl_wrap(self):
+        src = self.shared_value()
+        if not src:
+            return False
+        name = self.fresh("u")
+        self.emit("let mut %s = W { v: %s };" % (name, src[0]),
+                  "W<const int^> %s{%s};" % (name, src[1]))
+        self.declare(name, 'wrap')
+
+    def use_wrap(self):
+        v = self.one('wrap')
+        if not v:
+            return False
+        self.emit("sink += *%s.v;" % v.name, "sink += *%s.v;" % v.name)
+
+    # Cells: written through a shared borrow.
+    def decl_cell(self):
+        name = self.fresh("i")
+        self.emit("let mut %s = Cell::new(1);" % name,
+                  "std2::cell<int> %s(1);" % name)
+        self.declare(name, 'cell')
+
+    def use_cell(self):
+        v = self.one('cell') if self.rng.random() < 0.5 else self.one('cref')
+        if not v:
+            return False
+        if self.rng.random() < 0.5:
+            self.emit("%s.set(2);" % v.name, "%s.set(2);" % v.name)
+        else:
+            self.emit("sink += %s.get();" % v.name, "sink += %s.get();" % v.name)
+
+    def borrow_cell(self):
+        v = self.one('cell')
+        if not v:
+            return False
+        if self.rng.random() < 0.7:
+            name = self.fresh("j")
+            self.emit("let mut %s = &%s;" % (name, v.name),
+                      "const std2::cell<int>^ %s = ^const %s;" % (name, v.name))
+            self.declare(name, 'cref')
+        else:
+            name = self.fresh("i")
+            self.emit("let mut %s = %s;" % (name, v.name),
+                      "std2::cell<int> %s = rel %s;" % (name, v.name))
+            self.declare(name, 'cell')
+
+    # Reference-counted ints: a copy shares the value.
+    def decl_rc(self):
+        name = self.fresh("a")
+        self.emit("let mut %s = Rc::new(1);" % name, "std2::rc<int> %s(1);" % name)
+        self.declare(name, 'rc')
+
+    def use_rc(self):
+        v = self.one('rc')
+        if not v:
+            return False
+        r = self.rng.random()
+        if r < 0.35:
+            name = self.fresh("a")
+            self.emit("let mut %s = %s.clone();" % (name, v.name),
+                      "std2::rc<int> %s = cpy %s;" % (name, v.name))
+            self.declare(name, 'rc')
+        elif r < 0.65:
+            self.emit("sink += *%s;" % v.name, "sink += *%s;" % v.name)
+        else:
+            name = self.fresh("r")
+            self.emit("let mut %s = &*%s;" % (name, v.name),
+                      "const int^ %s = ^const *%s;" % (name, v.name))
+            self.declare(name, 'shr')
+
+    # An object destroyed before the end of its scope.
+    def explicit_drop(self):
+        kinds = ['str', 'box', 'vec', 'rc', 'pair', 'opt', 'enum', 'vref',
+                 'map', 'dtor']
+        vs = [v for k in kinds for v in self.visible(k)]
+        if not vs:
+            return False
+        v = self.rng.choice(vs)
+        self.emit("drop(%s);" % v.name, "drp %s;" % v.name)
+
+    def reassign_mutable(self):
+        v, p = self.one('mut'), self.place()
+        if not v or not p:
+            return False
+        self.emit("%s = &mut %s;" % (v.name, p[0]),
+                  "%s = ^mut %s;" % (v.name, p[1]))
+
+    # A struct that holds a mutable borrow.
+    def decl_mview(self):
+        p = self.place()
+        if not p:
+            return False
+        name = self.fresh("h")
+        self.emit("let mut %s = M { p: &mut %s };" % (name, p[0]),
+                  "M %s{^mut %s};" % (name, p[1]))
+        self.declare(name, 'mview')
+
+    # An optional borrow.
+    def decl_optional_borrow(self):
+        src = self.shared_value()
+        if not src:
+            return False
+        name = self.fresh("y")
+        self.emit("let mut %s: Option<&i32> = Some(%s);" % (name, src[0]),
+                  "std2::optional<const int^> %s = .some(%s);" % (name, src[1]))
+        self.declare(name, 'oref')
+
+    def use_optional_borrow(self):
+        v = self.one('oref')
+        if not v:
+            return False
+        r = self.rng.random()
+        if r < 0.5:
+            self.emit("sink += match %s { Some(r) => *r, None => 0 };" % v.name,
+                      "sink += match (%s) -> int { .some(r) => *r; .none => 0; };"
+                      % v.name)
+        elif r < 0.7:
+            self.emit("%s = None;" % v.name, "%s = .none;" % v.name)
+        else:
+            src = self.shared_value()
+            if not src:
+                return False
+            self.emit("%s = Some(%s);" % (v.name, src[0]),
+                      "%s = .some(%s);" % (v.name, src[1]))
+
+    # Leaving a loop or the function early.
+    def early_exit(self):
+        if self.depth == 0:
+            return False
+        if self.loops and self.rng.random() < 0.6:
+            word = self.rng.choice(["break", "continue"])
+            self.emit("if cond() { %s; }" % word, "if (cond()) { %s; }" % word)
+        else:
+            self.emit("if cond() { return sink; }",
+                      "if (cond()) { return sink; }")
+
     def nested(self):
         if self.depth >= 3:
             return False
@@ -649,7 +861,9 @@ class Generator:
                 self.close()
         else:
             self.open("while cond() {", "while (cond()) {")
+            self.loops += 1
             self.body(n)
+            self.loops -= 1
             self.close()
 
     def statement(self):
