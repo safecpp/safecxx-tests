@@ -114,6 +114,16 @@ for var in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
     if var in os.environ:
         config.environment[var] = os.environ[var]
 
+# The differential test of the borrow checker against rustc (%borrow_diff),
+# and rustc itself (%rustc, feature rustc).
+config.substitutions.append(
+    ("%borrow_diff", shlex.quote(sys.executable) + " " + os.path.join(
+        config.test_source_root, "tools", "borrow-diff.py")))
+rustc = shutil.which("rustc", path=config.environment.get("PATH"))
+if rustc:
+    config.available_features.add("rustc")
+    config.substitutions.append(("%rustc", rustc))
+
 # Probe which parts of the dialect the compiler implements, and expose each as
 # a feature (safecxx-safe, safecxx-borrow, safecxx-borrowck, ...) so tests for
 # later phases are UNSUPPORTED rather than failing until those phases land.

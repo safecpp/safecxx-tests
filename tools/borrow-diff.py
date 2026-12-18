@@ -35,6 +35,8 @@ struct with a lifetime is not called directly when its result is elided (the
 result has the struct's lifetime in Safe C++, the lifetime of the borrow of
 self in Rust).
 
+The exit status is 1 if anything was saved, 0 otherwise.
+
 Usage:
   borrow-diff.py --clang PATH [--rustc PATH] [--out DIR] [--count N]
                  [--seed N] [--jobs N] [--size N]
@@ -1517,7 +1519,7 @@ def main():
           (len(totals["strict"]), totals["strict"][:40]))
     print("both reject, one for a reason that is not a borrow error: %d %s" %
           (len(totals["other"]), totals["other"][:40]))
-    return 0
+    return 1 if totals["unsound"] or totals["strict"] or totals["other"] else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+# The differential test of the borrow checker against rustc, on a fixed range
+# of seeds: every generated program is accepted by both compilers or rejected
+# by both for a borrow, move or initialization error. Nothing generated is
+# run. A failure leaves the programs the compilers disagree on, with both
+# compilers' messages, under the output directory this prints.
+#
+# A wider run, with other seeds, is a direct call of the script:
+#   test/tools/borrow-diff.py --clang <clang> --count 3000 --seed <n>
+#
+# REQUIRES: safecxx, rustc
+# RUN: rm -rf %t
+# RUN: %borrow_diff --clang %safecxx --rustc %rustc --out %t --count 200 --seed 1 --size 12 --jobs 4
