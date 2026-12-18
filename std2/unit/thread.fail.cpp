@@ -34,7 +34,7 @@ void copies() safe {
 
 void takes_rc(std2::rc<int> r) safe { }
 void takes_weak(std2::rc<int>::weak w) safe { }
-void takes_vector(std2::vector<int> v) safe { }
+void takes_vector(std2::vector<std2::rc<int>> v) safe { }
 void takes_cell_arc(std2::arc<std2::cell<int>> a) safe { }
 void takes_guard(std2::mutex<int>::lock_guard g) safe { }
 void takes_pointer(int* p) safe { }
@@ -44,7 +44,7 @@ void not_send() safe {
   std2::rc<int> r(1);
   std2::thread t1(takes_rc, cpy r); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
   std2::thread t2(takes_weak, r.downgrade()); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
-  std2::thread t3(takes_vector, std2::vector<int>{}); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
+  std2::thread t3(takes_vector, std2::vector<std2::rc<int>>{}); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
   std2::thread t4(takes_cell_arc, std2::arc<std2::cell<int>>(std2::cell<int>(1))); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
   int x = 0;
   unsafe { int* p = &x; }

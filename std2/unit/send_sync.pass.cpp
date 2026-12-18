@@ -74,12 +74,14 @@ SEND(std2::condition_variable); SYNC(std2::condition_variable);
 SEND(std2::once_flag); SYNC(std2::once_flag);
 SEND(std2::latch); SYNC(std2::latch);
 
-// std2's containers are neither, whatever they hold (a limit of the
-// compiler, recorded in TASKS.md).
-NOT_SEND(std2::vector<int>); NOT_SYNC(std2::vector<int>);
-NOT_SEND(std2::deque<int>);
-NOT_SEND(std2::map<int, int>);
-NOT_SEND(std2::unordered_map<int, int>);
-NOT_SYNC(std2::mutex<std2::vector<int>>);
+// std2's containers are send and sync when what they hold is.
+SEND(std2::vector<int>); SYNC(std2::vector<int>);
+SEND(std2::deque<int>); SYNC(std2::deque<int>);
+SEND(std2::map<int, int>); SYNC(std2::map<int, int>);
+SEND(std2::unordered_map<int, int>);
+SEND(std2::mutex<std2::vector<int>>); SYNC(std2::mutex<std2::vector<int>>);
+NOT_SEND(std2::vector<std2::rc<int>>); NOT_SYNC(std2::vector<std2::rc<int>>);
+NOT_SYNC(std2::vector<std2::cell<int>>);
+NOT_SEND(std2::map<int, std2::rc<int>>);
 
 int main() safe { return 0; }
