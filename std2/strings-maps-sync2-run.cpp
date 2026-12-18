@@ -115,7 +115,7 @@ int main(int argc, char** argv) safe {
                   m.lower_bound(k25), m.upper_bound(k25), m.lower_bound(k30), m.upper_bound(k30), m.lower_bound(k99)); }
   // CHECK: map ends 10 50 bounds 2 2 2 3 5
   int total = 0;
-  mut m.for_each([total = ^total](const int^ key, std2::string^ value) safe {
+  mut m.for_each([total = ^total](const int^ key, std2::string^ value) mutable safe {
     mut value.append("!");
     *total += *key;
   });

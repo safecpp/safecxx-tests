@@ -9,7 +9,9 @@ optionals of borrows, writes, reads, whole and partial moves, explicit
 drops, generic and lifetime-constrained calls, member functions of plain,
 lifetime-carrying and generic structs, functions that take and return
 structs with lifetimes, the guards of a checked cell, closures that capture
-a borrow, iteration over two vectors at once, match, iteration, blocks,
+a borrow or own a mutable one, interfaces and generic functions constrained
+by them, a shared borrow of a struct that holds a mutable borrow, iteration
+over two vectors at once and one after the other, match, iteration, blocks,
 branches, loops and early exits; writes each one in Rust and
 in Safe C++; and asks both compilers whether it is accepted. Nothing that is
 generated is ever run: rustc stops after its analysis (--emit=metadata) and
@@ -24,7 +26,12 @@ mistake in this generator and not an agreement.
 
 Only constructs with the same meaning in both languages are generated. In
 particular a mutable borrow is never copied (Rust moves it, Safe C++
-reborrows), only reborrowed explicitly.
+reborrows), only reborrowed explicitly; a vector of borrows is never dropped
+explicitly (Rust's drop is a call that uses the borrows, 'drp' runs a
+destructor that is declared not to); and a member function of an impl for a
+struct with a lifetime is not called directly when its result is elided (the
+result has the struct's lifetime in Safe C++, the lifetime of the borrow of
+self in Rust).
 
 Usage:
   borrow-diff.py --clang PATH [--rustc PATH] [--out DIR] [--count N]
@@ -69,6 +76,14 @@ fn mkv<'a>(x: &'a i32) -> V<'a> { V { p: x } }
 fn getp<'a, 'b>(v: &'b V<'a>) -> &'a i32 { v.p }
 fn setp<'a>(v: &mut V<'a>, x: &'a i32) { v.p = x; }
 fn mkm<'a>(x: &'a mut i32) -> M<'a> { M { p: x } }
+trait Peek { fn look(&self) -> &i32; }
+trait Poke { fn touch(&mut self) -> &mut i32; }
+impl Peek for S { fn look(&self) -> &i32 { &self.a } }
+impl Poke for S { fn touch(&mut self) -> &mut i32 { &mut self.b } }
+impl<'a> Peek for V<'a> { fn look(&self) -> &i32 { self.p } }
+impl Peek for i32 { fn look(&self) -> &i32 { self } }
+fn look_of<T: Peek>(t: &T) -> &i32 { t.look() }
+fn touch_of<T: Poke>(t: &mut T) -> &mut i32 { t.touch() }
 struct D<'a> { p: &'a i32 }
 impl<'a> Drop for D<'a> { fn drop(&mut self) {} }
 fn ident<T>(x: T) -> T { x }
@@ -118,6 +133,14 @@ auto mkv/(a)(const int^/a x) safe -> V/a { return V{x}; }
 auto getp/(a, b)(const V/a^/b v) safe -> const int^/a { return v->p; }
 void setp/(a)(V/a^ v, const int^/a x) safe { v->p = x; }
 auto mkm/(a)(int^/a x) safe -> M/a { return M{x}; }
+interface peek { const int^ look(const self^) safe; };
+interface poke { int^ touch(self^) safe; };
+impl S : peek { const int^ look(const self^) safe override { return ^const self->a; } };
+impl S : poke { int^ touch(self^) safe override { return ^self->b; } };
+impl V : peek { const int^ look(const self^) safe override { return self->p; } };
+impl int : peek { const int^ look(const self^) safe override { return self; } };
+template<peek T> const int^ look_of(const T^ t) safe { return t.peek::look(); }
+template<poke T> int^ touch_of(T^ t) safe { return mut t.poke::touch(); }
 int test() safe {
   int sink = 0;
 """
@@ -141,7 +164,9 @@ class Var:
         # 'wstr': the generic struct holding a string. 'rcell': a checked
         # cell of an int; 'guard', 'gmut': its shared and mutable guards.
         # 'fn': a closure that returns the int a captured borrow refers to;
-        # 'fnr': one that returns the captured borrow.
+        # 'fnr': one that returns the captured borrow. 'fnm': a closure that
+        # writes through a mutable borrow moved into it. 'mref': a shared
+        # borrow of a struct that holds a mutable borrow.
         self.kind = kind
 
 
@@ -191,7 +216,10 @@ class Generator:
             (2, self.call_mkm), (3, self.decl_ref_cell), (4, self.guard),
             (4, self.use_guard), (2, self.move_ref_cell),
             (3, self.decl_closure), (3, self.call_closure),
-            (2, self.for_zip),
+            (2, self.for_zip), (2, self.for_concat),
+            (5, self.interface_call), (3, self.decl_mutable_closure),
+            (3, self.call_mutable_closure), (3, self.borrow_mview),
+            (4, self.use_mview_borrow),
         ]
         self.total = sum(w for w, _ in self.actions)
 
@@ -832,7 +860,7 @@ class Generator:
 
     # An object destroyed before the end of its scope.
     def explicit_drop(self):
-        kinds = ['str', 'box', 'vec', 'rc', 'pair', 'opt', 'enum', 'vref',
+        kinds = ['str', 'box', 'vec', 'rc', 'pair', 'opt', 'enum',
                  'map', 'dtor', 'wstr', 'rcell', 'guard', 'gmut']
         vs = [v for k in kinds for v in self.visible(k)]
         if not vs:
@@ -1125,6 +1153,103 @@ class Generator:
         self.loops -= 1
         self.close()
 
+    # Iteration over one vector, then another.
+    def for_concat(self):
+        a, b = self.one('vec'), self.one('vec')
+        if not a or not b or self.depth >= 3:
+            return False
+        name = self.fresh("e")
+        self.open("for mut %s in %s.iter().chain(%s.iter()) {" %
+                  (name, a.name, b.name),
+                  "for (const int^ %s : std2::views::concat(%s.iter(), "
+                  "%s.iter())) {" % (name, a.name, b.name))
+        self.declare(name, 'shr')
+        self.loops += 1
+        self.body(self.rng.randrange(1, 4))
+        self.loops -= 1
+        self.close()
+
+    # Calls through an interface, on the object and in a generic function.
+    def interface_call(self):
+        r = self.rng.random()
+        if r < 0.3:
+            v = self.one('S')
+            if not v:
+                return False
+            name = self.fresh("m")
+            if self.rng.random() < 0.5:
+                self.emit("let mut %s = %s.touch();" % (name, v.name),
+                          "int^ %s = mut %s.poke::touch();" % (name, v.name))
+            else:
+                self.emit("let mut %s = touch_of(&mut %s);" % (name, v.name),
+                          "int^ %s = touch_of(^mut %s);" % (name, v.name))
+            self.declare(name, 'mut')
+            return
+        vs = self.visible('S') + self.visible('view') + self.visible('int')
+        if not vs:
+            return False
+        v = self.rng.choice(vs)
+        name = self.fresh("r")
+        # The struct with a lifetime is only read through the generic
+        # function: the elided result of its impl has the struct's lifetime
+        # in Safe C++ and the lifetime of the borrow of self in Rust.
+        if v.kind != 'view' and self.rng.random() < 0.5:
+            self.emit("let mut %s = %s.look();" % (name, v.name),
+                      "const int^ %s = %s.peek::look();" % (name, v.name))
+        else:
+            self.emit("let mut %s = look_of(&%s);" % (name, v.name),
+                      "const int^ %s = look_of(^const %s);" % (name, v.name))
+        self.declare(name, 'shr')
+
+    # A closure that owns a mutable borrow and writes through it: it is
+    # called through a mutable borrow of itself.
+    def decl_mutable_closure(self):
+        v = self.one('mut')
+        if not v:
+            return False
+        name = self.fresh("n")
+        self.emit("let mut %s = move || { *%s += 1; };" % (name, v.name),
+                  "auto %s = [k = rel %s]() mutable safe { *k += 1; };" %
+                  (name, v.name))
+        self.declare(name, 'fnm')
+
+    def call_mutable_closure(self):
+        v = self.one('fnm')
+        if not v:
+            return False
+        self.emit("%s();" % v.name, "mut %s();" % v.name)
+
+    # A shared borrow of a struct that holds a mutable borrow: what the
+    # mutable borrow refers to can be read through it and not changed.
+    def borrow_mview(self):
+        v = self.one('mview')
+        if not v:
+            return False
+        name = self.fresh("hr")
+        self.emit("let mut %s = &%s;" % (name, v.name),
+                  "const M^ %s = ^const %s;" % (name, v.name))
+        self.declare(name, 'mref')
+
+    def use_mview_borrow(self):
+        v = self.one('mref')
+        if not v:
+            return False
+        r = self.rng.random()
+        if r < 0.45:
+            self.emit("sink += *%s.p;" % v.name, "sink += *%s->p;" % v.name)
+        elif r < 0.85:
+            name = self.fresh("r")
+            self.emit("let mut %s = &*%s.p;" % (name, v.name),
+                      "const int^ %s = ^const *%s->p;" % (name, v.name))
+            self.declare(name, 'shr')
+        elif r < 0.93:
+            self.emit("*%s.p = 6;" % v.name, "mut *%s->p = 6;" % v.name)
+        else:
+            name = self.fresh("m")
+            self.emit("let mut %s = &mut *%s.p;" % (name, v.name),
+                      "int^ %s = ^mut *%s->p;" % (name, v.name))
+            self.declare(name, 'mut')
+
     def nested(self):
         if self.depth >= 3:
             return False
@@ -1192,7 +1317,8 @@ def run(cmd):
 # the two rejections say nothing about each other.
 RUST_CODE = re.compile(r"^error\[(E\d+)\]", re.M)
 RUST_BORROW = re.compile(
-    r"E0381|E0382|E0499|E0502|E0503|E0505|E0506|E0597|E0713|E0716")
+    r"E0381|E0382|E0499|E0502|E0503|E0505|E0506|E0594|E0596|E0597|E0713|"
+    r"E0716")
 CXX_ERROR = re.compile(r"error: (.*)")
 CXX_BORROW = re.compile(
     r"borrow|relocat|goes out of scope|uninitialized|lifetime|"
