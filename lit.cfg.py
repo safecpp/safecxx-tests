@@ -70,6 +70,12 @@ if safecxx:
         lit_config.fatal("safecxx compiler is not executable: %s" % safecxx)
     config.available_features.add("safecxx")
     config.substitutions.append(("%safecxx", safecxx))
+    # --param std=c++26 compiles every test that names C++20 at another
+    # standard, to find what a later one changes. The upstream tests take it
+    # through --param safecxx_flags=-std=c++26, which follows their own flag.
+    std = lit_config.params.get("std")
+    if std:
+        config.substitutions.append((r"-std=c\+\+20\b", "-std=" + std))
     # std2.h ships with the compiler's resource headers, so tests include
     # <std2.h> with no include path.
     try:

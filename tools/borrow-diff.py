@@ -12,10 +12,12 @@ structs with lifetimes, the guards of a checked cell, closures that capture
 a borrow or own a mutable one, interfaces and generic functions constrained
 by them, a shared borrow of a struct that holds a mutable borrow, atomically
 counted values, mutexes and their guards, threads and what they are given,
-iteration
-over two vectors at once and one after the other, match, iteration, blocks,
-branches, loops and early exits; writes each one in Rust and
-in Safe C++; and asks both compilers whether it is accepted. Nothing that is
+iteration over two vectors at once and one after the other, structs in
+structs, tuples, arrays, conditional expressions that choose between two
+borrows or two places, moves of a struct that holds a mutable borrow, values
+that may and may not be sent to a thread, match, iteration, blocks, branches,
+loops and early exits; writes each one in Rust and in Safe C++; and asks both
+compilers whether it is accepted. Nothing that is
 generated is ever run: rustc stops after its analysis (--emit=metadata) and
 clang is given -fsyntax-only.
 
@@ -23,8 +25,10 @@ A program Rust rejects and Safe C++ accepts is a candidate soundness hole. A
 program Rust accepts and Safe C++ rejects is a candidate false positive. Both
 kinds are saved, as a .rs and a .cpp file with the two compilers' messages,
 under the output directory. So is a program both reject when either gives an
-error that is not a borrow, move or initialization error, since that is a
-mistake in this generator and not an agreement.
+error that is not a borrow, move, initialization or send error, since that
+is a mistake in this generator and not an agreement; and a program both
+reject for different kinds of error (one for a conflict between borrows, say,
+and the other for a use of a moved object).
 
 Only constructs with the same meaning in both languages are generated. In
 particular a mutable borrow is never copied (Rust moves it, Safe C++
@@ -33,13 +37,18 @@ explicitly (Rust's drop is a call that uses the borrows, 'drp' runs a
 destructor that is declared not to); and a member function of an impl for a
 struct with a lifetime is not called directly when its result is elided (the
 result has the struct's lifetime in Safe C++, the lifetime of the borrow of
-self in Rust).
+self in Rust); and only one element of an array is ever named (borrows of
+different elements conflict in Rust and are disjoint in Safe C++).
 
 The exit status is 1 if anything was saved, 0 otherwise.
 
 Usage:
   borrow-diff.py --clang PATH [--rustc PATH] [--out DIR] [--count N]
-                 [--seed N] [--jobs N] [--size N]
+                 [--seed N] [--jobs N] [--size N] [--minutes N]
+
+With --minutes the script keeps taking batches of --count seeds until the
+time has passed, printing a line after each batch. --size 0 varies the
+number of statements with the seed, from 8 to 30.
 """
 
 import argparse
@@ -49,6 +58,7 @@ import random
 import re
 import subprocess
 import sys
+import time
 
 RUST_PRELUDE = """\
 #![allow(warnings)]
@@ -100,6 +110,10 @@ fn first<'a, 'b>(x: &'a i32, y: &'b i32) -> &'a i32 { x }
 fn longer<'a: 'b, 'b>(x: &'a i32, y: &'b i32) -> &'b i32 { x }
 fn idm<'a>(x: &'a mut i32) -> &'a mut i32 { x }
 fn bump(x: &mut i32) { *x += 1; }
+struct N { s: S, k: i32 }
+fn workrc(r: Rc<i32>) {}
+fn worka(a: std::sync::Arc<i32>) {}
+fn workac(a: std::sync::Arc<Cell<i32>>) {}
 pub fn test() -> i32 {
     let mut sink = 0i32;
 """
@@ -152,6 +166,10 @@ impl V : peek { const int^ look(const self^) safe override { return self->p; } }
 impl int : peek { const int^ look(const self^) safe override { return self; } };
 template<peek T> const int^ look_of(const T^ t) safe { return t.peek::look(); }
 template<poke T> int^ touch_of(T^ t) safe { return mut t.poke::touch(); }
+struct N { S s; int k; };
+void workrc(std2::rc<int> r) safe {}
+void worka(std2::arc<int> a) safe {}
+void workac(std2::arc<std2::cell<int>> a) safe {}
 int test() safe {
   int sink = 0;
 """
@@ -180,7 +198,8 @@ class Var:
         # borrow of a struct that holds a mutable borrow. 'arc': an
         # atomically counted int. 'arcm': an atomically counted mutex of an
         # int. 'mtx': a mutex of an int (its guard is a 'gmut'). 'thr': a
-        # thread that was started.
+        # thread that was started. 'N': a struct with a struct member.
+        # 'tup': a tuple of two ints. 'arr': an array of three ints.
         self.kind = kind
 
 
@@ -237,6 +256,10 @@ class Generator:
             (3, self.decl_arc), (3, self.use_arc), (4, self.decl_mutex),
             (5, self.lock_mutex), (2, self.move_mutex), (4, self.spawn),
             (2, self.join),
+            (3, self.decl_nested), (3, self.decl_tuple), (3, self.decl_array),
+            (4, self.cond_shared), (4, self.cond_borrow), (3, self.cond_write),
+            (3, self.cond_read), (4, self.cond_reborrow), (3, self.move_mview),
+            (2, self.spawn_send),
         ]
         self.total = sum(w for w, _ in self.actions)
 
@@ -265,7 +288,10 @@ class Generator:
     # left out: assigning to an int member of a moved object is an error in
     # Rust and allowed in Safe C++ (members without a destructor may be
     # assigned one at a time), a difference that is by design.
-    def place(self, for_write=False):
+    # With plain, the places reached through an overloaded operator (what a
+    # box holds) are left out too: 'mut' before a conditional expression
+    # does not reach an operator call in one of its operands.
+    def place(self, for_write=False, plain=False):
         choices = []
         for v in self.visible('int'):
             choices.append((v.name, v.name))
@@ -274,8 +300,19 @@ class Generator:
                 continue
             for f in ('a', 'b'):
                 choices.append(("%s.%s" % (v.name, f), "%s.%s" % (v.name, f)))
-        for v in self.visible('mut') + self.visible('box'):
+        for v in self.visible('mut') + ([] if plain else self.visible('box')):
             choices.append(("*" + v.name, "*" + v.name))
+        for v in self.visible('N'):
+            for f in ('s.a', 's.b', 'k'):
+                choices.append(("%s.%s" % (v.name, f), "%s.%s" % (v.name, f)))
+        for v in self.visible('tup'):
+            for f in ('0', '1'):
+                choices.append(("%s.%s" % (v.name, f), "%s.%s" % (v.name, f)))
+        # One index only: borrows of different elements of an array conflict
+        # in Rust and are disjoint in Safe C++, a difference that is by
+        # design.
+        for v in self.visible('arr'):
+            choices.append(("%s[0]" % v.name, "%s[0]" % v.name))
         for v in self.visible('mview'):
             choices.append(("*%s.p" % v.name, "*%s.p" % v.name))
         return self.rng.choice(choices) if choices else None
@@ -1373,6 +1410,127 @@ class Generator:
             return False
         self.emit("%s.join().unwrap();" % v.name, "(rel %s).join();" % v.name)
 
+    # Aggregates whose parts are places: a struct in a struct, a tuple and
+    # an array.
+    def decl_nested(self):
+        name = self.fresh("n")
+        self.emit("let mut %s = N { s: S { a: 1, b: 2 }, k: 3 };" % name,
+                  "N %s{S{1, 2}, 3};" % name)
+        self.declare(name, 'N')
+
+    def decl_tuple(self):
+        name = self.fresh("t")
+        self.emit("let mut %s = (1, 2);" % name,
+                  "(int, int) %s = (1, 2);" % name)
+        self.declare(name, 'tup')
+
+    def decl_array(self):
+        name = self.fresh("q")
+        self.emit("let mut %s = [1, 2, 3];" % name,
+                  "[int; 3] %s{1, 2, 3};" % name)
+        self.declare(name, 'arr')
+
+    # Conditional expressions. One that chooses between two borrows reads
+    # the one it chose; a borrow of one that chooses between two places
+    # borrows both.
+    def cond_shared(self):
+        a, b = self.shared_value(), self.shared_value()
+        if not a or not b:
+            return False
+        name = self.fresh("r")
+        self.emit("let mut %s = if cond() { %s } else { %s };" %
+                  (name, a[0], b[0]),
+                  "const int^ %s = cond() ? %s : %s;" % (name, a[1], b[1]))
+        self.declare(name, 'shr')
+
+    def cond_borrow(self):
+        shared = self.rng.random() < 0.5
+        p, q = self.place(plain=not shared), self.place(plain=not shared)
+        if not p or not q:
+            return False
+        if shared:
+            name = self.fresh("r")
+            self.emit("let mut %s = if cond() { &%s } else { &%s };" %
+                      (name, p[0], q[0]),
+                      "const int^ %s = ^const (cond() ? %s : %s);" %
+                      (name, p[1], q[1]))
+            self.declare(name, 'shr')
+        else:
+            name = self.fresh("m")
+            self.emit("let mut %s = if cond() { &mut %s } else { &mut %s };" %
+                      (name, p[0], q[0]),
+                      "int^ %s = ^mut (cond() ? %s : %s);" %
+                      (name, p[1], q[1]))
+            self.declare(name, 'mut')
+
+    def cond_write(self):
+        p = self.place(for_write=True, plain=True)
+        q = self.place(for_write=True, plain=True)
+        if not p or not q:
+            return False
+        val = self.rng.randrange(10)
+        self.emit("*(if cond() { &mut %s } else { &mut %s }) = %d;" %
+                  (p[0], q[0], val),
+                  "mut (cond() ? %s : %s) = %d;" % (p[1], q[1], val))
+
+    def cond_read(self):
+        p, q = self.place(), self.place()
+        if not p or not q:
+            return False
+        self.emit("sink += if cond() { %s } else { %s };" % (p[0], q[0]),
+                  "sink += cond() ? %s : %s;" % (p[1], q[1]))
+
+    # Reading a mutable borrow out of one of two variables reborrows what
+    # the chosen one refers to.
+    def cond_reborrow(self):
+        a, b = self.one('mut'), self.one('mut')
+        if not a or not b:
+            return False
+        name = self.fresh("m")
+        self.emit("let mut %s = if cond() { &mut *%s } else { &mut *%s };" %
+                  (name, a.name, b.name),
+                  "int^ %s = cond() ? %s : %s;" % (name, a.name, b.name))
+        self.declare(name, 'mut')
+
+    # A struct that holds a mutable borrow is moved, never copied.
+    def move_mview(self):
+        old = self.one('mview')
+        if not old:
+            return False
+        name = self.fresh("h")
+        self.emit("let mut %s = %s;" % (name, old.name),
+                  "M %s = rel %s;" % (name, old.name))
+        self.declare(name, 'mview')
+
+    # What a thread is given must be safe to send: a counted value that is
+    # not atomically counted, or an atomically counted cell, is rejected.
+    def spawn_send(self):
+        name = self.fresh("th")
+        r = self.rng.random()
+        if r < 0.35:
+            v = self.one('rc')
+            if not v:
+                return False
+            self.emit("let mut %s = std::thread::spawn(move || workrc(%s));" %
+                      (name, v.name),
+                      "std2::thread %s(workrc, rel %s);" % (name, v.name))
+        elif r < 0.75:
+            v = self.one('arc')
+            if not v:
+                return False
+            self.emit("let mut %s = std::thread::spawn("
+                      "{ let a = %s.clone(); move || worka(a) });" %
+                      (name, v.name),
+                      "std2::thread %s(worka, cpy %s);" % (name, v.name))
+        else:
+            ac = self.fresh("ac")
+            self.emit("let mut %s = std::sync::Arc::new(Cell::new(1)); "
+                      "let mut %s = std::thread::spawn(move || workac(%s));" %
+                      (ac, name, ac),
+                      "std2::arc<std2::cell<int>> %s(std2::cell<int>(1)); "
+                      "std2::thread %s(workac, rel %s);" % (ac, name, ac))
+        self.declare(name, 'thr')
+
     def nested(self):
         if self.depth >= 3:
             return False
@@ -1441,11 +1599,42 @@ def run(cmd):
 RUST_CODE = re.compile(r"^error\[(E\d+)\]", re.M)
 RUST_BORROW = re.compile(
     r"E0381|E0382|E0499|E0502|E0503|E0505|E0506|E0594|E0596|E0597|E0713|"
-    r"E0716")
+    r"E0716|E0277")
 CXX_ERROR = re.compile(r"error: (.*)")
+CXX_SEND = "no matching constructor for initialization of 'std2::thread'"
 CXX_BORROW = re.compile(
     r"borrow|relocat|goes out of scope|uninitialized|lifetime|"
-    r"cannot (assign|drop|use|move)|holds no value|moved")
+    r"cannot (assign|drop|use|move)|holds no value|moved|" + CXX_SEND)
+
+# The kind of each error, to compare what the two compilers object to: a
+# conflict between borrows or a borrow that outlives its object ('borrow'),
+# a use of an object that has no value ('init'), a change through a shared
+# borrow ('shared'), and a value that cannot be given to a thread ('send').
+RUST_KIND = {
+    "E0381": "init", "E0382": "init",
+    "E0499": "borrow", "E0502": "borrow", "E0503": "borrow",
+    "E0505": "borrow", "E0506": "borrow", "E0597": "borrow",
+    "E0713": "borrow", "E0716": "borrow",
+    "E0594": "shared", "E0596": "shared", "E0277": "send",
+}
+
+
+def rust_kinds(output):
+    return {RUST_KIND.get(code, "other") for code in RUST_CODE.findall(output)}
+
+
+def cxx_kinds(output):
+    kinds = set()
+    for message in CXX_ERROR.findall(output):
+        if CXX_SEND in message:
+            kinds.add("send")
+        elif "reached through a shared borrow" in message:
+            kinds.add("shared")
+        elif re.search(r"while it is|goes out of scope|lifetime", message):
+            kinds.add("borrow")
+        else:
+            kinds.add("init")
+    return kinds
 
 
 def borrow_errors_only(output, error, allowed):
@@ -1455,7 +1644,9 @@ def borrow_errors_only(output, error, allowed):
 
 def check(args, seed):
     rng = random.Random(seed)
-    rust, cxx = Generator(rng, args.size).program()
+    # With --size 0 the length varies with the seed.
+    size = args.size if args.size else 8 + seed % 23
+    rust, cxx = Generator(rng, size).program()
     work = os.path.join(args.out, "work")
     rs = os.path.join(work, "p%d.rs" % seed)
     cpp = os.path.join(work, "p%d.cpp" % seed)
@@ -1476,10 +1667,14 @@ def check(args, seed):
                                           and borrow_errors_only(out_cxx,
                                                                  CXX_ERROR,
                                                                  CXX_BORROW))):
-        os.remove(rs)
-        os.remove(cpp)
-        return ("accept" if rust_ok else "reject"), seed
-    kind = "other" if rust_ok == cxx_ok else "unsound" if cxx_ok else "strict"
+        if rust_ok or rust_kinds(out_rust) & cxx_kinds(out_cxx):
+            os.remove(rs)
+            os.remove(cpp)
+            return ("accept" if rust_ok else "reject"), seed
+        kind = "kind"
+    else:
+        kind = ("other" if rust_ok == cxx_ok else
+                "unsound" if cxx_ok else "strict")
     dest = os.path.join(args.out, kind)
     os.replace(rs, os.path.join(dest, "p%d.rs" % seed))
     os.replace(cpp, os.path.join(dest, "p%d.cpp" % seed))
@@ -1497,20 +1692,36 @@ def main():
     ap.add_argument("--count", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=8)
-    ap.add_argument("--size", type=int, default=14)
+    ap.add_argument("--size", type=int, default=14,
+                    help="statements per program; 0 varies it with the seed")
+    ap.add_argument("--minutes", type=float, default=0,
+                    help="keep taking batches of --count seeds for this long")
     args = ap.parse_args()
-    for d in ("work", "unsound", "strict", "other"):
+    for d in ("work", "unsound", "strict", "other", "kind"):
         os.makedirs(os.path.join(args.out, d), exist_ok=True)
     totals = {"accept": 0, "reject": 0, "unsound": [], "strict": [],
-              "other": []}
+              "other": [], "kind": []}
+    deadline = time.monotonic() + args.minutes * 60
+    first, programs = args.seed, 0
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        for kind, seed in pool.map(lambda s: check(args, s),
-                                   range(args.seed, args.seed + args.count)):
-            if kind in ("accept", "reject"):
-                totals[kind] += 1
-            else:
-                totals[kind].append(seed)
-    print("programs: %d" % args.count)
+        while True:
+            for kind, seed in pool.map(lambda s: check(args, s),
+                                       range(first, first + args.count)):
+                if kind in ("accept", "reject"):
+                    totals[kind] += 1
+                else:
+                    totals[kind].append(seed)
+            first += args.count
+            programs += args.count
+            if time.monotonic() >= deadline:
+                break
+            print("... %d programs, next seed %d: %d accepted, %d rejected, "
+                  "%d saved" % (programs, first, totals["accept"],
+                                totals["reject"],
+                                sum(len(totals[k]) for k in
+                                    ("unsound", "strict", "other", "kind"))),
+                  flush=True)
+    print("programs: %d" % programs)
     print("both accept: %d" % totals["accept"])
     print("both reject: %d" % totals["reject"])
     print("Rust rejects, Safe C++ accepts (candidate hole): %d %s" %
@@ -1519,7 +1730,10 @@ def main():
           (len(totals["strict"]), totals["strict"][:40]))
     print("both reject, one for a reason that is not a borrow error: %d %s" %
           (len(totals["other"]), totals["other"][:40]))
-    return 1 if totals["unsound"] or totals["strict"] or totals["other"] else 0
+    print("both reject, for different kinds of error: %d %s" %
+          (len(totals["kind"]), totals["kind"][:40]))
+    return 1 if any(totals[k] for k in
+                    ("unsound", "strict", "other", "kind")) else 0
 
 
 if __name__ == "__main__":
