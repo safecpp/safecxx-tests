@@ -120,6 +120,19 @@ for var in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
     if var in os.environ:
         config.environment[var] = os.environ[var]
 
+# The cross-check of the borrow checker against Polonius (%polonius_diff),
+# and the Polonius checker it runs (%polonius_check, feature polonius) once it
+# is built: CARGO_TARGET_DIR=build/polonius-check cargo build --release in
+# test/tools/polonius-check.
+config.substitutions.append(
+    ("%polonius_diff", shlex.quote(sys.executable) + " " + os.path.join(
+        config.test_source_root, "tools", "polonius-diff.py")))
+polonius_check = os.path.join(repo_root, "build", "polonius-check", "release",
+                              "polonius-check")
+if os.access(polonius_check, os.X_OK):
+    config.available_features.add("polonius")
+    config.substitutions.append(("%polonius_check", polonius_check))
+
 # The differential test of the borrow checker against rustc (%borrow_diff),
 # and rustc itself (%rustc, feature rustc).
 config.substitutions.append(

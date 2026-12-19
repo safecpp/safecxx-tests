@@ -2,7 +2,7 @@
 // splits into two borrow declarators, both in declarations and in tentatively
 // parsed type-ids.
 // REQUIRES: safecxx
-// RUN: %safecxx -std=c++26 -freflection -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++26 -Xclang -freflection -fsyntax-only -Xclang -verify %s
 // expected-no-diagnostics
 
 #feature on safety

@@ -1,0 +1,12 @@
+[package]
+name = "polonius-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Checks the Polonius facts the Safe C++ fork writes with polonius-engine and compares the verdicts"
+
+[dependencies]
+polonius-engine = "=0.13.0"
+
+[profile.release]
+opt-level = 3

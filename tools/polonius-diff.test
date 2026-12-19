@@ -1,0 +1,20 @@
+# The cross-check of the borrow checker against Polonius on a fixed corpus:
+# a file whose functions the two agree on, and a range of programs from the
+# differential test's generator. The fork writes each function's facts and
+# verdict (-fsafecxx-polonius-facts), polonius-check runs Polonius on them,
+# and the script compares. A failure leaves the facts of each function the
+# two disagree on, with its source, under the output directory's keep/.
+#
+# A wider run is a direct call of the script, for example over the suite:
+#   test/tools/polonius-diff.py --clang <clang> --checker <polonius-check>
+#       --suite test --generate 2000 --size 0
+#
+# REQUIRES: safecxx, polonius
+# RUN: rm -rf %t
+# RUN: %polonius_diff --clang %safecxx --checker %polonius_check --out %t --jobs 4 --generate 100 --seed 1 --size 12 %S/Inputs/polonius/agree.cpp | FileCheck %s
+#
+# CHECK: functions checked:
+# CHECK: nll: 1
+# CHECK: extra: 0
+# CHECK: missed: 0
+# CHECK: error: 0
