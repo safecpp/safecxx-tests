@@ -126,10 +126,12 @@ for every library, not only std2.
   trivially copyable (SemaChecking.cpp). Test: `rel/rel-builtins-pinned.cpp`.
   std2's paths that relocate with `memcpy` (`vector::relocate_array`,
   `deque::grow`) assert `relocates_as_bytes_v<T>`, which asks the same
-  question in an unevaluated operand. A type with a user-defined
-  `operator rel` is still relocated as bytes by those paths without its
-  constructor running. That is not a memory-safety defect, since it is the
-  type's own invariant, but it is still open.
+  question in an unevaluated operand. The builtins also refuse a type whose
+  relocation runs a user-defined relocation constructor, its own or a
+  base's or member's (`Sema::hasSafeCxxUserRelocation`): copying its bytes
+  would skip the constructor, and a constructor that re-aims a pointer into
+  the object keeps an invariant its safe code may rely on. Tests:
+  `rel/rel-builtins-user.cpp`, `std2/audit/user-relocation.fail.cpp`.
 - **B6.** The buffer is `digits10 + 3` characters, and a failure panics.
 - **B7.** `X(X const^) = delete;` in the four guards; `ref` keeps its
   counting copy.
