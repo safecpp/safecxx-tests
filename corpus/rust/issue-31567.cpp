@@ -10,7 +10,6 @@
 //
 // REQUIRES: safecxx-borrowck, safecxx-lifetime, safecxx-rel, safecxx-std2
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// expected-no-diagnostics
 
 #feature on safety
 #include <std2.h>
@@ -24,12 +23,11 @@ struct VecWrapper/(a) {
   }
 };
 
-// DIFFERS from rustc: rustc rejects borrowing *v._0 for /a, since v's
-// destructor writes through v._0 while the returned borrow is live; this
-// compiler accepts it.
+// v's destructor writes through v._0 while the returned borrow is live.
 auto get_dangling/(a)(VecWrapper/a v) safe -> const unsigned^/a {
-  const S^/a s_inner = ^const *v._0;
-  return ^const *s_inner->_0;
+  const S^/a s_inner = ^const *v._0; // expected-note {{shared borrow of '*v._0' created here}}
+  return ^const *s_inner->_0; // expected-error {{cannot drop 'v' while it is borrowed}} \
+                              // expected-note {{borrow later used here, through 'v'}}
 }
 
 int main() safe {

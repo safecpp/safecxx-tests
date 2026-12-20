@@ -6,7 +6,6 @@
 //
 // REQUIRES: safecxx-borrowck
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// expected-no-diagnostics
 
 #feature on safety
 
@@ -21,10 +20,7 @@ int main() safe {
   foo(3);
 }
 
-// DIFFERS from rustc: rustc rejects assigning an element of the
-// uninitialized array a; this compiler accepts it (it rejects the same
-// assignment when the element type is int).
 void foo(unsigned long i) safe {
-  [D; 4] a;
-  a[i] = d();
+  [D; 4] a; // expected-note {{'a' declared here}}
+  a[i] = d(); // expected-error {{cannot use uninitialized object 'a.__elems' of type 'D[4]'}}
 }

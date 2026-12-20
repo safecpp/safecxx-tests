@@ -16,19 +16,17 @@ struct WrapperWithDrop/(a) {
   ~WrapperWithDrop() safe { }
 };
 
-// DIFFERS from rustc: rustc rejects "base = false" because the assignment
-// to wrapper on the next line drops the old wrapper, which still borrows
-// base; this compiler accepts it (the drop of an assigned-over value is not
-// treated as a use of its borrows; a drop at scope end is).
+// The assignment to wrapper drops the old wrapper, which still borrows base.
+// rustc reports only the first error: the second, borrowing base again while
+// the old wrapper holds it, is rustc's too once the first is fixed.
 void drop_in_loop() safe {
   bool base = true;
-  WrapperWithDrop wrapper { ^base };
+  WrapperWithDrop wrapper { ^base }; // expected-note 2 {{mutable borrow of 'base' created here}}
   while (true) {
-    base = false; // rustc: ERROR cannot assign to `base`
-    wrapper = WrapperWithDrop { ^base };
+    base = false; // expected-error {{cannot write to 'base' while it is mutably borrowed}}
+    wrapper = WrapperWithDrop { ^base }; // expected-error {{cannot mutably borrow 'base' while it is mutably borrowed}} \
+                                         // expected-note 2 {{borrow later used here, through 'wrapper'}}
   }
 }
-
-// expected-no-diagnostics
 
 int main() safe { }

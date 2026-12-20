@@ -11,7 +11,6 @@
 //
 // REQUIRES: safecxx-borrowck, safecxx-choice, safecxx-std2
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// expected-no-diagnostics
 
 #feature on safety
 #include <std2.h>
@@ -24,21 +23,18 @@ choice DropOption {
 };
 
 // Dropping opt could access the value behind the borrow.
-// DIFFERS from rustc: rustc rejects reborrowing *r for the result, since
-// opt's destructor may still use the borrow; this compiler accepts it.
 std2::optional<int^> drop_enum(DropOption<int^> opt) safe {
-  return match(opt) -> std2::optional<int^> {
-    .Some(r) => .some(^*r);
+  return match(opt) -> std2::optional<int^> { // expected-error {{cannot drop 'opt' while it is mutably borrowed}} \
+                                              // expected-note {{borrow later used here, through 'opt'}}
+    .Some(r) => .some(^*r); // expected-note {{mutable borrow of '*opt.Some' created here}}
     .None => .none;
   };
 }
 
-// DIFFERS from rustc: rustc rejects reborrowing *r for the result, since
-// the DropOption's destructor may still use the borrow; this compiler
-// accepts it.
 std2::optional<int^> optional_drop_enum(std2::optional<DropOption<int^>> opt) safe {
-  return match(opt) -> std2::optional<int^> {
-    .some(.Some(r)) => .some(^*r);
+  return match(opt) -> std2::optional<int^> { // expected-error {{cannot drop 'opt' while it is mutably borrowed}} \
+                                              // expected-note {{borrow later used here, through 'opt'}}
+    .some(.Some(r)) => .some(^*r); // expected-note {{mutable borrow of '*opt.some.Some' created here}}
     .some(.None) | .none => .none;
   };
 }

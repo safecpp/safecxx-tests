@@ -6,7 +6,6 @@
 //
 // REQUIRES: safecxx-borrowck, safecxx-rel
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// expected-no-diagnostics
 
 #feature on safety
 
@@ -21,9 +20,7 @@ int main() safe {
   foo([D; 4] { d(), d(), d(), d() }, 3);
 }
 
-// DIFFERS from rustc: rustc rejects assigning an element of the dropped
-// array a; this compiler accepts it (it rejects reading an element).
 void foo([D; 4] a, unsigned long i) safe {
-  drp a;
-  a[i] = d();
+  drp a; // expected-note {{'a' dropped here}}
+  a[i] = d(); // expected-error {{cannot use 'a.__elems' of type 'D[4]' after it was dropped}}
 }

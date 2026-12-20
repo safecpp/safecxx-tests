@@ -10,18 +10,15 @@
 //
 // REQUIRES: safecxx-borrowck, safecxx-rel
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// expected-no-diagnostics
 
 #feature on safety
 
 struct S { int v; };
 
-// DIFFERS from rustc: rustc rejects taking the address of the uninitialized
-// x; this compiler accepts it, and then also accepts relocating x, as if
-// taking its address had initialized it.
+// In safe code an address can't be written through, so taking it reads x.
 int main() safe {
-  S x;
-  (void)&x;
+  S x; // expected-note {{'x' declared here}}
+  (void)&x; // expected-error {{cannot use uninitialized object 'x' of type 'S'}}
 
   S y = rel x;
   drp y;

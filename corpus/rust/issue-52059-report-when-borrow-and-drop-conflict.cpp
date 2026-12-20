@@ -16,22 +16,23 @@ struct S/(a) {
   ~S() safe { }
 };
 
-// DIFFERS from rustc: rustc rejects returning a reborrow of s.url, which
-// s's destructor may still use; this compiler accepts it.
+// s's destructor may still use the borrow that is returned.
 std2::string^ finish_1(S s) safe {
-  return s.url;
+  return s.url; // expected-error {{cannot drop 's' while it is mutably borrowed}} \
+                // expected-note {{mutable borrow of '*s.url' created here}} \
+                // expected-note {{borrow later used here, through 's'}}
 }
 
-// DIFFERS from rustc: rustc rejects returning a reborrow of *s.url, which
-// s's destructor may still use; this compiler accepts it.
 std2::string^ finish_2(S s) safe {
-  std2::string^ p = ^*s.url; return p;
+  std2::string^ p = ^*s.url; return p; // expected-error {{cannot drop 's' while it is mutably borrowed}} \
+                                       // expected-note {{mutable borrow of '*s.url' created here}} \
+                                       // expected-note {{borrow later used here, through 's'}}
 }
 
-// DIFFERS from rustc: rustc rejects returning a reborrow of s.url, which
-// s's destructor may still use; this compiler accepts it.
 std2::string^ finish_3(S s) safe {
-  std2::string^ p = s.url; return p;
+  std2::string^ p = s.url; return p; // expected-error {{cannot drop 's' while it is mutably borrowed}} \
+                                     // expected-note {{mutable borrow of '*s.url' created here}} \
+                                     // expected-note {{borrow later used here, through 's'}}
 }
 
 std2::string^ finish_4(S s) safe {

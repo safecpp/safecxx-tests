@@ -12,24 +12,18 @@
 
 #feature on safety
 
-// expected-no-diagnostics
-
 template <class T>
 T id(T x) safe { return x; }
 
 struct Foo { int f0; };
 
-// DIFFERS from rustc: rustc rejects returning x, which borrows the
-// temporary; this compiler accepts it. A borrow bound from a match operand
-// that is a temporary isn't tied to the temporary, so it can escape the
-// function (ASan reports a stack use after return when the payload is a
-// std2::box). Borrowing the temporary's field directly, "^const id(...).f0",
-// is rejected.
+// The temporaries of a match operand end with the statement, as in Rust.
 auto foo/(a)() safe -> const int^/a {
-  const int^ x = match(*^const id(Foo { 3 })) -> const int^ {
+  const int^ x = match(*^const id(Foo { 3 })) -> const int^ { // expected-error {{a temporary goes out of scope while it is still borrowed}} \
+                                                              // expected-note {{shared borrow of a temporary created here}}
     [^const x] => x;
   };
-  return x;
+  return x; // expected-note {{borrow later used here, through 'x'}}
 }
 
 int main() safe {
