@@ -84,8 +84,9 @@ if safecxx:
     except (OSError, subprocess.CalledProcessError):
         resource_dir = ""
     # The migration tools built with the fork, next to it:
-    #   %clang_tidy (feature clang-tidy) and %clangd (feature clangd).
-    for tool in ("clang-tidy", "clangd"):
+    #   %clang_tidy (feature clang-tidy), %clangd (feature clangd) and
+    #   %clang_format (feature clang-format).
+    for tool in ("clang-tidy", "clangd", "clang-format"):
         path = os.path.join(os.path.dirname(safecxx), tool)
         if os.access(path, os.X_OK):
             config.available_features.add(tool)
@@ -119,6 +120,12 @@ if cargo:
 for var in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
     if var in os.environ:
         config.environment[var] = os.environ[var]
+
+# The check that clang-format keeps the meaning of dialect code
+# (%format_check).
+config.substitutions.append(
+    ("%format_check", shlex.quote(sys.executable) + " " + os.path.join(
+        config.test_source_root, "tools", "format-check.py")))
 
 # The cross-check of the borrow checker against Polonius (%polonius_diff),
 # and the Polonius checker it runs (%polonius_check, feature polonius) once it

@@ -1,0 +1,16 @@
+# clang-format keeps the meaning of the dialect code in these directories and
+# of the std2 headers: the tokens and the diagnostics are the same after
+# formatting, and formatting again changes nothing. test/tools/format-check.py
+# runs over the whole suite by hand; some files there are unstable because of
+# clang-format's handling of `//` comments that end in a backslash, which
+# plain C++ shows too.
+# REQUIRES: safecxx, clang-format
+# RUN: %format_check --clang %safecxx \
+# RUN:   --clang-format %clang_format --out %t \
+# RUN:   %S/../programs %S/../borrow %S/../lifetime %S/../rel %S/../mut \
+# RUN:   %S/../array %S/../self %S/../../llvm-project/clang/lib/Headers/std2 \
+# RUN:   | FileCheck %s
+# CHECK: tokens: 0
+# CHECK-NEXT: compile: 0
+# CHECK-NEXT: stable: 0
+# CHECK-NEXT: error: 0
