@@ -4,7 +4,7 @@
 Stages, in order (each can be left out with --skip, or chosen with --only):
   build        test/tools/build-clang.sh (the default targets)
   suite        the Safe C++ lit suite, test/
-  clang        Clang's own tests: the 18 directories the fork touches, and
+  clang        Clang's own tests: the 19 directories the fork touches, and
                Format
   tidy         the clang-tidy and clangd tests
   polonius     polonius-diff.py over the suite and over newly generated
@@ -65,7 +65,7 @@ LIT_STAGES = ("suite", "clang", "tidy")
 CLANG_DIRS = ["Parser", "Preprocessor", "Lexer", "SemaCXX", "AST", "PCH",
               "CodeGenCXX", "SemaTemplate", "Analysis", "APINotes", "Driver",
               "Sema", "Modules", "DebugInfo", "Index", "FixIt", "Misc", "CXX",
-              "Format"]
+              "Frontend", "Format"]
 
 
 def load_json(path, default):
