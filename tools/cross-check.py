@@ -12,6 +12,8 @@ Stages, in order (each can be left out with --skip, or chosen with --only):
   borrow-diff  borrow-diff.py for a fixed time on new seeds: the borrow
                checker against rustc
   fuzz         fuzz-std2.sh: std2 against std under libFuzzer, ASan and UBSan
+  parser-fuzz  parser-fuzz.py: mutated dialect files of the suite compiled
+               with -fsyntax-only; any crash, assertion or hang fails the run
 
 The lit stages compare the tests that fail against a baseline, so a test
 that failed before (Clang's Driver/env.c) does not fail the run, and a test
@@ -34,13 +36,14 @@ when every stage that ran passed, 1 otherwise.
 Usage:
   cross-check.py [--skip STAGE ...] [--only STAGE ...] [--quick]
                  [--borrow-minutes N] [--polonius-programs N]
-                 [--fuzz-seconds N] [--jobs N] [--seed N]
-                 [--update-baseline]
+                 [--fuzz-seconds N] [--parser-fuzz-seconds N] [--jobs N]
+                 [--seed N] [--update-baseline]
 
 --quick is for a check after a change: 2 minutes of borrow-diff, 200
-Polonius programs, 15 seconds per fuzz driver. The defaults (20 minutes,
-2,000 programs, 120 seconds per driver) are for a nightly run; the whole
-run then takes about an hour.
+Polonius programs, 15 seconds per fuzz driver, 60 seconds of parser-fuzz.
+The defaults (20 minutes, 2,000 programs, 120 seconds per driver, 600
+seconds of parser-fuzz) are for a nightly run; the whole run then takes
+about an hour and a quarter.
 """
 
 import argparse
@@ -60,7 +63,8 @@ TOOLS = os.path.join(ROOT, "test", "tools")
 STATE_DIR = os.path.join(ROOT, "build", "cross-check")
 FIRST_SEED = 200000
 
-STAGES = ["build", "suite", "clang", "tidy", "polonius", "borrow-diff", "fuzz"]
+STAGES = ["build", "suite", "clang", "tidy", "polonius", "borrow-diff", "fuzz",
+          "parser-fuzz"]
 LIT_STAGES = ("suite", "clang", "tidy")
 CLANG_DIRS = ["Parser", "Preprocessor", "Lexer", "SemaCXX", "AST", "PCH",
               "CodeGenCXX", "SemaTemplate", "Analysis", "APINotes", "Driver",
@@ -244,6 +248,21 @@ def fuzz_stage(args, run_dir):
     return status == 0, secs, lines, {}
 
 
+def parser_fuzz_stage(args, run_dir, seed):
+    out = os.path.join(run_dir, "parser-fuzz")
+    log = os.path.join(run_dir, "parser-fuzz.log")
+    status, secs = run_logged(
+        [sys.executable, os.path.join(TOOLS, "parser-fuzz.py"),
+         "--seconds", str(args.parser_fuzz_seconds), "--seed", str(seed),
+         "--jobs", str(args.jobs), "--out", out,
+         "--clang", os.path.join(BUILD, "bin", "clang++")], log)
+    lines = [l.rstrip() for l in open(log, errors="replace")
+             if not l.startswith("$ ")]
+    if status != 0:
+        lines.append("see %s" % os.path.join(out, "report.txt"))
+    return status == 0, secs, lines, {"next_seed": seed + 1}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--skip", nargs="*", default=[], choices=STAGES)
@@ -252,13 +271,15 @@ def main():
     ap.add_argument("--borrow-minutes", type=float)
     ap.add_argument("--polonius-programs", type=int)
     ap.add_argument("--fuzz-seconds", type=int)
+    ap.add_argument("--parser-fuzz-seconds", type=int)
     ap.add_argument("--jobs", type=int, default=16)
     ap.add_argument("--seed", type=int)
     ap.add_argument("--update-baseline", action="store_true")
     args = ap.parse_args()
     for name, quick, full in (("borrow_minutes", 2, 20),
                               ("polonius_programs", 200, 2000),
-                              ("fuzz_seconds", 15, 120)):
+                              ("fuzz_seconds", 15, 120),
+                              ("parser_fuzz_seconds", 60, 600)):
         if getattr(args, name) is None:
             setattr(args, name, quick if args.quick else full)
 
@@ -323,6 +344,10 @@ def main():
         elif name == "fuzz":
             ok, secs, lines, extra = fuzz_stage(args, run_dir)
             report(name, ok, secs, lines)
+        elif name == "parser-fuzz":
+            ok, secs, lines, extra = parser_fuzz_stage(args, run_dir, seed)
+            report(name, ok, secs, lines)
+            next_seed = max(next_seed, extra["next_seed"])
 
     if args.seed is None and next_seed > seed:
         state["next_seed"] = next_seed
