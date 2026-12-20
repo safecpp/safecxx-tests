@@ -31,14 +31,14 @@ void implicit() safe {
   //    evaluated, but it gets moved when evaluating the second
   //    argument!
   add( // expected-note {{borrow later used here}}
-    ^const *a, // expected-note {{shared borrow of 'a' created here}}
+    ^const *a, // expected-note {{shared borrow of '*a' created here}}
     rel a); // expected-error {{cannot relocate 'a' while it is borrowed}}
 }
 
 void explicit_() safe {
   std2::box<unsigned long> a(1);
   add( // expected-note {{borrow later used here}}
-    ^const *a, // expected-note {{shared borrow of 'a' created here}}
+    ^const *a, // expected-note {{shared borrow of '*a' created here}}
     rel a); // expected-error {{cannot relocate 'a' while it is borrowed}}
 }
 

@@ -23,7 +23,7 @@ void b(S^ s) safe {
 }
 
 void c(S^ const^ s) safe {
-  *(*s)->pointer += 1; // expected-error {{cannot write to '**s->pointer': it is reached through a shared borrow}}
+  *(*s)->pointer += 1; // expected-error {{cannot write to '*(*s)->pointer': it is reached through a shared borrow}}
 }
 
 int main() safe {}

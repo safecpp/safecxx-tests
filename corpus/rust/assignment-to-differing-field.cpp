@@ -48,29 +48,22 @@ auto assignment_to_field_projection/(a)((List<T>^/a, List<T>^/a) list) safe
   }
 }
 
-// Rust dereferences a Box as a place; here *mut on a box calls its
-// operator*, which borrows the box itself for as long as the result lives.
-// DIFFERS from rustc: rustc reports only the borrows of the value and next
-// fields from the previous iteration; this compiler reports the borrows as
-// borrows of the box list.0.0.0.0.0, and also rejects dropping list at the
-// return while the box is borrowed, which rustc accepts because the loans go
-// through the mutable borrow the box holds. Reduced:
-// auto f/(a)(std2::box<int^/a> b) safe -> int^/a { return ^**mut b; }
+// `*mut` on a box is a place, as Rust's Box dereference is.
 template<class T>
 auto assignment_through_projection_chain/(a)(
     (((((std2::box<List<T>^/a>, std2::box<List<T>^/a>),),),),) list) safe
     -> std2::vector<T^/a> {
   std2::vector<T^/a> result {};
   while (true) {
-    mut result.push_back(^(*mut list.0.0.0.0.0)->value); // expected-error {{cannot mutably borrow 'list.0.0.0.0.0' while it is mutably borrowed}} \
-                                                         // expected-note 3 {{mutable borrow of 'list.0.0.0.0.0' created here}} \
+    mut result.push_back(^(*mut list.0.0.0.0.0)->value); // expected-error {{cannot mutably borrow '(*list.0.0.0.0.0)->value' while it is mutably borrowed}} \
+                                                         // expected-note {{mutable borrow of '(*list.0.0.0.0.0)->value' created here}} \
                                                          // expected-note {{borrow later used here}}
 
-    match(as_mut(^(*mut list.0.0.0.0.0)->next)) { // expected-error {{cannot mutably borrow 'list.0.0.0.0.0' while it is mutably borrowed}} \
+    match(as_mut(^(*mut list.0.0.0.0.0)->next)) { // expected-error {{cannot mutably borrow '(*list.0.0.0.0.0)->next' while it is mutably borrowed}} \
+                                                  // expected-note {{mutable borrow of '(*list.0.0.0.0.0)->next' created here}} \
                                                   // expected-note {{borrow later used here}}
       .some(n) => void(*mut list.0.0.0.0.1 = n);
-      .none => return result; // expected-error {{cannot drop 'list' while it is mutably borrowed}} \
-                              // expected-note {{borrow later used here, through 'list'}}
+      .none => return result;
     };
   }
 }

@@ -13,7 +13,7 @@
 void free(std2::box<int> _x) safe { }
 
 int foo(std2::box<int> x) safe {
-  const int^ y = ^const *x; // expected-note {{shared borrow of 'x' created here}}
+  const int^ y = ^const *x; // expected-note {{shared borrow of '*x' created here}}
   free(rel x);              // expected-error {{cannot relocate 'x' while it is borrowed}}
   return *y;                // expected-note {{borrow later used here, through 'y'}}
 }

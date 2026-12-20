@@ -1,5 +1,6 @@
 // Borrows handed out by box, rc and arc keep their owner borrowed: the
-// owner can't be dropped, moved or changed while one is in use.
+// owner can't be dropped, moved or changed while one is in use. `*b` and
+// `b->` on a box are places, so their borrows name the value '*b'.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
@@ -17,15 +18,15 @@ void box_dropped_while_borrowed() safe {
 
 void box_moved_while_dereferenced() safe {
   std2::box<int> b(1);
-  const int^ p = *b; // expected-note {{shared borrow of 'b' created here}}
+  const int^ p = *b; // expected-note {{shared borrow of '*b' created here}}
   std2::box<int> moved = rel b; // expected-error {{cannot relocate 'b' while it is borrowed}}
   read(p); // expected-note {{borrow later used here, through 'p'}}
 }
 
 void box_written_while_read() safe {
   std2::box<int> b(1);
-  const int^ p = *b; // expected-note {{shared borrow of 'b' created here}}
-  *mut b = 2; // expected-error {{cannot mutably borrow 'b' while it is borrowed}}
+  const int^ p = *b; // expected-note {{shared borrow of '*b' created here}}
+  *mut b = 2; // expected-error {{cannot write to '*b' while it is borrowed}}
   read(p); // expected-note {{borrow later used here, through 'p'}}
 }
 
@@ -38,8 +39,8 @@ void box_two_writers() safe {
 
 void box_arrow_keeps_borrow() safe {
   std2::box<std2::string> b(std2::string("x"));
-  std2::string_view v = b->str(); // expected-note {{shared borrow of 'b' created here}}
-  mut b->append("y"); // expected-error {{cannot mutably borrow 'b' while it is borrowed}}
+  std2::string_view v = b->str(); // expected-note {{shared borrow of '*b' created here}}
+  mut b->append("y"); // expected-error {{cannot mutably borrow '*b' while it is borrowed}}
   std::size_t n = v.size(); // expected-note {{borrow later used here, through 'v'}}
 }
 

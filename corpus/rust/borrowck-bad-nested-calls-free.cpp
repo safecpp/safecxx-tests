@@ -31,14 +31,14 @@ void implicit() safe {
   //    evaluated, but it gets freed when evaluating the second
   //    argument!
   add( // expected-note {{borrow later used here}}
-    ^const *a, // expected-note {{shared borrow of 'a' created here}}
+    ^const *a, // expected-note {{shared borrow of '*a' created here}}
     rewrite(^a)); // expected-error {{cannot mutably borrow 'a' while it is borrowed}}
 }
 
 void explicit_() safe {
   std2::box<unsigned long> a(1);
   add( // expected-note {{borrow later used here}}
-    ^const *a, // expected-note {{shared borrow of 'a' created here}}
+    ^const *a, // expected-note {{shared borrow of '*a' created here}}
     rewrite(^a)); // expected-error {{cannot mutably borrow 'a' while it is borrowed}}
 }
 

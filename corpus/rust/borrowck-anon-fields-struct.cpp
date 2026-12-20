@@ -15,33 +15,27 @@
 
 struct Y { unsigned long f0; unsigned long f1; };
 
-// DIFFERS from rustc: rustc accepts the second match, whose operand it reads
-// only shallowly (a struct has no discriminant); this compiler rejects it.
-// The match reads the whole operand, which conflicts with the live borrow
-// of y.f0.
 void distinct_variant() safe {
+  Y y { 1, 2 };
+  unsigned long^ a = match(mut y) -> unsigned long^ {
+    [^a, _] => a;
+  };
+  unsigned long^ b = match(mut y) -> unsigned long^ {
+    [_, ^b] => b;
+  };
+  *a += 1;
+  *b += 1;
+}
+
+void same_variant() safe {
   Y y { 1, 2 };
   unsigned long^ a = match(mut y) -> unsigned long^ {
     [^a, _] => a; // expected-note {{mutable borrow of 'y.f0' created here}}
   };
-  unsigned long^ b = match(mut y) -> unsigned long^ { // expected-error {{cannot read 'y' while it is mutably borrowed}}
-    [_, ^b] => b;
-  };
-  *a += 1; // expected-note {{borrow later used here, through 'a'}}
-  *b += 1;
-}
-
-// DIFFERS from rustc: rustc reports only the second borrow of y.f0; this
-// compiler also rejects the read of the operand, as in distinct_variant.
-void same_variant() safe {
-  Y y { 1, 2 };
-  unsigned long^ a = match(mut y) -> unsigned long^ {
-    [^a, _] => a; // expected-note 2 {{mutable borrow of 'y.f0' created here}}
-  };
-  unsigned long^ b = match(mut y) -> unsigned long^ { // expected-error {{cannot read 'y' while it is mutably borrowed}}
+  unsigned long^ b = match(mut y) -> unsigned long^ {
     [^b, _] => b; // expected-error {{cannot mutably borrow 'y.f0' while it is mutably borrowed}}
   };
-  *a += 1; // expected-note 2 {{borrow later used here, through 'a'}}
+  *a += 1; // expected-note {{borrow later used here, through 'a'}}
   *b += 1;
 }
 

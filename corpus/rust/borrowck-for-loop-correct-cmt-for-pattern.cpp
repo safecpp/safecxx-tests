@@ -24,18 +24,11 @@ struct Foo {
   [std2::box<int>; 3] a;
 };
 
-// DIFFERS from rustc: rustc accepts iterating a vector of mutable borrows
-// through a shared borrow (only the move out of the element is an error);
-// this compiler rejects the iteration too, with an error inside std2's
-// make_iter impl for vector<int^> (its iter() result has no lifetime tied
-// to self). x.iter() fails the same way, inside slice_iterator's make_iter.
 int main() safe {
   int y = 1;
   std2::vector<int^> x {};
   mut x.push_back(^y);
-  for (int^ const^ p : ^const x) { int^ a = *p; } // bc-error {{cannot mutably borrow '**p': it is reached through a shared borrow}} \
-                                                  // bc-note {{in instantiation of member function}}
-  // bc-error@*:* {{lifetime may not live long enough: the lifetime of 'self' must outlive the lifetime of the return value}}
+  for (int^ const^ p : ^const x) { int^ a = *p; } // bc-error {{cannot mutably borrow '**p': it is reached through a shared borrow}}
 
 #ifndef BORROWCK_ONLY
   Foo f {

@@ -23,6 +23,6 @@ int main() safe {
   FancyNum fancy { 5 };
   FancyNum^ m = ^fancy;
   FancyNum^ const^ fancy_ref = ^const m;
-  (*fancy_ref)->num = 6; // expected-error {{cannot write to '*fancy_ref->num': it is reached through a shared borrow}}
+  (*fancy_ref)->num = 6; // expected-error {{cannot write to '(*fancy_ref)->num': it is reached through a shared borrow}}
   std2::println((*fancy_ref)->num);
 }

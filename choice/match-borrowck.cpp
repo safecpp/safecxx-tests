@@ -45,10 +45,18 @@ void borrow_ends(C c, int y) {
   c = .a;
 }
 
-// The match reads its operand even when no arm tests or binds anything.
-void operand_read(C c) {
+// The match only inspects its operand, as rustc's fake read does: when no
+// arm tests or binds anything, a borrow of the operand doesn't conflict.
+void operand_inspected(C c) {
+  C^ r = ^c;
+  match(c) { _ => (void)0; };
+  *r = .a;
+}
+
+// A test of the alternative reads the operand's tag.
+void operand_tested(C c) {
   C^ r = ^c; // expected-note {{mutable borrow of 'c' created here}}
-  match(c) { _ => (void)0; }; // expected-error {{cannot read 'c' while it is mutably borrowed}}
+  match(c) { .a => (void)0; _ => (void)0; }; // expected-error {{cannot read 'c' while it is mutably borrowed}}
   *r = .a; // expected-note {{borrow later used here, through 'r'}}
 }
 

@@ -18,11 +18,11 @@ choice Xyz {
 
 int main() safe {
   Xyz e = Xyz::A();
-  Xyz^ f = ^e; // expected-note 3 {{mutable borrow of 'e' created here}}
+  Xyz^ f = ^e; // expected-note {{mutable borrow of 'e' created here}}
   Xyz^ g = f;
   match(e) { // expected-error {{cannot read 'e' while it is mutably borrowed}}
-    .A => std2::println("a"); // expected-error {{cannot read 'e.choice.tag' while it is mutably borrowed}}
-    .B => std2::println("b"); // expected-error {{cannot read 'e.choice.tag' while it is mutably borrowed}}
+    .A => std2::println("a");
+    .B => std2::println("b");
   };
-  *g = Xyz::B(); // expected-note 3 {{borrow later used here, through 'g'}}
+  *g = Xyz::B(); // expected-note {{borrow later used here, through 'g'}}
 }

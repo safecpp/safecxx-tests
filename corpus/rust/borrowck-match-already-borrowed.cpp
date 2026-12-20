@@ -26,23 +26,26 @@ choice Foo {
 template <class T>
 void drop(T) safe {}
 
+// DIFFERS from rustc: rustc also reports the use of the operand in an arm
+// after an irrefutable one (`Foo::A(x)`, `y`); this compiler warns that the
+// arm is unreachable and doesn't check it.
 void match_enum() safe {
   Foo foo = Foo::B();
-  Foo^ p = ^foo; // expected-note 2 {{mutable borrow of 'foo' created here}}
+  Foo^ p = ^foo; // expected-note {{mutable borrow of 'foo' created here}}
   int _ = match(foo) { // expected-error {{cannot read 'foo' while it is mutably borrowed}}
-    .B => 1; // expected-error {{cannot read 'foo.choice.tag' while it is mutably borrowed}}
+    .B => 1;
     _ => 2;
     .A(x) => x; // expected-warning {{unreachable match arm}}
   };
-  drop(p); // expected-note 2 {{borrow later used here, through 'p'}}
+  drop(p); // expected-note {{borrow later used here, through 'p'}}
 }
 
 int main() safe {
   int x = 1;
-  int^ r = ^x; // expected-note 2 {{mutable borrow of 'x' created here}}
-  int _ = match(x) { // expected-error {{cannot read 'x' while it is mutably borrowed}}
+  int^ r = ^x; // expected-note {{mutable borrow of 'x' created here}}
+  int _ = match(x) {
     x => x + 1; // expected-error {{cannot read 'x' while it is mutably borrowed}}
     y => y + 2; // expected-warning {{unreachable match arm}}
   };
-  drop(r); // expected-note 2 {{borrow later used here, through 'r'}}
+  drop(r); // expected-note {{borrow later used here, through 'r'}}
 }
