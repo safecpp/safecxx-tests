@@ -31,10 +31,10 @@ void whole_tuple((int, int) t) {
 }
 
 // Relocating one element leaves the other usable.
-void relocate_element((Box, Box) t) { // expected-note {{'t' declared here}}
-  Box b = rel t.0;
+void relocate_element((Box, Box) t) {
+  Box b = rel t.0; // expected-note {{'t' relocated here}}
   f(t.1.v);
-  f(t.0.v); // expected-error {{cannot use uninitialized object 't.0.v' of type 'int'}}
+  f(t.0.v); // expected-error {{cannot use 't.0.v' of type 'int' after it was relocated}}
 }
 
 // Building a tuple from a borrow keeps the loan alive in the tuple.

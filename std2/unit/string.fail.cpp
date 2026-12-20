@@ -102,15 +102,15 @@ void temporary_sum() safe {
 }
 
 void used_after_relocation() safe {
-  std2::string s("text"); // expected-note {{'s' declared here}}
-  std2::string moved = rel s;
-  use(s.str()); // expected-error {{cannot use uninitialized object 's' of type 'std2::string' (aka 'basic_string<char>')}}
+  std2::string s("text");
+  std2::string moved = rel s; // expected-note {{'s' relocated here}}
+  use(s.str()); // expected-error {{cannot use 's' of type 'std2::string' (aka 'basic_string<char>') after it was relocated}}
 }
 
 void appended_after_relocation() safe {
-  std2::string s("text"); // expected-note {{'s' declared here}}
-  std2::string moved = rel s;
-  mut s += "!"; // expected-error {{cannot use uninitialized object 's' of type 'std2::string' (aka 'basic_string<char>')}}
+  std2::string s("text");
+  std2::string moved = rel s; // expected-note {{'s' relocated here}}
+  mut s += "!"; // expected-error {{cannot use 's' of type 'std2::string' (aka 'basic_string<char>') after it was relocated}}
 }
 
 // Reading through views doesn't stop other readers, and a string may be

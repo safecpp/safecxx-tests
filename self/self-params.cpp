@@ -14,7 +14,7 @@ struct S {
   // CHECK: CXXMethodDecl {{.*}} get2 'int (const S ^) safe'
   int get2(self const^) safe { return self->x; }
   // CHECK: CXXMethodDecl {{.*}} set 'void (S ^, int) safe'
-  void set(self^, int v) // expected-note 2 {{passing argument to parameter 'self' here}}
+  void set(self^, int v) // expected-note {{passing argument to parameter 'self' here}}
      safe { self->x = v; }
   // CHECK: CXXMethodDecl {{.*}} take 'int (S) safe'
   int take(self) safe { return self.x; }
@@ -43,7 +43,7 @@ void use(S^ s, const S^ cs, S v) safe {
   int c = v.get();             // implicit shared borrow of 'v'
   int d = v.take();
   cs.set(2);                   // expected-error {{cannot initialize a parameter of type 'S ^' with an rvalue of type 'const S ^'}}
-  v.set(3);                    // expected-error {{no viable conversion from 'S' to 'S ^'}}
+  v.set(3);                    // expected-error {{calling non-const member function 'set' requires the object in the mutable context}}
   int e = s.x + cs->x;
 }
 

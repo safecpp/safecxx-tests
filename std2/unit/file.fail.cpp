@@ -28,12 +28,12 @@ void unchecked_open() safe {
 }
 
 void not_mutable(std2::file f, [unsigned char; dyn]^ buffer) safe {
-  f.read(buffer); // expected-error {{no viable conversion from 'std2::file' to 'std2::file ^'}}
-  f.write(buffer); // expected-error {{no viable conversion from 'std2::file' to 'std2::file ^'}}
-  f.write_text("text"); // expected-error {{no viable conversion from 'std2::file' to 'std2::file ^'}}
-  f.read_to_end(); // expected-error {{no viable conversion from 'std2::file' to 'std2::file ^'}}
-  f.read_to_string(); // expected-error {{no viable conversion from 'std2::file' to 'std2::file ^'}}
-  f.flush(); // expected-error {{no viable conversion from 'std2::file' to 'std2::file ^'}}
+  f.read(buffer); // expected-error {{calling non-const member function 'read' requires the object in the mutable context; write 'mut' before the expression}}
+  f.write(buffer); // expected-error {{calling non-const member function 'write' requires the object in the mutable context; write 'mut' before the expression}}
+  f.write_text("text"); // expected-error {{calling non-const member function 'write_text' requires the object in the mutable context; write 'mut' before the expression}}
+  f.read_to_end(); // expected-error {{calling non-const member function 'read_to_end' requires the object in the mutable context; write 'mut' before the expression}}
+  f.read_to_string(); // expected-error {{calling non-const member function 'read_to_string' requires the object in the mutable context; write 'mut' before the expression}}
+  f.flush(); // expected-error {{calling non-const member function 'flush' requires the object in the mutable context; write 'mut' before the expression}}
   mut f.flush();
 }
 

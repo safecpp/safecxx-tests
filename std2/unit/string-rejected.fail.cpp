@@ -46,8 +46,8 @@ void push_wide() safe {
 void not_mutable() safe {
   std2::string s("a");
   s += "b"; // expected-error {{no viable overloaded '+='}}
-  s.clear(); // expected-error {{no viable conversion from 'std2::string' (aka 'basic_string<char>') to 'std2::string ^'}}
-  s.push(U'c'); // expected-error {{no viable conversion from 'std2::string' (aka 'basic_string<char>') to 'std2::string ^'}}
+  s.clear(); // expected-error {{calling non-const member function 'clear' requires the object in the mutable context; write 'mut' before the expression}}
+  s.push(U'c'); // expected-error {{calling non-const member function 'push' requires the object in the mutable context; write 'mut' before the expression}}
   mut s.clear();
 }
 

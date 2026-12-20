@@ -3,7 +3,7 @@
 // exemption inside unsafe blocks. Pointer dereference and calls are covered
 // in unsafe-deref.cpp and calls.cpp.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety
 

@@ -12,9 +12,9 @@
 #include <std2.h>
 
 void bad() safe {
-  std2::box<int> data(5);      // expected-note {{'data' declared here}}
-  drp data;
-  std2::println(*data);        // expected-error-re {{{{.*(uninitialized|drop).*}}}}
+  std2::box<int> data(5);
+  drp data; // expected-note {{'data' dropped here}}
+  std2::println(*data);        // expected-error {{cannot use 'data' of type 'std2::box<int>' after it was dropped}}
 }
 
 // Good source, bad sink: the object is not destroyed before use.

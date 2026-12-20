@@ -19,8 +19,8 @@ void borrow_element((int, int) t, int z) {
   *r = z; // expected-note {{borrow later used here, through 'r'}}
 }
 
-void relocate_element((Box, Box) t) { // expected-note {{'t' declared here}}
-  Box b = match(t) -> Box { [x, _] => rel x; };
+void relocate_element((Box, Box) t) {
+  Box b = match(t) -> Box { [x, _] => rel x; }; // expected-note {{'t' relocated here}}
   f(t.1.v);
-  f(t.0.v); // expected-error {{cannot use uninitialized object 't.0.v' of type 'int'}}
+  f(t.0.v); // expected-error {{cannot use 't.0.v' of type 'int' after it was relocated}}
 }

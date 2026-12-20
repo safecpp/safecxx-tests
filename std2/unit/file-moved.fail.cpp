@@ -9,24 +9,24 @@
 
 void take(std2::file f) safe;
 
-void used_after_relocation(std2::file f) safe { // expected-note {{'f' declared here}}
-  std2::file g = rel f;
-  mut f.flush(); // expected-error {{cannot use uninitialized object 'f' of type 'std2::file'}}
+void used_after_relocation(std2::file f) safe {
+  std2::file g = rel f; // expected-note {{'f' relocated here}}
+  mut f.flush(); // expected-error {{cannot use 'f' of type 'std2::file' after it was relocated}}
 }
 
-void used_after_passing(std2::file f) safe { // expected-note {{'f' declared here}}
-  take(rel f);
-  mut f.write_text("late"); // expected-error {{cannot use uninitialized object 'f' of type 'std2::file'}}
+void used_after_passing(std2::file f) safe {
+  take(rel f); // expected-note {{'f' relocated here}}
+  mut f.write_text("late"); // expected-error {{cannot use 'f' of type 'std2::file' after it was relocated}}
 }
 
-void used_after_drop(std2::file f) safe { // expected-note {{'f' declared here}}
-  drp f;
-  mut f.flush(); // expected-error {{cannot use uninitialized object 'f' of type 'std2::file'}}
+void used_after_drop(std2::file f) safe {
+  drp f; // expected-note {{'f' dropped here}}
+  mut f.flush(); // expected-error {{cannot use 'f' of type 'std2::file' after it was dropped}}
 }
 
-void relocated_twice(std2::file f) safe { // expected-note {{'f' declared here}}
-  take(rel f);
-  take(rel f); // expected-error {{cannot use uninitialized object 'f' of type 'std2::file'}}
+void relocated_twice(std2::file f) safe {
+  take(rel f); // expected-note {{'f' relocated here}}
+  take(rel f); // expected-error {{cannot use 'f' of type 'std2::file' after it was relocated}}
 }
 
 // A borrow of a file keeps it from being closed.

@@ -1,7 +1,7 @@
 // A safe function may call only safe functions, unless the call is inside
 // an unsafe block.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety
 

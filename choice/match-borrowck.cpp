@@ -52,9 +52,9 @@ void operand_read(C c) {
   *r = .a; // expected-note {{borrow later used here, through 'r'}}
 }
 
-void relocated_operand(C c) { // expected-note {{'c' declared here}}
-  C d = rel c;
-  (void)match(c) { .a => 1; _ => 0; }; // expected-error {{cannot use uninitialized object 'c' of type 'C'}}
+void relocated_operand(C c) {
+  C d = rel c; // expected-note {{'c' relocated here}}
+  (void)match(c) { .a => 1; _ => 0; }; // expected-error {{cannot use 'c' of type 'C' after it was relocated}}
 }
 
 // A borrow of the operand taken in one arm conflicts with what later arms
@@ -150,12 +150,12 @@ S take(E e) {
   };
 }
 
-int use_after_take(E e) { // expected-note {{'e' declared here}}
+int use_after_take(E e) {
   S s = match(mut e) -> S {
-    .some(x) => rel x;
+    .some(x) => rel x; // expected-note {{'e' relocated here}}
     _ => S{0};
   };
-  return match(e) { .some(y) => y.i; _ => 0; }; // expected-error {{cannot use potentially uninitialized object 'e' of type 'E'}}
+  return match(e) { .some(y) => y.i; _ => 0; }; // expected-error {{cannot use 'e' of type 'E' after it may have been relocated}}
 }
 
 // A temporary operand lives until the end of the full-expression, so a

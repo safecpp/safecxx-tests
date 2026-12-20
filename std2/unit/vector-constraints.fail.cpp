@@ -32,8 +32,8 @@ void predicate_not_safe() safe {
 
 void mutation_without_mut() safe {
   std2::vector<int> v { };
-  v.push_back(1); // expected-error {{no viable conversion from 'std2::vector<int>' to 'std2::vector<int> ^'}}
-  v.clear(); // expected-error {{no viable conversion from 'std2::vector<int>' to 'std2::vector<int> ^'}}
+  v.push_back(1); // expected-error {{calling non-const member function 'push_back' requires the object in the mutable context; write 'mut' before the expression}}
+  v.clear(); // expected-error {{calling non-const member function 'clear' requires the object in the mutable context; write 'mut' before the expression}}
 }
 
 void mutation_through_shared_borrow(const std2::vector<int>^ v) safe {

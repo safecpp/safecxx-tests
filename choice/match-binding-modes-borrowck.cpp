@@ -38,7 +38,7 @@ choice E {
   some(S),
 };
 
-int relocate_binding(E e) { // expected-note {{'e' declared here}}
-  int i = match(e) { .some(rel s) => s.i; _ => 0; };
-  return i + match(e) { .some(t) => t.i; _ => 0; }; // expected-error {{cannot use potentially uninitialized object 'e' of type 'E'}}
+int relocate_binding(E e) {
+  int i = match(e) { .some(rel s) => s.i; _ => 0; }; // expected-note {{'e' relocated here}}
+  return i + match(e) { .some(t) => t.i; _ => 0; }; // expected-error {{cannot use 'e' of type 'E' after it may have been relocated}}
 }

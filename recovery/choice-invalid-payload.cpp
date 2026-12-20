@@ -2,7 +2,7 @@
 // invalid, so the choice's storage never holds it and its layout is never
 // asked for. The payload's own error is the only one.
 // REQUIRES: safecxx
-// RUN: not %safecxx -fsyntax-only %s 2>&1 | FileCheck %s
+// RUN: not %safecxx -std=c++20 -fsyntax-only %s 2>&1 | FileCheck %s
 // CHECK: error: a type specifier is required for all declarations
 // CHECK: {{[0-9]+ errors? generated}}
 struct A {

@@ -88,8 +88,7 @@ void mutate(K k) {
     _ => (void)0;
   };
   match(k) {
-    .some(x) => x.bump(); // expected-error {{no viable conversion from 'Counter' to 'Counter ^'}} \
-                          // expected-note@-8 {{passing argument to parameter 'self' here}}
+    .some(x) => x.bump(); // expected-error {{calling non-const member function 'bump' requires the object in the mutable context}}
     _ => (void)0;
   };
 }

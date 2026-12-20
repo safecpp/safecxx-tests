@@ -25,8 +25,27 @@ struct HoldsChecked {
 };
 
 struct DerivesChecked : Checked {
-  int j;
+  int j = 0;
 };
+
+// Default-initializing a class whose defaulted default constructor leaves a
+// member without a value is an error; value-initialization zero-fills the
+// object first, so it is fine. A class holding such a member is reported
+// where it is default-initialized, naming the member that holds it.
+struct LeavesMember : Checked {
+  int k; // expected-note {{member 'k' declared here}}
+};
+
+struct HoldsLeavesMember {
+  LeavesMember m; // expected-note {{member 'm' declared here}}
+};
+
+void default_initialize() safe {
+  LeavesMember a; // expected-error {{default-initializing 'LeavesMember' leaves member 'k' without a value; value-initialize it with '{}'}}
+  LeavesMember b{};
+  HoldsLeavesMember c; // expected-error {{default-initializing 'HoldsLeavesMember' leaves member 'm' without a value}}
+  HoldsLeavesMember d{};
+}
 
 struct ExplicitlyDefaulted {
   ExplicitlyDefaulted() = default;

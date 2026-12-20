@@ -2,7 +2,7 @@
 // in a type, and ^^ in an expression (C++26 reflection; a borrow of a borrow
 // must be spelled "^ ^x").
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 // expected-no-diagnostics
 
 #feature on safety

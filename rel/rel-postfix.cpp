@@ -27,7 +27,7 @@ void consume(Thread t, Pair p) safe {
   int id = p.b.get();
 }
 
-void use_after(Thread t) safe { // expected-note {{'t' declared here}}
-  t rel.join();
-  t rel.join(); // expected-error {{cannot use uninitialized object 't' of type 'Thread'}}
+void use_after(Thread t) safe {
+  t rel.join(); // expected-note {{'t' relocated here}}
+  t rel.join(); // expected-error {{cannot use 't' of type 'Thread' after it was relocated}}
 }

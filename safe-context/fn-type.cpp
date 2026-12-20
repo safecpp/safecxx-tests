@@ -2,7 +2,7 @@
 // the noexcept-specifier. A safe function pointer converts to an unsafe one
 // but not the reverse.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety
 

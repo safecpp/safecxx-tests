@@ -1,7 +1,7 @@
 // unsafe appears as a block and also before a mem-initializer and before a
 // condition expression.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety
 

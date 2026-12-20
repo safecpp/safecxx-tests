@@ -1,7 +1,7 @@
 // The #feature directive and the __SAFE_CXX__ macro, independent of what
 // the safety feature does.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 // RUN: not %safecxx -fsyntax-only -x c %s 2>&1 | FileCheck --check-prefix=CMODE %s
 
 // CMODE: invalid preprocessing directive

@@ -11,7 +11,7 @@
 
 void dropped_twice() safe {
   value made = .integer(1);
-  std2::rc<value> v(rel made); // expected-note {{'v' declared here}}
-  drp v;
-  drp v; // expected-error {{cannot use uninitialized object 'v' of type 'std2::rc<value>'}}
+  std2::rc<value> v(rel made);
+  drp v; // expected-note {{'v' dropped here}}
+  drp v; // expected-error {{cannot use 'v' of type 'std2::rc<value>' after it was dropped}}
 }

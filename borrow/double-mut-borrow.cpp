@@ -1,7 +1,7 @@
 // Two live mutable borrows of the same place are rejected by the borrow
 // checker; a second borrow after the first is dead is accepted.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety
 

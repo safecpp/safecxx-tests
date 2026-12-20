@@ -31,8 +31,8 @@ void whole([int; 2] a) {
   *x = 1; // expected-note {{borrow later used here, through 'x'}}
 }
 
-void relocate_element([Box; 2] a) { // expected-note {{'a' declared here}}
-  Box b = rel a[0];
+void relocate_element([Box; 2] a) {
+  Box b = rel a[0]; // expected-note {{'a' relocated here}}
   f(a[1].v);
-  f(a[0].v); // expected-error {{cannot use uninitialized object 'a.__elems[0].v' of type 'int'}}
+  f(a[0].v); // expected-error {{cannot use 'a.__elems[0].v' of type 'int' after it was relocated}}
 }

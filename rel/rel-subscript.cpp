@@ -32,25 +32,25 @@ void relocate_elements() {
 }
 
 void use_after(int i) {
-  int a[3] = {1, 2, 3}; // expected-note {{'a' declared here}}
-  int x = rel a[1];
-  int y = a[1]; // expected-error {{cannot use uninitialized object 'a[1]' of type 'int'}}
+  int a[3] = {1, 2, 3};
+  int x = rel a[1]; // expected-note {{'a' relocated here}}
+  int y = a[1]; // expected-error {{cannot use 'a[1]' of type 'int' after it was relocated}}
 
-  int b[3] = {1, 2, 3}; // expected-note {{'b' declared here}}
-  int x2 = rel b[1];
-  int y2 = b[i]; // expected-error {{cannot use partially initialized object 'b' of type 'int[3]'}}
+  int b[3] = {1, 2, 3};
+  int x2 = rel b[1]; // expected-note {{'b' relocated here}}
+  int y2 = b[i]; // expected-error {{cannot use 'b' of type 'int[3]' after part of it was relocated}}
 
-  int c[2] = {1, 2}; // expected-note {{'c' declared here}}
+  int c[2] = {1, 2};
   int x3 = rel c[0];
-  int x4 = rel c[1];
-  const int (&r)[2] = c; // expected-error {{cannot use uninitialized object 'c' of type 'int[2]'}}
+  int x4 = rel c[1]; // expected-note {{'c' relocated here}}
+  const int (&r)[2] = c; // expected-error {{cannot use 'c' of type 'int[2]' after it was relocated}}
 }
 
 void maybe(bool b) {
-  int a[2] = {1, 2}; // expected-note {{'a' declared here}}
+  int a[2] = {1, 2};
   if (b)
-    drp a[0];
-  int x = a[0]; // expected-error {{cannot use potentially uninitialized object 'a[0]' of type 'int'}}
+    drp a[0]; // expected-note {{'a' dropped here}}
+  int x = a[0]; // expected-error {{cannot use 'a[0]' of type 'int' after it may have been dropped}}
 }
 
 void strict(bool b) {
@@ -78,11 +78,11 @@ void strict(bool b) {
 }
 
 void nested() {
-  int m[2][2] = {{1, 2}, {3, 4}}; // expected-note {{'m' declared here}}
-  int x = rel m[1][0];
+  int m[2][2] = {{1, 2}, {3, 4}};
+  int x = rel m[1][0]; // expected-note {{'m' relocated here}}
   int y = m[1][1];
   int z = m[0][0];
-  int w = m[1][0]; // expected-error {{cannot use uninitialized object 'm[1][0]' of type 'int'}}
+  int w = m[1][0]; // expected-error {{cannot use 'm[1][0]' of type 'int' after it was relocated}}
 }
 
 void borrows() {

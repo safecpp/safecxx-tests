@@ -1,6 +1,6 @@
 // The #feature directive: known and unknown names, on and off.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on bogus_feature // expected-error-re {{{{.*}}unknown feature{{.*}}}}
 

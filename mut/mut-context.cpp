@@ -46,7 +46,7 @@ void constant(const int c) safe {
 
 struct V {
   int n;
-  void set(self^, int v) safe { self->n = v; } // expected-note 3 {{passing argument to parameter 'self' here}}
+  void set(self^, int v) safe { self->n = v; } // expected-note {{passing argument to parameter 'self' here}}
   char kind(self^) safe;
   long kind(const self^) safe;
   char operator[](self^, int) safe;
@@ -60,7 +60,7 @@ struct V {
 // borrow); 'mut' prefers 'self^' to 'const self^' overloads.
 void members(V v, const V cv) safe {
   mut v.set(1);
-  v.set(2);                       // expected-error {{no viable conversion from 'V' to 'V ^'}}
+  v.set(2);                       // expected-error {{calling non-const member function 'set' requires the object in the mutable context}}
   mut cv.set(3);                  // expected-error {{cannot initialize a parameter of type 'V ^' with an rvalue of type 'const V ^'}}
   static_assert(__is_same(decltype(v.kind()), long));
   static_assert(__is_same(decltype(mut v.kind()), char));
@@ -91,7 +91,7 @@ void scope(V a, V b, int x) safe {
 template<typename T>
 void fill(T v) safe {
   mut v.set(1);
-  v.set(2);                       // expected-error {{no viable conversion from 'V' to 'V ^'}}
+  v.set(2);                       // expected-error {{calling non-const member function 'set' requires the object in the mutable context}}
 }
 template void fill<V>(V) safe;         // expected-note {{in instantiation of function template specialization 'fill<V>' requested here}}
 

@@ -88,22 +88,22 @@ void item_kept_past_a_change() safe {
 }
 
 void used_after_relocation() safe {
-  std2::vector<int> v { 1 }; // expected-note {{'v' declared here}}
-  std2::vector<int> w = rel v;
-  std::size_t n = v.size(); // expected-error {{cannot use uninitialized object 'v' of type 'std2::vector<int>'}}
+  std2::vector<int> v { 1 };
+  std2::vector<int> w = rel v; // expected-note {{'v' relocated here}}
+  std::size_t n = v.size(); // expected-error {{cannot use 'v' of type 'std2::vector<int>' after it was relocated}}
 }
 
 void used_after_consuming_loop() safe {
-  std2::vector<int> v { 1 }; // expected-note {{'v' declared here}}
-  for (int x : rel v) { }
-  mut v.push_back(2); // expected-error {{cannot use uninitialized object 'v' of type 'std2::vector<int>'}}
+  std2::vector<int> v { 1 };
+  for (int x : rel v) { } // expected-note {{'v' relocated here}}
+  mut v.push_back(2); // expected-error {{cannot use 'v' of type 'std2::vector<int>' after it was relocated}}
 }
 
 void used_after_append() safe {
   std2::vector<int> v { 1 };
-  std2::vector<int> other { 2 }; // expected-note {{'other' declared here}}
-  mut v.append(rel other);
-  std::size_t n = other.size(); // expected-error {{cannot use uninitialized object 'other' of type 'std2::vector<int>'}}
+  std2::vector<int> other { 2 };
+  mut v.append(rel other); // expected-note {{'other' relocated here}}
+  std::size_t n = other.size(); // expected-error {{cannot use 'other' of type 'std2::vector<int>' after it was relocated}}
 }
 
 // The same code with each borrow finished before the change compiles.

@@ -19,24 +19,24 @@ struct T { std2::string a; int b; };
 struct T2 { std2::string a; std2::string b; };
 
 int whole_then_trivial_member() safe {
-  S s{1, 2}; // expected-note {{'s' declared here}}
-  S t = rel s;
+  S s{1, 2};
+  S t = rel s; // expected-note {{'s' relocated here}}
   s.a = 9;
   int n = s.a + t.a;
-  return n + s.b; // expected-error {{cannot use uninitialized object 's.b' of type 'int'}}
+  return n + s.b; // expected-error {{cannot use 's.b' of type 'int' after it was relocated}}
 }
 
 int whole_then_class_member() safe {
-  T s{std2::string("x"), 2}; // expected-note {{'s' declared here}}
-  T t = rel s;
-  s.a = std2::string("y"); // expected-error {{cannot use uninitialized object 's' of type 'T'}}
+  T s{std2::string("x"), 2};
+  T t = rel s; // expected-note {{'s' relocated here}}
+  s.a = std2::string("y"); // expected-error {{cannot use 's' of type 'T' after it was relocated}}
   return t.b;
 }
 
 int in_one_branch(bool c) safe {
-  T s{std2::string("x"), 2}; // expected-note {{'s' declared here}}
-  if (c) { T t = rel s; }
-  s.a = std2::string("y"); // expected-error {{cannot use potentially uninitialized object 's' of type 'T'}}
+  T s{std2::string("x"), 2};
+  if (c) { T t = rel s; } // expected-note {{'s' relocated here}}
+  s.a = std2::string("y"); // expected-error {{cannot use 's' of type 'T' after it may have been relocated}}
   return 0;
 }
 
@@ -71,9 +71,9 @@ std::size_t members_moved_separately(bool c, bool d) safe {
 // Putting every member back one at a time does not undo a relocation of the
 // whole object.
 int whole_then_each_member() safe {
-  T2 s{std2::string("x"), std2::string("y")}; // expected-note {{'s' declared here}}
-  T2 t = rel s;
-  s.a = std2::string("z"); // expected-error {{cannot use uninitialized object 's' of type 'T2'}}
+  T2 s{std2::string("x"), std2::string("y")};
+  T2 t = rel s; // expected-note {{'s' relocated here}}
+  s.a = std2::string("z"); // expected-error {{cannot use 's' of type 'T2' after it was relocated}}
   s.b = std2::string("w");
   return 0;
 }

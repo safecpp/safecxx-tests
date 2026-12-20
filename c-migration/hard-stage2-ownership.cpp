@@ -16,9 +16,9 @@ void given_twice() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
   value made = .integer(1);
-  std2::rc<value> v(rel made); // expected-note {{'v' declared here}}
-  define(^t, "a", rel v);
-  define(^t, "b", rel v); // expected-error {{cannot use uninitialized object 'v' of type 'std2::rc<value>'}}
+  std2::rc<value> v(rel made);
+  define(^t, "a", rel v); // expected-note {{'v' relocated here}}
+  define(^t, "b", rel v); // expected-error {{cannot use 'v' of type 'std2::rc<value>' after it was relocated}}
 }
 
 // Accepted: a second owner is a second reference, made with `cpy`, and each
@@ -37,7 +37,7 @@ long read_after_give() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
   value made = .integer(1);
-  std2::rc<value> v(rel made); // expected-note {{'v' declared here}}
-  define(^t, "a", rel v);
-  return weight(*v); // expected-error {{cannot use uninitialized object 'v' of type 'std2::rc<value>'}}
+  std2::rc<value> v(rel made);
+  define(^t, "a", rel v); // expected-note {{'v' relocated here}}
+  return weight(*v); // expected-error {{cannot use 'v' of type 'std2::rc<value>' after it was relocated}}
 }

@@ -1,7 +1,7 @@
 // Dereferencing a raw pointer is an unsafe operation: rejected in a safe
 // function, accepted inside an unsafe block.
 // REQUIRES: safecxx
-// RUN: %safecxx -fsyntax-only -Xclang -verify %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety
 

@@ -26,15 +26,15 @@ void drop(Pair p) safe {
 }
 
 int use_after_rel() safe {
-  int i = 1; // expected-note {{'i' declared here}}
-  int j = rel i;
-  return i + j; // expected-error {{cannot use uninitialized object 'i' of type 'int'}}
+  int i = 1;
+  int j = rel i; // expected-note {{'i' relocated here}}
+  return i + j; // expected-error {{cannot use 'i' of type 'int' after it was relocated}}
 }
 
 int use_after_drp() safe {
-  Pair p{1, 2}; // expected-note {{'p' declared here}}
-  drp p;
-  return p.x; // expected-error {{cannot use uninitialized object 'p.x' of type 'int'}}
+  Pair p{1, 2};
+  drp p; // expected-note {{'p' dropped here}}
+  return p.x; // expected-error {{cannot use 'p.x' of type 'int' after it was dropped}}
 }
 
 int reinitialized() safe {
@@ -45,27 +45,27 @@ int reinitialized() safe {
 }
 
 int conditional(bool c) safe {
-  int i = 1; // expected-note {{'i' declared here}}
+  int i = 1;
   if (c) {
-    int j = rel i;
+    int j = rel i; // expected-note {{'i' relocated here}}
     (void)j;
   }
-  return i; // expected-error {{cannot use potentially uninitialized object 'i' of type 'int'}}
+  return i; // expected-error {{cannot use 'i' of type 'int' after it may have been relocated}}
 }
 
 int partial() safe {
-  Pair p{1, 2}; // expected-note {{'p' declared here}}
-  int x = rel p.x;
+  Pair p{1, 2};
+  int x = rel p.x; // expected-note {{'p' relocated here}}
   int y = p.y;
-  Pair q = p; // expected-error {{cannot use partially initialized object 'p' of type 'Pair'}}
+  Pair q = p; // expected-error {{cannot use 'p' of type 'Pair' after part of it was relocated}}
   return x + y + q.x;
 }
 
 int in_loop() safe {
-  int i = 1; // expected-note {{'i' declared here}}
+  int i = 1;
   int sum = 0;
   for (int n = 0; n < 2; ++n)
-    sum = sum + rel i; // expected-error {{cannot use potentially uninitialized object 'i' of type 'int'}}
+    sum = sum + rel i; // expected-error {{cannot use 'i' of type 'int' after it may have been relocated}} expected-note {{'i' relocated here}}
   return sum;
 }
 

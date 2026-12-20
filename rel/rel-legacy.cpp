@@ -25,12 +25,12 @@ struct Plain {
 
 struct Holds {
   SelfRef s; // expected-note {{member 's' has type 'SelfRef', a class defined without the safety feature that is not trivially copyable; qualify the member 'unsafe' if its bytes can be relocated}}
-  int n;
+  int n = 0;
 };
 
 struct Vouched {
   SelfRef unsafe s;
-  int n;
+  int n = 0;
 };
 
 void locals() {
