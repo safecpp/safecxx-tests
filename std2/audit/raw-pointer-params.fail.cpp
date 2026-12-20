@@ -4,7 +4,6 @@
 // to come from the compiler (the literal's array, __builtin_FILE()); called
 // by name from safe code they must be refused. The literal syntax and the
 // defaulted current() stay usable. See UNSAFE_AUDIT.md, B1.
-// XFAIL: *
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -verify-ignore-unexpected=note %s
 
@@ -30,6 +29,15 @@ void panic_with_freed_location() safe {
   const char* p = s.data();
   drp s;
   std2::panic("boom", std2::source_location::current(p, p, 1, 1)); // expected-error-re {{{{.+}}}}
+}
+
+// A location given by name is made at compile time, which reads each name
+// to its terminator.
+constexpr char unterminated[2] = { 'a', 'b' };
+void named_locations() safe {
+  std2::source_location a = std2::source_location::current("file.cpp", "fn", 1, 2);
+  std2::source_location b = std2::source_location::current(unterminated, "fn", 1, 2); // expected-error {{call to consteval function 'std2::source_location::current' is not a constant expression}}
+  std2::source_location c = std2::source_location::current(nullptr, "fn", 1, 2); // expected-error {{call to consteval function 'std2::source_location::current' is not a constant expression}}
 }
 
 // The literal syntax and the default location stay safe.

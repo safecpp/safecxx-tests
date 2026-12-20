@@ -1,16 +1,17 @@
 // A ref_cell's count of shared guards must not overflow. Forgetting copies
 // of a guard leaks counts; after 2^31 of them the count must panic rather
 // than wrap, because a wrapped (negative) count lets try_borrow_mut succeed
-// while a shared guard is still alive. The count is a signed int, so today
-// the increment past INT_MAX is undefined behaviour, which an optimized
+// while a shared guard is still alive. The count is a signed int, so an
+// increment past INT_MAX would be undefined behaviour, which an optimized
 // build may turn into anything; the test is built with the overflow check
-// of UndefinedBehaviorSanitizer, which stops at it. See UNSAFE_AUDIT.md, B8.
+// of UndefinedBehaviorSanitizer, which would stop at it. See
+// UNSAFE_AUDIT.md, B8.
 // REQUIRES: safecxx
-// XFAIL: *
 // RUN: %safecxx -std=c++20 -O1 -fsanitize=signed-integer-overflow -fno-sanitize-recover=all %s -lstdc++ -o %t
 // RUN: not --crash %t > %t.out 2>&1
 // RUN: FileCheck %s < %t.out
 // CHECK: start
+// CHECK: ref_cell shared borrow count overflowed
 // CHECK-NOT: runtime error
 // CHECK-NOT: aliased
 

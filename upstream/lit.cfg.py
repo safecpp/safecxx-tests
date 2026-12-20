@@ -45,6 +45,11 @@ OVERRIDES = {
     # T does, as Rust's Box<T: Clone> is Clone. Each thread gets its own
     # copy of the string, so nothing is shared and the file runs.
     "libsafecxx/test/compile-fail/box_thread.cxx": "run",
+    # Deliberate difference from upstream std2 (UNSAFE_AUDIT.md, B1): the
+    # file passes current() a local char array with no terminator, which
+    # file_name() then hands to printf's %s, an over-read. current() takes
+    # names only as constants it can read to their terminator.
+    "libsafecxx/test/source_location_test.cxx": "fail",
 }
 
 tests = safecxx_upstream.collect_tests(upstream, OVERRIDES)

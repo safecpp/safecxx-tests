@@ -3,7 +3,6 @@
 // allocation with the deallocation function matching the aligned new.
 // UBSan reports a misaligned access and ASan a mismatched delete otherwise.
 // See UNSAFE_AUDIT.md, B3.
-// XFAIL: *
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t

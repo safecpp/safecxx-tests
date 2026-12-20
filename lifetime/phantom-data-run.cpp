@@ -2,7 +2,8 @@
 // phantom data: it lets the type system see its type (its lifetimes, for
 // drop check and send/sync) but has no storage and imposes no alignment,
 // and is never initialized, copied or destroyed. Its type need not be
-// default-constructible, copyable or trivially destructible.
+// default-constructible, copyable or trivially destructible. A phantom
+// mutable borrow makes the class unique, as a member of borrow type does.
 // Also: a choice uses a lifetime parameter that only its alternatives name.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fno-exceptions %s -o %t.exe
@@ -68,7 +69,9 @@ int main() {
 
   int v = 7;
   iter<int> i(&v);
-  if (i.get() != 7)
+  // A phantom mutable borrow makes iter unique, so get(self) takes it by
+  // relocation (phantom-borrow-copy.cpp).
+  if ((rel i).get() != 7)
     return 3;
 
   cow<int> c = .owned(5);

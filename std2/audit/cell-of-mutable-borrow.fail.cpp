@@ -2,7 +2,6 @@
 // are independent. A mutable borrow is trivially copyable but unique: a
 // cell<int^> would hand out any number of int^ to one object. A shared
 // borrow is fine. See UNSAFE_AUDIT.md, B4.
-// XFAIL: *
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -verify-ignore-unexpected=note %s
 

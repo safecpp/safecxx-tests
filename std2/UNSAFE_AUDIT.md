@@ -8,8 +8,10 @@ finding.
 
 Each finding was then checked against the built fork the same day, with the
 tests under `audit/` and with probes that turn a defect into a memory error
-(`build/probes/audit/`). The defect tests are marked `XFAIL` until the defect
-is fixed; each asserts the correct behaviour.
+(`build/probes/audit/`). Each defect test asserts the correct behaviour. All
+the defects, and S1, were fixed on 2026-12-20 (see *Fixes*), and every test
+under `audit/` passes. The line numbers below are those of the audited
+headers.
 
 | Id | Result |
 |---|---|
@@ -22,7 +24,7 @@ is fixed; each asserts the correct behaviour.
 | B7 | Confirmed, memory error in safe code. Two copies of one `ref_mut`, an element borrow through the first, pushes through the second: ASan heap-use-after-free. |
 | B8 | Confirmed as undefined behaviour reachable from safe code: UBSan reports the signed overflow of the count after 2^31 `forget(cpy r)` (half a second at -O1). At -O2 without the check the loop is optimized away, so the test is built with it. |
 | B9 | Confirmed, memory error in safe code. `cpy` of an `into_iterator<string>`: ASan reports the double free in `~into_iterator`. |
-| S1 | Not probed. |
+| S1 | Not probed; fixed by constraining `atomic` (see *Fixes*). |
 
 The tests for two sites that were judged OK pass: `arc-get-mut-run.cpp` and
 `self-push-run.cpp`.
@@ -81,49 +83,61 @@ allocated). Site 25 is counted OK because its only defect lives in
 | B9 | `into_iterator` owns the buffer, declares no copy constructor and has a user destructor: `cpy it` gives two owners, so every element is dropped twice and the buffer freed twice | core.h 2698–2733 | `audit/iterator-copies.fail.cpp` |
 | S1 | `atomic<T>` is `sync(true)` for any `T` and `load`/`exchange` copy `T` out; if `std::atomic<int^>` instantiates, it has B4's defect | sync.h 56–148 | none; probe by hand |
 
-Each test states the correct behaviour, so every defect test is expected to
-**fail until its fix lands**. B2 and B7 depend on the implicit copy being
-reachable as described; if one of them passes today, the reading here was
-wrong and the entry should become OK. `audit/arc-get-mut-run.cpp` and
-`audit/self-push-run.cpp` cover OK sites and should pass.
+Each test states the correct behaviour. `audit/arc-get-mut-run.cpp` and
+`audit/self-push-run.cpp` cover OK sites.
 
 ## Fixes
 
-- **B1.** The literal operators exist only for the literal syntax. Make them
-  non-`safe` and have the unsafe-operation finder exempt the call inside a
-  `UserDefinedLiteral`, whose arguments the compiler produces from a string
-  literal.
+Applied 2026-12-20. Three of them are rules of the compiler, so they hold
+for every library, not only std2.
 
-  For `source_location::current`, add a first parameter of a key type with a
-  private constructor, defaulted (`detail::location_key = {}`); access in a
-  default argument is checked where the function is declared, so only the
-  default can supply it. Alternatively, store the builtins' results without
-  accepting caller-supplied pointers.
-- **B2.** Declare `slice_iterator(slice_iterator const^) requires(__is_const(T))`,
-  or make the mutable-borrow rule of `shouldDeleteForField` (SemaDeclCXX.cpp)
-  look at `__phantom_data` members too, since they exist to give the class the
-  borrow's semantics. The second fixes every class that uses the idiom.
-- **B3.** Make `allocate_array` take an alignment and use
-  `::operator new(bytes, std::align_val_t(alignof(T)), std::nothrow)` when it
-  exceeds `__STDCPP_DEFAULT_NEW_ALIGNMENT__`. Free with the matching
-  `::operator delete(p, std::align_val_t(...))`: in `vector`, `into_iterator`,
-  `deque` and `shrink_to_fit`. In `box::into_inner`, use
-  `::operator delete(p, std::align_val_t(alignof(T)))` for an over-aligned `T`.
-- **B4.** `cell`'s constructor (and S1's `atomic`) should also require
-  `is_clone_v<T>`, which is false for a mutable borrow, as Rust's `Cell::get`
-  requires `T: Copy`.
-- **B5.** In the compiler, `__rel_read`/`__rel_write` of a type whose
-  `getSafeCxxRelocation` is `Deleted` should be `err_safecxx_rel_legacy`.
-  Every std2 path then fails at instantiation for a legacy `T`, as `rel` does.
-  A type with a user-defined `operator rel` is also bit-copied by
-  `relocate_array`; either reject it the same way or call its relocation.
-- **B6.** Size the buffer from `std::numeric_limits<T>::digits10 + 3`, and
-  panic if `r.ec` is set, as the floating-point overload does.
-- **B7.** Declare `X(X const^) = delete;` in each of the four guards; `ref`
-  keeps its counting copy.
-- **B8.** Panic when the count is `INT_MAX` before incrementing
-  (Rust: "too many immutable borrows").
-- **B9.** Declare `into_iterator(into_iterator const^) = delete;`.
+- **B1.** Compiler: calling a literal operator whose first parameter is a
+  pointer by name, rather than through a literal, is an unsafe operation in
+  a safe context (`UnsafeOpKind::LiteralOperatorByName`, SemaSafeCxx.cpp).
+  The literal syntax always passes the literal's own array, so a `safe`
+  literal operator may trust its pointer, and `operator""sv2` and
+  `operator""s2` stay `safe`. Test: `safe-context/literal-operator-by-name.cpp`.
+  std2: `source_location::current()` takes a first parameter of a private
+  key type, defaulted; access in a default argument is checked where the
+  function is declared, so only the default can supply it, and the pointers
+  come from `__builtin_FILE()` and `__builtin_FUNCTION()`. A location given
+  by name goes to a second, `consteval`, overload, which reads each name to
+  its terminator at compile time: a pointer that is not a constant, is null
+  or points to unterminated text does not compile. The upstream
+  `source_location_test.cxx`, which passes a local array with no terminator,
+  is now expected to fail to compile (`test/upstream/lit.cfg.py`).
+- **B2.** Compiler: a phantom mutable borrow (`T^/a __phantom_data`) deletes
+  the implicit copy and move, as a member of mutable borrow type does
+  (`visitPhantomField` in SemaDeclCXX.cpp, and the class flags in
+  DeclCXX.cpp). Every class that uses the idiom is covered. Test:
+  `lifetime/phantom-borrow-copy.cpp`. std2: `slice_iterator`'s `make_iter`
+  members can no longer copy an iterator over mutable elements.
+  `iter(self^)` takes the elements not yet yielded (`take_rest()`) and
+  leaves the iterator at the end. `iter(const self^)` is a `static_assert`,
+  because a copy would alias the elements the original yields later.
+  Iterators over const elements copy as before.
+- **B3.** `allocate_array` takes an alignment; above
+  `__STDCPP_DEFAULT_NEW_ALIGNMENT__` it uses the aligned `operator new`, and
+  `free_array` uses the matching `operator delete`. This applies in `vector`,
+  `into_iterator`, `deque`, `shrink_to_fit` and `box::into_inner`.
+- **B4.** `cell`'s constructor requires `is_clone_v<T>`.
+- **B5.** Compiler: `__rel_read` and `__rel_write` refuse what `rel` refuses:
+  a pinned type, and a class defined without the safety feature that is not
+  trivially copyable (SemaChecking.cpp). Test: `rel/rel-builtins-pinned.cpp`.
+  std2's paths that relocate with `memcpy` (`vector::relocate_array`,
+  `deque::grow`) assert `relocates_as_bytes_v<T>`, which asks the same
+  question in an unevaluated operand. A type with a user-defined
+  `operator rel` is still relocated as bytes by those paths without its
+  constructor running. That is not a memory-safety defect, since it is the
+  type's own invariant, but it is still open.
+- **B6.** The buffer is `digits10 + 3` characters, and a failure panics.
+- **B7.** `X(X const^) = delete;` in the four guards; `ref` keeps its
+  counting copy.
+- **B8.** `ref` panics ("ref_cell shared borrow count overflowed") before the
+  count would pass `INT_MAX`.
+- **B9.** `into_iterator(into_iterator const^) = delete;`.
+- **S1.** `atomic<T>` requires `is_clone_v<T>`, and is `send` and `sync` only
+  when `T` is `send`: it hands copies of `T` to whichever thread loads it.
 
 Not defects, but stated for the record:
 - `box::get`, `box::leak`, `string::data`, `vector::data` and

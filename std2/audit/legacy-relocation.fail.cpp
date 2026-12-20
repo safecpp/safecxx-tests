@@ -4,10 +4,8 @@
 // the same rule must stop std2::swap, std2::replace and a vector's growth from
 // relocating such an object. Each instantiation that relocates SelfRef is an
 // error. Each case is compiled on its own, so that one error does not stand
-// for the others. std2::swap is already refused; replace and a vector's
-// growth are not. See UNSAFE_AUDIT.md, B5.
+// for the others. See UNSAFE_AUDIT.md, B5.
 // REQUIRES: safecxx
-// XFAIL: *
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -verify-ignore-unexpected=note -DSWAP %s
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -verify-ignore-unexpected=note -DREPLACE %s
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -verify-ignore-unexpected=note -DGROW %s
@@ -24,7 +22,7 @@ struct SelfRef {
 #feature on safety
 #include <std2.h>
 
-// expected-error-re@*:* 1+ {{cannot relocate an object of type 'SelfRef'{{.*}}}}
+// expected-error-re@*:* 1+ {{cannot relocate an object of type {{.*}}'SelfRef'{{.*}}}}
 
 #ifdef SWAP
 void swapped() {

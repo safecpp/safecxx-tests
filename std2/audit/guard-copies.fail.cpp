@@ -3,7 +3,6 @@
 // and each copy releases the lock when dropped. A shared lock_guard would
 // unlock the shared mode twice. ref_cell's shared guard counts its copies
 // and stays copyable. See UNSAFE_AUDIT.md, B7.
-// XFAIL: *
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -verify-ignore-unexpected=note %s
 

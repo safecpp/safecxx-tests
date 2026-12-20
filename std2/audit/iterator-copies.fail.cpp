@@ -4,7 +4,6 @@
 // into_iterator would each drop the remaining elements and free the buffer.
 // An iterator of shared borrows copies freely. See UNSAFE_AUDIT.md, B2 and
 // B9.
-// XFAIL: *
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -verify-ignore-unexpected=note %s
 
@@ -31,3 +30,20 @@ void into_iterator_copied() safe {
   auto it2 = cpy it; // expected-error-re {{{{(call to (implicitly-)?deleted|no matching constructor)}}}}
 }
 
+// Iterating a borrow of an iterator over mutable elements takes the elements
+// it has not yielded, so it yields none of them again; through a shared
+// borrow it is refused, since the copy would alias them.
+int mutable_slice_iterator_borrowed() safe {
+  int a[3] { 1, 2, 3 };
+  std2::slice_iterator<int> it(^a);
+  int n = 0;
+  for (int^ x : ^it) { *x += 1; ++n; }
+  if (mut it.next().is_some()) return -1;
+  return n;
+}
+
+void mutable_slice_iterator_shared() safe {
+  int a[3] { 1, 2, 3 };
+  std2::slice_iterator<int> it(^a);
+  for (const int^ x : it) (void)x; // expected-error@*:* {{a slice_iterator of mutable elements can't be iterated through a shared borrow}} expected-error@*:* {{call to implicitly-deleted copy constructor}}
+}

@@ -1,7 +1,6 @@
 // In the GNU modes __int128 is an integral type, so std2::to_string accepts
 // it; the text must be the whole decimal value, up to 40 characters. See
 // UNSAFE_AUDIT.md, B6.
-// XFAIL: *
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=gnu++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
