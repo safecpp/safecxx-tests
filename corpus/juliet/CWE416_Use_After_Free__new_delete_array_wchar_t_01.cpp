@@ -6,7 +6,7 @@
 // an array ([wchar_t; 100]) and drp; the uninitialized new[] becomes
 // box::make_default(), and wmemset becomes a loop. std2::println has no
 // wide-string overload, so printWLine(data) becomes a print of the first
-// element. The Juliet bad() must be rejected; goodG2B() and goodB2G() must
+// element's value. The Juliet bad() must be rejected; goodG2B() and goodB2G() must
 // compile.
 //
 // REQUIRES: safecxx-borrowck, safecxx-rel, safecxx-std2
@@ -22,7 +22,7 @@ void bad() safe {
   }
   (*mut data)[100 - 1] = L'\0';
   drp data; // expected-note {{'data' dropped here}}
-  std2::println((*data)[0]); // expected-error {{cannot use 'data' of type 'std2::box<[wchar_t; 100]>' after it was dropped}}
+  std2::println(int((*data)[0])); // expected-error {{cannot use 'data' of type 'std2::box<[wchar_t; 100]>' after it was dropped}}
 }
 
 // Good source, bad sink: the array is not destroyed before use.
@@ -32,7 +32,7 @@ void goodG2B() safe {
     (*mut data)[i] = L'A';
   }
   (*mut data)[100 - 1] = L'\0';
-  std2::println((*data)[0]);
+  std2::println(int((*data)[0]));
 }
 
 // Bad source, good sink: the array is destroyed and not used afterwards.

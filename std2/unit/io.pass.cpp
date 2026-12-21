@@ -1,5 +1,5 @@
-// std2::println, print, eprint and eprintln: every overload, and which
-// stream each writes to.
+// std2::println, print, eprint and eprintln: every overload (bool as a
+// word), and which stream each writes to.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t > %t.out 2> %t.err
@@ -137,6 +137,23 @@ void eprintln_all() safe {
 // ERR-NEXT:4.750000
 }
 
+// A bool prints as a word, from a variable and from a comparison.
+void booleans() safe {
+  bool yes = true;
+  std2::println(yes);
+  std2::println(1 > 2);
+  std2::print(false);
+  std2::print(" ");
+  std2::print(yes);
+  std2::println("");
+  std2::eprint(yes);
+  std2::eprintln(false);
+// OUT-NEXT:true
+// OUT-NEXT:false
+// OUT-NEXT:false true
+// ERR-NEXT:truefalse
+}
+
 // A number too long for a small buffer still prints whole.
 void long_numbers() safe {
   std2::print(1.7976931348623157e308);
@@ -153,6 +170,7 @@ int main() safe {
   print_all();
   eprint_all();
   eprintln_all();
+  booleans();
   long_numbers();
   std2::println("end");
   std2::eprintln("end");

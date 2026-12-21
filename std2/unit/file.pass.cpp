@@ -1,5 +1,6 @@
 // std2::file (open, read, write, write_text, read_to_end, read_to_string,
-// flush, closing on drop) and std2::read_line.
+// flush, closing on drop, reads and writes in either order on a file opened
+// for update) and std2::read_line.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: mkdir -p %t.dir
@@ -263,6 +264,57 @@ void wrong_direction(const std2::string^ dir) safe {
   CHECK(get(path.str()) == std2::string_view("content"));
 }
 
+// On a file opened for update, reads and writes can follow each other in
+// any order, each at the position the one before left.
+void switching_direction(const std2::string^ dir) safe {
+  std2::string path = in(dir, "update");
+  put(path.str(), "abcdef");
+  {
+    file f = file::open(path.str(), "r+b").or_panic();
+    std2::vector<unsigned char> two{};
+    mut two.resize(2, 0);
+    CHECK_EQ(mut f.read(mut two.slice()).or_panic(), 2u);
+    CHECK_EQ(two[1], static_cast<unsigned char>('b'));
+    // A write straight after a read lands where the read stopped.
+    CHECK_EQ(mut f.write_text("XY").or_panic(), 2u);
+    // A read straight after a write starts where the write stopped.
+    CHECK_EQ(mut f.read(mut two.slice()).or_panic(), 2u);
+    CHECK_EQ(two[0], static_cast<unsigned char>('e'));
+    CHECK_EQ(two[1], static_cast<unsigned char>('f'));
+    // After a read, flush has nothing to pass.
+    CHECK(mut f.flush());
+  }
+  CHECK(get(path.str()) == std2::string_view("abXYef"));
+  // A write after a read that reached the end of the file goes at the end.
+  {
+    file f = file::open(path.str(), "r+").or_panic();
+    CHECK(mut f.read_to_string().or_panic() == std2::string_view("abXYef"));
+    CHECK_EQ(mut f.write_text("g").or_panic(), 1u);
+    CHECK(mut f.read_to_end().or_panic().empty());
+    CHECK_EQ(mut f.write_text("h").or_panic(), 1u);
+  }
+  CHECK(get(path.str()) == std2::string_view("abXYefgh"));
+  // "w+": what was written, then a read at the end, then more writing.
+  {
+    file f = file::open(path.str(), "w+").or_panic();
+    CHECK_EQ(mut f.write_text("hello").or_panic(), 5u);
+    CHECK(mut f.read_to_end().or_panic().empty());
+    CHECK_EQ(mut f.write_text(" world").or_panic(), 6u);
+  }
+  CHECK(get(path.str()) == std2::string_view("hello world"));
+  // "a+": reading starts at the beginning, every write goes at the end.
+  {
+    file f = file::open(path.str(), "a+").or_panic();
+    std2::vector<unsigned char> five{};
+    mut five.resize(5, 0);
+    CHECK_EQ(mut f.read(mut five.slice()).or_panic(), 5u);
+    CHECK_EQ(five[0], static_cast<unsigned char>('h'));
+    CHECK_EQ(mut f.write_text("!").or_panic(), 1u);
+    CHECK(mut f.flush());
+  }
+  CHECK(get(path.str()) == std2::string_view("hello world!"));
+}
+
 // read_line, with standard input redirected to a file the test wrote.
 void read_line(const std2::string^ dir) safe {
   std2::string path = in(dir, "stdin");
@@ -292,6 +344,13 @@ void read_line(const std2::string^ dir) safe {
   CHECK((rel line).or_panic() == std2::string_view("only cr\r\rlast"));
   CHECK(std2::read_line().or_panic().is_none());
   CHECK(std2::read_line().or_panic().is_none());
+  // Standard input that can't be read (a directory) is an error, not the
+  // end of input.
+  unsafe {
+    std::string c_dir(dir.data(), dir.size());
+    CHECK(std::freopen(c_dir.c_str(), "r", stdin) != nullptr);
+  }
+  CHECK_EQ(std2::read_line().err_or_panic(), EISDIR);
 }
 
 int main(int argc, char** argv) safe {
@@ -305,6 +364,7 @@ int main(int argc, char** argv) safe {
   read_to_end(dir);
   read_to_string(dir);
   wrong_direction(dir);
+  switching_direction(dir);
   read_line(dir);
   return 0;
 }
