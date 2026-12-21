@@ -195,7 +195,7 @@ struct parser/(a) {
           return .err(self.fail("unterminated string"));
         match (mut self.parse_escape(^mut out)) {
           .some(e) => return .err(rel e);
-          .none => void();
+          .none => { }
         };
         run = self->pos;
       } else if (static_cast<unsigned char>(c) < 0x20) {
@@ -216,10 +216,7 @@ struct parser/(a) {
       return .ok(.array(rel items));
     }
     while (true) {
-      value item = match (mut self.parse_value()) -> value {
-        .ok(v) => rel v;
-        .err(e) => return .err(rel e);
-      };
+      value item = return? mut self.parse_value();
       mut items.push_back(rel item);
       mut self.skip_space();
       char c = self.peek();
@@ -248,18 +245,12 @@ struct parser/(a) {
       mut self.skip_space();
       if (self.peek() != '"')
         return .err(self.fail("expected a string for a member's name"));
-      std2::string key = match (mut self.parse_string()) -> std2::string {
-        .ok(s) => rel s;
-        .err(e) => return .err(rel e);
-      };
+      std2::string key = return? mut self.parse_string();
       mut self.skip_space();
       if (self.peek() != ':')
         return .err(self.fail("expected ':'"));
       ++self->pos;
-      value member = match (mut self.parse_value()) -> value {
-        .ok(v) => rel v;
-        .err(e) => return .err(rel e);
-      };
+      value member = return? mut self.parse_value();
       mut members.insert(rel key, rel member);
       mut self.skip_space();
       char c = self.peek();
@@ -292,12 +283,8 @@ struct parser/(a) {
     char c = self.peek();
     if (c == '[' || c == '{')
       return mut self.parse_nested();
-    if (c == '"') {
-      return match (mut self.parse_string()) -> result {
-        .ok(s) => .ok(.string(rel s));
-        .err(e) => .err(rel e);
-      };
-    }
+    if (c == '"')
+      return .ok(.string(return? mut self.parse_string()));
     if (c == '-' || is_digit(c))
       return mut self.parse_number();
     if (mut self.literal("null")) return .ok(.null);
@@ -385,12 +372,11 @@ inline void write_object(const object_type^ members, std2::string^ out) safe {
 // but space around it.
 inline result parse(std2::str text) safe {
   detail::parser p{text, 0, 0};
-  result r = mut p.parse_value();
-  if (r.is_err()) return rel r;
+  value v = return? mut p.parse_value();
   mut p.skip_space();
   if (!p.at_end())
     return .err(p.fail("unexpected text after the value"));
-  return rel r;
+  return .ok(rel v);
 }
 
 // The text of a value, with no space in it.
@@ -486,7 +472,7 @@ inline std::size_t count(const value^ v) safe {
   match (*v) {
     .array(^const items) => count_array(items, ^mut n);
     .object(^const members) => count_object(members, ^mut n);
-    _ => void();
+    _ => { }
   };
   return n;
 }
