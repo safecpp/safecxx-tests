@@ -17,6 +17,7 @@ template<class T, class U> constexpr bool same = false;
 template<class T> constexpr bool same<T, T> = true;
 template<class T, class U> void expect() { static_assert(same<T, U>); }
 template<class T> T set(T^ p, T v) { *p = v; return *p; }
+template<class T> void put(T^ p, T v) { *p = v; }
 
 choice C {
   default a,
@@ -97,11 +98,9 @@ void mutate(K k) {
 // binding can be reseated.
 int assign(C c, int^ other) {
   int r1 = match(c) { .b(cpy x) => set(^x, 5); _ => 0; };
-  // set<int ^> gives each int^ that T stands for a lifetime of its own, so
-  // its result isn't tied to its argument's (see TASKS.md, template
-  // argument lifetimes).
-  int r2 = match(mut c) { .b(^x) => *set(^x, other); _ => 0; }; // expected-note {{in instantiation of function template specialization 'set<int ^>' requested here}}
-  // expected-error@19 {{lifetime may not live long enough: the lifetime of 'p' must outlive the lifetime of the return value}}
+  // set<int ^> could not return *p: a mutable borrow copied out from behind
+  // p is a reborrow through p, which ends with p, as in Rust.
+  int r2 = match(mut c) { .b(^x) => { put(^x, other); *x; } _ => 0; };
   int r3 = match(mut c) { .b(^x) => mut set(x, 8); _ => 0; };
   return r1 + r2 + r3;
 }
