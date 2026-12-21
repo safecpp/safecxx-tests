@@ -1,6 +1,7 @@
 // std2::thread: a function with no arguments and with several, arguments
 // that own values (relocated into the thread and dropped there once), join,
-// and a thread that is dropped without join and keeps running.
+// a thread that is dropped without join and keeps running, and lambdas,
+// whose captures move into the thread as the arguments do.
 // REQUIRES: safecxx, tsan
 // RUN: %safecxx -std=c++20 -g -O1 -fsanitize=thread %s -lstdc++ -lpthread -o %t
 // RUN: %t
@@ -107,8 +108,32 @@ void many_threads() safe {
   CHECK_EQ(out.strong_count(), 1u);
 }
 
+void lambdas() safe {
+  std2::arc<std2::atomic<int>> out(std2::atomic<int>(0));
+  std2::arc<std2::atomic<int>> mine = cpy out;
+  std2::thread t([mine = rel mine]() safe { mine->fetch_add(5); });
+  t rel.join();
+  CHECK_EQ(out->load(), 5);
+  CHECK_EQ(out.strong_count(), 1u);
+
+  std2::thread with_arguments([](std2::arc<std2::atomic<int>> o, int n) safe {
+    o->fetch_add(n);
+  }, cpy out, 10);
+  with_arguments rel.join();
+  CHECK_EQ(out->load(), 15);
+
+  // A captured value is dropped once, by the thread.
+  std2::thread captured([c = unit::counted(3), o = cpy out]() safe {
+    o->fetch_add(c.value);
+  });
+  captured rel.join();
+  CHECK_EQ(out->load(), 18);
+  CHECK_EQ(unit::live(), 0);
+}
+
 int main() safe {
   no_arguments();
+  lambdas();
   several_arguments();
   owning_arguments();
   argument_dropped_once();

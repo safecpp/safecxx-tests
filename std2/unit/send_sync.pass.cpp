@@ -70,6 +70,7 @@ NOT_SEND(std2::mutex<int>::lock_guard);
 NOT_SEND(std2::shared_mutex<int>::lock_guard);
 NOT_SEND(std2::shared_mutex<int>::shared_lock_guard);
 
+SEND(std2::thread); SYNC(std2::thread);
 SEND(std2::condition_variable); SYNC(std2::condition_variable);
 SEND(std2::once_flag); SYNC(std2::once_flag);
 SEND(std2::latch); SYNC(std2::latch);

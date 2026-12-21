@@ -59,7 +59,12 @@ void function_not_safe() safe {
   std2::thread t(not_safe, 1); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
 }
 
-// expected-error@*:* {{lambdas in std2::thread not yet supported by toolchain}}
-void lambda() safe {
-  std2::thread t([]() safe { });
+// A lambda is send when its captures are.
+void lambda_not_send() safe {
+  std2::rc<int> r(1);
+  std2::thread t([r = rel r]() safe { }); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
+}
+
+void lambda_not_safe() safe {
+  std2::thread t([]() { }); // expected-error {{no matching constructor for initialization of 'std2::thread'}}
 }

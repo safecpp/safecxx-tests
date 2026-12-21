@@ -31,3 +31,9 @@ void fine(const std2::atomic<int>^/static a) safe {
   std2::thread t(counts, a);
   t rel.join();
 }
+
+void lambda_borrows_local() safe {
+  int x = 1;
+  std2::thread t([p = ^const x]() safe { int y = *p; }); // expected-note {{shared borrow of 'x' created here}}
+  t rel.join();
+} // expected-error {{'x' goes out of scope while it is still borrowed}}
