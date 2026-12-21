@@ -26,7 +26,7 @@ int main() safe {
   {
     auto r = both(opt_s(.some(std2::string("left"))), opt_c(.some(unit::counted(5))));
     CHECK(r.is_some());
-    auto p = (rel r).unwrap();
+    auto p = (rel r).or_panic();
     CHECK_EQ(p.first.size(), 4u);
     CHECK_EQ(p.second.value, 5);
   }

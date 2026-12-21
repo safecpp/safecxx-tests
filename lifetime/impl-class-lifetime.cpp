@@ -31,8 +31,8 @@ impl ints : std2::iterator {
 
 // Two items alive at once, with the iterator stepped between them.
 int two(ints^ it) safe {
-  const int^ a = impl<ints, std2::iterator>::next(it).unwrap();
-  const int^ b = impl<ints, std2::iterator>::next(it).unwrap();
+  const int^ a = impl<ints, std2::iterator>::next(it).or_panic();
+  const int^ b = impl<ints, std2::iterator>::next(it).or_panic();
   return *a + *b;
 }
 
@@ -42,7 +42,7 @@ struct wrap {
   I it_;
   using item_type = typename impl<I, std2::iterator>::item_type;
   Opt<item_type> next(self^) safe { return impl<I, std2::iterator>::next(^self->it_); }
-  item_type first(self^) safe { return impl<I, std2::iterator>::next(^self->it_).unwrap(); }
+  item_type first(self^) safe { return impl<I, std2::iterator>::next(^self->it_).or_panic(); }
 };
 
 int through(wrap<ints>^ w) safe {
@@ -55,7 +55,7 @@ int through(wrap<ints>^ w) safe {
 void data_stays_borrowed() safe {
   [int; 3] data = { 1, 2, 3 };
   ints it{ ^const data, 0 }; // expected-note {{shared borrow of 'data' created here}}
-  const int^ a = impl<ints, std2::iterator>::next(^it).unwrap();
-  mut data[0] = 9;           // expected-error {{cannot write to 'data.__elems[0]' while it is borrowed}}
+  const int^ a = impl<ints, std2::iterator>::next(^it).or_panic();
+  mut data[0] = 9;           // expected-error {{cannot write to 'data[0]' while it is borrowed}}
   int x = *a;                // expected-note {{borrow later used here}}
 }

@@ -72,13 +72,13 @@ void allocate(int* plainp, int* unsafe p) safe {
 }
 
 template<class T>
-void write(T* unsafe p, unsigned long n, T x) safe {
+void write(T* unsafe p, unsigned long n, T x, T y) safe {
   __rel_write(p + n, rel x);
-  __rel_write(p - 1, rel x);
+  __rel_write(p - 1, rel y);
 }
 
 void writes(int* unsafe p, int* plainp) safe {
-  write(p, 2, 1);
+  write(p, 2, 1, 2);
   __rel_write(1 + p, 1);
   int* q = p + 1;
   __rel_write(q, 1); // expected-error {{calling '__rel_write', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}

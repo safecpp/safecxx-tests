@@ -28,7 +28,7 @@ void push_back_pop_front() safe {
     CHECK_EQ(*d.back(), i);
   }
   CHECK(!d.empty());
-  for (int i = 0; i < 10; ++i) CHECK_EQ(mut d.pop_front().unwrap(), i);
+  for (int i = 0; i < 10; ++i) CHECK_EQ(mut d.pop_front().or_panic(), i);
   CHECK(d.empty());
   CHECK(mut d.pop_front().is_none());
 }
@@ -44,7 +44,7 @@ void push_front_pop_back() safe {
     CHECK_EQ(*d.front(), i);
     CHECK_EQ(*d.back(), 0);
   }
-  for (int i = 0; i < 10; ++i) CHECK_EQ(mut d.pop_back().unwrap(), i);
+  for (int i = 0; i < 10; ++i) CHECK_EQ(mut d.pop_back().or_panic(), i);
   CHECK(mut d.pop_back().is_none());
 }
 
@@ -56,10 +56,10 @@ void both_ends() safe {
   mut d.push_front(0);
   CHECK_EQ(d.size(), 4u);
   for (std::size_t i = 0; i < 4; ++i) CHECK_EQ(d[i], (int)i);
-  CHECK_EQ(mut d.pop_back().unwrap(), 3);
-  CHECK_EQ(mut d.pop_front().unwrap(), 0);
-  CHECK_EQ(mut d.pop_back().unwrap(), 2);
-  CHECK_EQ(mut d.pop_front().unwrap(), 1);
+  CHECK_EQ(mut d.pop_back().or_panic(), 3);
+  CHECK_EQ(mut d.pop_front().or_panic(), 0);
+  CHECK_EQ(mut d.pop_back().or_panic(), 2);
+  CHECK_EQ(mut d.pop_front().or_panic(), 1);
   CHECK(d.empty());
 }
 
@@ -72,10 +72,10 @@ void one_element() safe {
   *mut d.back() = 9;
   CHECK_EQ(*d.front(), 9);
   CHECK_EQ(d[0], 9);
-  CHECK_EQ(mut d.pop_back().unwrap(), 9);
+  CHECK_EQ(mut d.pop_back().or_panic(), 9);
   CHECK(d.empty());
   mut d.push_front(1);
-  CHECK_EQ(mut d.pop_front().unwrap(), 1);
+  CHECK_EQ(mut d.pop_front().or_panic(), 1);
   CHECK(d.empty());
 }
 
@@ -107,7 +107,7 @@ void strings() safe {
   mut d[1].append("?");
   CHECK(*d.front() == std2::string_view("a!"));
   CHECK(d[1] == std2::string_view("b?"));
-  std2::string last = mut d.pop_back().unwrap();
+  std2::string last = mut d.pop_back().or_panic();
   CHECK(last == std2::string_view("c"));
   CHECK_EQ(d.size(), 2u);
 }

@@ -21,13 +21,13 @@ json::value parsed(std2::str text) safe {
 std::size_t rejected_at(std2::str text) safe {
   json::result r = json::parse(text);
   CHECK(r.is_err());
-  return (rel r).unwrap_err().offset;
+  return (rel r).err_or_panic().offset;
 }
 
 std2::string message_of(std2::str text) safe {
   json::result r = json::parse(text);
   CHECK(r.is_err());
-  return (rel r).unwrap_err().message;
+  return (rel r).err_or_panic().message;
 }
 
 void scalars() safe {
@@ -36,31 +36,31 @@ void scalars() safe {
   CHECK(match (parsed("false")) -> bool { .boolean(b) => !b; _ => false; });
 
   json::value n = parsed("-12.5e2");
-  CHECK(json::as_number(^const n).unwrap() == -1250.0);
-  CHECK(json::as_number(^const parsed("0")).unwrap() == 0.0);
-  CHECK(json::as_number(^const parsed("1E-2")).unwrap() == 0.01);
+  CHECK(json::as_number(^const n).or_panic() == -1250.0);
+  CHECK(json::as_number(^const parsed("0")).or_panic() == 0.0);
+  CHECK(json::as_number(^const parsed("1E-2")).or_panic() == 0.01);
   CHECK(json::as_string(^const n).is_none());
 
   json::value s = parsed("\"plain\"");
-  CHECK(json::as_string(^const s).unwrap() == std2::str("plain"));
+  CHECK(json::as_string(^const s).or_panic() == std2::str("plain"));
 }
 
 void strings() safe {
   json::value escapes = parsed("\"a\\\"b\\\\c\\/d\\b\\f\\n\\r\\t\"");
-  CHECK(json::as_string(^const escapes).unwrap() ==
+  CHECK(json::as_string(^const escapes).or_panic() ==
         std2::str("a\"b\\c/d\b\f\n\r\t"));
 
   // \u00e9 is two bytes of UTF-8, \u20ac three, and the pair four.
   json::value unicode = parsed("\"\\u00e9\\u20ac\\ud83d\\ude00\"");
-  std2::str text = json::as_string(^const unicode).unwrap();
+  std2::str text = json::as_string(^const unicode).or_panic();
   CHECK_EQ(text.size(), 9u);
   CHECK(text == std2::str("\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80"));
 
   // Characters outside ASCII are copied through.
   json::value raw = parsed("\"caf\xc3\xa9 \\u0041\"");
-  CHECK(json::as_string(^const raw).unwrap() == std2::str("caf\xc3\xa9 A"));
+  CHECK(json::as_string(^const raw).or_panic() == std2::str("caf\xc3\xa9 A"));
 
-  CHECK(json::as_string(^const parsed("\"\"")).unwrap().empty());
+  CHECK(json::as_string(^const parsed("\"\"")).or_panic().empty());
 }
 
 void containers() safe {
@@ -68,17 +68,17 @@ void containers() safe {
       "{ \"name\": \"probe\", \"tags\": [\"a\", \"b\", [1, 2, {\"deep\": null}]],"
       " \"size\": 3, \"ok\": true, \"empty\": {}, \"none\": [] }");
 
-  CHECK(json::as_string(json::member(^const doc, "name").unwrap()).unwrap() ==
+  CHECK(json::as_string(json::member(^const doc, "name").or_panic()).or_panic() ==
         std2::str("probe"));
-  CHECK(json::as_number(json::member(^const doc, "size").unwrap()).unwrap() == 3.0);
+  CHECK(json::as_number(json::member(^const doc, "size").or_panic()).or_panic() == 3.0);
   CHECK(json::member(^const doc, "missing").is_none());
-  CHECK(json::member(json::member(^const doc, "name").unwrap(), "x").is_none());
+  CHECK(json::member(json::member(^const doc, "name").or_panic(), "x").is_none());
 
   // Borrows into the document, one inside the other.
-  const json::value^ tags = json::member(^const doc, "tags").unwrap();
-  const json::value^ inner = json::element(tags, 2).unwrap();
-  const json::value^ deep = json::element(inner, 2).unwrap();
-  CHECK(match (*json::member(deep, "deep").unwrap()) -> bool {
+  const json::value^ tags = json::member(^const doc, "tags").or_panic();
+  const json::value^ inner = json::element(tags, 2).or_panic();
+  const json::value^ deep = json::element(inner, 2).or_panic();
+  CHECK(match (*json::member(deep, "deep").or_panic()) -> bool {
     .null => true;
     _ => false;
   });
@@ -89,7 +89,7 @@ void containers() safe {
 
   // Of two members with one name, the later is kept.
   json::value twice = parsed("{\"k\": 1, \"k\": 2}");
-  CHECK(json::as_number(json::member(^const twice, "k").unwrap()).unwrap() == 2.0);
+  CHECK(json::as_number(json::member(^const twice, "k").or_panic()).or_panic() == 2.0);
   CHECK_EQ(json::count(^const twice), 2u);
 }
 

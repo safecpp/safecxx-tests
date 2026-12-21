@@ -61,7 +61,7 @@ void map_borrowed_again_inside_for_each(std2::map<int, int>^ m) safe {
 void fine() safe {
   std2::map<int, int> m{};
   mut m.insert(1, 10);
-  int smallest = m.first().unwrap()->key;
+  int smallest = m.first().or_panic()->key;
   mut m.insert(0, smallest);
   std2::priority_queue<int> q{};
   mut q.push(1);

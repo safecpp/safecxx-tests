@@ -32,7 +32,7 @@ void alternatives() safe {
 }
 
 void unwrap() safe {
-  CHECK_EQ(some(3).unwrap(), 3);
+  CHECK_EQ(some(3).or_panic(), 3);
   CHECK_EQ(some(4).expect("has a value"), 4);
 }
 
@@ -44,16 +44,16 @@ void unwrap_or() safe {
 void ok_or() safe {
   std2::expected<int, long> ok = some(3).ok_or(7L);
   CHECK(ok.is_ok());
-  CHECK_EQ((rel ok).unwrap(), 3);
+  CHECK_EQ((rel ok).or_panic(), 3);
   std2::expected<int, long> err = none().ok_or(7L);
   CHECK(err.is_err());
-  CHECK_EQ((rel err).unwrap_err(), 7L);
+  CHECK_EQ((rel err).err_or_panic(), 7L);
 }
 
 void map() safe {
   // The result type is what the callable returns.
   std2::optional<long> doubled = some(4).map([](int v) safe { return v * 2L; });
-  CHECK_EQ((rel doubled).unwrap(), 8L);
+  CHECK_EQ((rel doubled).or_panic(), 8L);
   std2::optional<int> kept = none().map(never);
   CHECK(kept.is_none());
 }
@@ -64,16 +64,16 @@ std2::optional<int> half(int v) safe {
 }
 
 void and_then() safe {
-  CHECK_EQ(some(8).and_then(half).unwrap(), 4);
+  CHECK_EQ(some(8).and_then(half).or_panic(), 4);
   CHECK(some(7).and_then(half).is_none());
   CHECK(none().and_then(half).is_none());
-  CHECK_EQ(some(8).and_then(half).and_then(half).unwrap(), 2);
+  CHECK_EQ(some(8).and_then(half).and_then(half).or_panic(), 2);
 }
 
 void take() safe {
   std2::optional<int> o = .some(6);
   std2::optional<int> taken = mut o.take();
-  CHECK_EQ((rel taken).unwrap(), 6);
+  CHECK_EQ((rel taken).or_panic(), 6);
   CHECK(o.is_none());
   // Taking from none gives none and leaves none.
   CHECK(mut o.take().is_none());
@@ -87,7 +87,7 @@ void take_if() safe {
   CHECK(kept.is_none());
   CHECK(o.is_some());
   std2::optional<int> taken = mut o.take_if([](int^ v) safe { *v += 1; return *v > 6; });
-  CHECK_EQ((rel taken).unwrap(), 7);
+  CHECK_EQ((rel taken).or_panic(), 7);
   CHECK(o.is_none());
   CHECK(mut o.take_if([](int^ v) safe { return true; }).is_none());
 }
@@ -104,7 +104,7 @@ void fn_mut_concept() safe {
 }
 
 void filter() safe {
-  CHECK_EQ(some(4).filter([](int v) safe { return v % 2 == 0; }).unwrap(), 4);
+  CHECK_EQ(some(4).filter([](int v) safe { return v % 2 == 0; }).or_panic(), 4);
   CHECK(some(5).filter([](int v) safe { return v % 2 == 0; }).is_none());
   CHECK(none().filter([](int v) safe { return true; }).is_none());
 }
@@ -114,8 +114,8 @@ std2::optional<int> still_none() safe { return .none; }
 std2::optional<int> not_called() safe { std2::panic("called for a value"); }
 
 void or_else() safe {
-  CHECK_EQ(some(1).or_else(not_called).unwrap(), 1);
-  CHECK_EQ(none().or_else(nine).unwrap(), 9);
+  CHECK_EQ(some(1).or_else(not_called).or_panic(), 1);
+  CHECK_EQ(none().or_else(nine).or_panic(), 9);
   CHECK(none().or_else(still_none).is_none());
 }
 
@@ -134,11 +134,11 @@ void equality() safe {
 void borrows() safe {
   int x = 3;
   std2::optional<const int^> o = .some(^const x);
-  const int^ r = (rel o).unwrap();
+  const int^ r = (rel o).or_panic();
   CHECK_EQ(*r, 3);
   int y = 4;
   std2::optional<int^> m = .some(^y);
-  *(rel m).unwrap() = 5;
+  *(rel m).or_panic() = 5;
   CHECK_EQ(y, 5);
 }
 
@@ -155,7 +155,7 @@ void drops() safe {
   }
   CHECK_EQ(unit::live(), 0);
   {
-    counted c = counted_some(1).unwrap();
+    counted c = counted_some(1).or_panic();
     CHECK_EQ(unit::live(), 1);
     CHECK_EQ(c.value, 1);
   }
@@ -186,7 +186,7 @@ void drops() safe {
   {
     std2::optional<int> v = counted_some(3).map([](counted c) safe { return c.value; });
     CHECK_EQ(unit::live(), 0);
-    CHECK_EQ((rel v).unwrap(), 3);
+    CHECK_EQ((rel v).or_panic(), 3);
     std2::optional<counted> w = counted_some(3).map([](counted c) safe { return counted(c.value + 1); });
     CHECK_EQ(unit::live(), 1);
   }

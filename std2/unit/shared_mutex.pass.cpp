@@ -75,11 +75,11 @@ void released_on_every_path() safe {
     auto second = rel first;
   }
   {
-    auto guard = m.try_lock().unwrap();
+    auto guard = m.try_lock().or_panic();
     *mut guard = 4;
   }
   {
-    auto guard = m.try_lock_shared().unwrap();
+    auto guard = m.try_lock_shared().or_panic();
     CHECK_EQ(*guard, 4);
   }
   CHECK(m.try_lock().is_some());

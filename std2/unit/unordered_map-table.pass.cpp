@@ -84,13 +84,13 @@ void one_bucket() safe {
   CHECK(mut m.remove(absent).is_none());
   // Replace, then remove from the front, the middle and the end of the
   // bucket.
-  CHECK_EQ(mut m.insert(crowded{50}, 500).unwrap(), 50);
+  CHECK_EQ(mut m.insert(crowded{50}, 500).or_panic(), 50);
   crowded first{0};
   crowded middle{50};
   crowded last{99};
-  CHECK_EQ(mut m.remove(first).unwrap(), 0);
-  CHECK_EQ(mut m.remove(middle).unwrap(), 500);
-  CHECK_EQ(mut m.remove(last).unwrap(), 99);
+  CHECK_EQ(mut m.remove(first).or_panic(), 0);
+  CHECK_EQ(mut m.remove(middle).or_panic(), 500);
+  CHECK_EQ(mut m.remove(last).or_panic(), 99);
   CHECK_EQ(m.size(), 97u);
   for (int i = 1; i < 99; ++i) {
     crowded key{i};
@@ -146,7 +146,7 @@ void iteration_visits_each_once() safe {
   for (;;) {
     auto e = mut it.next();
     if (e.is_none()) break;
-    const std2::map_entry<int, int>^ entry = (rel e).unwrap();
+    const std2::map_entry<int, int>^ entry = (rel e).or_panic();
     CHECK_EQ(entry->value, entry->key * 3);
     mut seen[(std::size_t)entry->key] += 1;
     ++count;
@@ -159,9 +159,9 @@ void iteration_visits_each_once() safe {
   // Two iterators over one map are independent.
   auto a = m.iter();
   auto b = m.iter();
-  int first = mut a.next().unwrap()->key;
+  int first = mut a.next().or_panic()->key;
   mut a.next();
-  CHECK_EQ(mut b.next().unwrap()->key, first);
+  CHECK_EQ(mut b.next().or_panic()->key, first);
 }
 
 void drops_through_rehash() safe {

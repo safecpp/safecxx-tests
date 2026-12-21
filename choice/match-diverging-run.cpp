@@ -24,7 +24,7 @@ choice opt {
   default none,
   some(T);
 
-  T unwrap(self) noexcept safe {
+  T or_panic(self) noexcept safe {
     return match(rel self) -> T {
       .some(t) => rel t;
       .none    => die_with((T*)nullptr);
@@ -59,7 +59,7 @@ int from_call() safe {
 int main() safe {
   opt<int> a = .some(3);
   opt<int> b = .some(4);
-  int r = without_result_type() + from_call() + a rel.unwrap() +
+  int r = without_result_type() + from_call() + a rel.or_panic() +
           b rel.expect("b");
   return r == 1 + 2 + 3 + 4 ? 0 : 1;
 }

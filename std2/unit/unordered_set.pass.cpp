@@ -48,7 +48,7 @@ void insert() safe {
   CHECK(mut t.insert(tagged{1, 100}));
   CHECK(!mut t.insert(tagged{1, 200}));
   auto it = t.iter();
-  CHECK_EQ(mut it.next().unwrap()->tag, 100);
+  CHECK_EQ(mut it.next().or_panic()->tag, 100);
 }
 
 void contains_and_remove() safe {
@@ -83,7 +83,7 @@ void iteration() safe {
   for (;;) {
     auto k = mut it.next();
     if (k.is_none()) break;
-    mut seen[(std::size_t)*(rel k).unwrap()] += 1;
+    mut seen[(std::size_t)*(rel k).or_panic()] += 1;
     ++count;
   }
   CHECK_EQ(count, 100u);

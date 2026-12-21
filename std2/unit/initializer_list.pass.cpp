@@ -14,7 +14,7 @@ int total(std2::initializer_list<int> list) safe {
   for (;;) {
     auto item = mut list.next();
     if (item.is_none()) break;
-    sum += (rel item).unwrap();
+    sum += (rel item).or_panic();
   }
   CHECK_EQ(list.size(), 0u);
   return sum;
@@ -31,14 +31,14 @@ int through_slice(std2::initializer_list<int> list) safe {
   [int; dyn]^ w = mut list.slice();
   if ((*w)~length != 0) w[0] = 100;
   CHECK_EQ(list.size(), (*list.slice())~length);
-  return sum + (list.size() ? mut list.next().unwrap() : 0);
+  return sum + (list.size() ? mut list.next().or_panic() : 0);
 }
 
 // Takes the first n elements; the list drops the rest.
 int take(std2::initializer_list<unit::counted> list, int n) safe {
   int sum = 0;
   for (int i = 0; i < n; ++i) {
-    unit::counted c = mut list.next().unwrap();
+    unit::counted c = mut list.next().or_panic();
     sum += c.value;
   }
   return sum;
@@ -94,7 +94,7 @@ void data_and_advance(std2::initializer_list<int> list) safe {
     mut list.advance(2);
   }
   CHECK_EQ(list.size(), 1u);
-  CHECK_EQ(mut list.next().unwrap(), 3);
+  CHECK_EQ(mut list.next().or_panic(), 3);
 }
 
 int main() safe {

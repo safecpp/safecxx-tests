@@ -19,7 +19,7 @@ int main() safe {
   if (!(a[0] == 1 && a[1] == 2)) std2::panic("unreachable");
   const [int; dyn]^ t = std2::subslice<const int>(^const a, 2, 4); // expected-note {{shared borrow of 'a' created here}}
   std2::println(t[0]);
-  a[2] = 0; // expected-error {{cannot write to 'a.__elems[2]' while it is borrowed}}
+  a[2] = 0; // expected-error {{cannot write to 'a[2]' while it is borrowed}}
   std2::println(t[0]); // expected-note {{borrow later used here, through 't'}}
   int _ = t[0];
 }

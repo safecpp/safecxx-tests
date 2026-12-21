@@ -39,7 +39,7 @@ void upgrader(std2::arc<std2::string>::weak weak, std2::arc<std2::atomic<int>> h
   for (;;) {
     auto got = weak.upgrade();
     if (got.is_none()) return;
-    std2::arc<std2::string> alive = (rel got).unwrap();
+    std2::arc<std2::string> alive = (rel got).or_panic();
     if (alive->size() != 5) std2::panic("value changed");
     hits->fetch_add(1);
   }
@@ -129,7 +129,7 @@ void try_read(std2::arc<std2::shared_mutex<both>> v, std2::arc<std2::atomic<int>
   for (int i = 0; i < 2000; ++i) {
     auto guard = v->try_lock_shared();
     if (guard.is_none()) continue;
-    auto held = (rel guard).unwrap();
+    auto held = (rel guard).or_panic();
     if (held.borrow().first != held.borrow().second) bad->fetch_add(1);
   }
 }
@@ -138,7 +138,7 @@ void try_write(std2::arc<std2::shared_mutex<both>> v) safe {
   for (int i = 0; i < 2000; ++i) {
     auto guard = v->try_lock();
     if (guard.is_none()) continue;
-    auto held = (rel guard).unwrap();
+    auto held = (rel guard).or_panic();
     mut held.borrow().first = i;
     mut held.borrow().second = i;
   }

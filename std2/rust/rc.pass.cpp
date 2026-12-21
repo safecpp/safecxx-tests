@@ -135,7 +135,7 @@ bool has_mut(std2::rc<int>^ x) safe {
 
 void get_mut() safe {
   std2::rc<int> x(3);
-  *mut x.get_mut().unwrap() = 4;
+  *mut x.get_mut().or_panic() = 4;
   CHECK_EQ(*x, 4);
   std2::rc<int> y = cpy x;
   CHECK(!has_mut(^x));

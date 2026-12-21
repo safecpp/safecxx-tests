@@ -21,10 +21,10 @@ int main(int argc, char** argv) safe {
   unsafe { bool unwrap_err = !std::strcmp(mode, "unwrap_err"); }
   long v = 0;
   // UNWRAP: is err
-  if (unwrap) v = err().unwrap();
+  if (unwrap) v = err().or_panic();
   // EXPECT: a value was required
   if (expect) v = err().expect("a value was required");
   // ERR: is ok
-  if (unwrap_err) v = ok().unwrap_err();
+  if (unwrap_err) v = ok().err_or_panic();
   return (int)v;
 }

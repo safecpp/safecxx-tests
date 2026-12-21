@@ -79,7 +79,7 @@ void upgrade_alive() safe {
     std2::rc<unit::counted> a(unit::counted(4));
     auto w = a.downgrade();
     {
-      std2::rc<unit::counted> b = w.upgrade().unwrap();
+      std2::rc<unit::counted> b = w.upgrade().or_panic();
       CHECK_EQ(b->value, 4);
       CHECK_EQ(a.strong_count(), 2u);
       CHECK_EQ(a.weak_count(), 1u);
@@ -112,7 +112,7 @@ void upgrade_dead() safe {
 void upgrade_outlives_original() safe {
   std2::rc<unit::counted> a(unit::counted(6));
   auto w = a.downgrade();
-  std2::rc<unit::counted> b = w.upgrade().unwrap();
+  std2::rc<unit::counted> b = w.upgrade().or_panic();
   drp a;
   CHECK_EQ(unit::live(), 1);
   CHECK_EQ(b->value, 6);

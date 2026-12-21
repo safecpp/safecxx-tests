@@ -60,8 +60,8 @@ std::size_t use_after_undefine() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
   parse(^t, "width=42");
-  std::size_t id = find(t, "width").unwrap();
-  const symbol^ w = t.symbols.get(id).unwrap(); // expected-note {{shared borrow of 't.symbols' created here}}
+  std::size_t id = find(t, "width").or_panic();
+  const symbol^ w = t.symbols.get(id).or_panic(); // expected-note {{shared borrow of 't.symbols' created here}}
   undefine(^t, id); // expected-error {{cannot mutably borrow 't' while it is borrowed}}
   return w->name.size(); // expected-note {{borrow later used here, through 'w'}}
 }
@@ -72,7 +72,7 @@ bool id_after_undefine() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
   parse(^t, "width=42");
-  std::size_t id = find(t, "width").unwrap();
+  std::size_t id = find(t, "width").or_panic();
   undefine(^t, id);
   return t.symbols.contains_key(id);
 }

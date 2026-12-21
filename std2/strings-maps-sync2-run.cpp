@@ -83,14 +83,14 @@ int main(int argc, char** argv) safe {
   for (;;) {
     auto line = mut lines.next();
     if (line.is_none()) break;
-    show("line", (rel line).unwrap());
+    show("line", (rel line).or_panic());
   }
   // CHECK-NEXT: line [one]
   // CHECK-NEXT: line [two]
   // CHECK-NEXT: line []
   // CHECK-NEXT: line [last]
   auto ended = std2::string_view("a\n").lines();
-  show("only", mut ended.next().unwrap());
+  show("only", mut ended.next().or_panic());
   unsafe { printf("no last empty line %d\n", mut ended.next().is_none()); }
   // CHECK-NEXT: only [a]
   // CHECK-NEXT: no last empty line 1
@@ -111,7 +111,7 @@ int main(int argc, char** argv) safe {
   int k25 = 25;
   int k30 = 30;
   int k99 = 99;
-  unsafe { printf("map ends %d %d bounds %zu %zu %zu %zu %zu\n", m.first().unwrap()->key, m.last().unwrap()->key,
+  unsafe { printf("map ends %d %d bounds %zu %zu %zu %zu %zu\n", m.first().or_panic()->key, m.last().or_panic()->key,
                   m.lower_bound(k25), m.upper_bound(k25), m.lower_bound(k30), m.upper_bound(k30), m.lower_bound(k99)); }
   // CHECK: map ends 10 50 bounds 2 2 2 3 5
   int total = 0;
@@ -120,7 +120,7 @@ int main(int argc, char** argv) safe {
     *total += *key;
   });
   int k10 = 10;
-  show("for_each", *m.get(k10).unwrap());
+  show("for_each", *m.get(k10).or_panic());
   unsafe { printf("for_each total %d\n", total); }
   // CHECK: for_each [10!]
   // CHECK-NEXT: for_each total 150
@@ -140,7 +140,7 @@ int main(int argc, char** argv) safe {
   for (;;) {
     auto key = mut keys.next();
     if (key.is_none()) break;
-    sum += *(rel key).unwrap();
+    sum += *(rel key).or_panic();
     ++count;
   }
   unsafe { printf("set iter %d %d\n", count, sum); }

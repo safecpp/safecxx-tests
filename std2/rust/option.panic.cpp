@@ -20,18 +20,18 @@ struct A { };
 
 void test_option_too_much_dance() safe {
   std2::optional<A> y = .some(A{});
-  A _y2 = mut y.take().unwrap();
-  A _y3 = mut y.take().unwrap();
+  A _y2 = mut y.take().or_panic();
+  A _y3 = mut y.take().or_panic();
 }
 
 void test_unwrap_panic1() safe {
   std2::optional<long> x = .none;
-  x.unwrap();
+  x.or_panic();
 }
 
 void test_unwrap_panic2() safe {
   std2::optional<std2::string> x = .none;
-  (rel x).unwrap();
+  (rel x).or_panic();
 }
 
 int main(int argc, char** argv) safe {

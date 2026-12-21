@@ -84,7 +84,7 @@ void push() safe {
   auto it = s.str().chars();
   char32_t want[10] = { U'a', 0x7f, 0x80, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xffff, 0x10000, 0x10ffff };
   for (int i = 0; i < 10; ++i)
-    CHECK_EQ(mut it.next().unwrap(), want[i]);
+    CHECK_EQ(mut it.next().or_panic(), want[i]);
   CHECK(mut it.next().is_none());
   std2::u8string e{};
   mut e.push(char32_t(0x20ac));
@@ -218,25 +218,25 @@ void replace() safe {
 void pop_back() safe {
   std2::string s("aé€\U0001f600");
   CHECK_EQ(s.size(), 10u);
-  CHECK_EQ(mut s.pop_back().unwrap(), char32_t(0x1f600));
+  CHECK_EQ(mut s.pop_back().or_panic(), char32_t(0x1f600));
   CHECK_EQ(s.size(), 6u);
-  CHECK_EQ(mut s.pop_back().unwrap(), char32_t(0x20ac));
+  CHECK_EQ(mut s.pop_back().or_panic(), char32_t(0x20ac));
   CHECK_EQ(s.size(), 3u);
-  CHECK_EQ(mut s.pop_back().unwrap(), char32_t(0xe9));
+  CHECK_EQ(mut s.pop_back().or_panic(), char32_t(0xe9));
   CHECK_EQ(s.size(), 1u);
-  CHECK_EQ(mut s.pop_back().unwrap(), U'a');
+  CHECK_EQ(mut s.pop_back().or_panic(), U'a');
   CHECK(s.empty());
   CHECK(mut s.pop_back().is_none());
   CHECK(mut s.pop_back().is_none());
   std2::string never{};
   CHECK(mut never.pop_back().is_none());
   std2::u16string w(u"a\U0001f600");
-  CHECK_EQ(mut w.pop_back().unwrap(), char32_t(0x1f600));
+  CHECK_EQ(mut w.pop_back().or_panic(), char32_t(0x1f600));
   CHECK_EQ(w.size(), 1u);
-  CHECK_EQ(mut w.pop_back().unwrap(), U'a');
+  CHECK_EQ(mut w.pop_back().or_panic(), U'a');
   CHECK(mut w.pop_back().is_none());
   std2::u32string u(U"a\U0001f600");
-  CHECK_EQ(mut u.pop_back().unwrap(), char32_t(0x1f600));
+  CHECK_EQ(mut u.pop_back().or_panic(), char32_t(0x1f600));
   CHECK_EQ(u.size(), 1u);
 }
 
@@ -308,9 +308,9 @@ void iterate() safe {
   for (;;) {
     auto line = mut lines.next();
     if (line.is_none()) break;
-    auto parts = (rel line).unwrap().split("=");
-    CHECK_EQ(mut parts.next().unwrap().size(), 1u);
-    CHECK_EQ(mut parts.next().unwrap().size(), 1u);
+    auto parts = (rel line).or_panic().split("=");
+    CHECK_EQ(mut parts.next().or_panic().size(), 1u);
+    CHECK_EQ(mut parts.next().or_panic().size(), 1u);
     CHECK(mut parts.next().is_none());
     ++count;
   }

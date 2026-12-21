@@ -55,7 +55,7 @@ void insert_new_and_existing() safe {
   CHECK_EQ(m.size(), 2u);
   CHECK(!m.empty());
   // An existing key: the value is replaced and the old one returned.
-  CHECK_EQ(mut m.insert(2, 22).unwrap(), 20);
+  CHECK_EQ(mut m.insert(2, 22).or_panic(), 20);
   CHECK_EQ(m.size(), 2u);
   int two = 2;
   CHECK_EQ(value_or(m.get(two), -1), 22);
@@ -64,7 +64,7 @@ void insert_new_and_existing() safe {
 void insert_keeps_stored_key() safe {
   std2::map<tagged, int> m{};
   mut m.insert(tagged{1, 100}, 1);
-  CHECK_EQ(mut m.insert(tagged{1, 200}, 2).unwrap(), 1);
+  CHECK_EQ(mut m.insert(tagged{1, 200}, 2).or_panic(), 1);
   CHECK_EQ(m.size(), 1u);
   CHECK_EQ(m.entries()[0].key.tag, 100);
   CHECK_EQ(m.entries()[0].value, 2);
@@ -92,7 +92,7 @@ void get_mut() safe {
   mut m.insert(1, 10);
   int one = 1;
   int two = 2;
-  int^ v = mut m.get_mut(one).unwrap();
+  int^ v = mut m.get_mut(one).or_panic();
   *v += 5;
   CHECK_EQ(value_or(m.get(one), -1), 15);
   CHECK(mut m.get_mut(two).is_none());
@@ -105,11 +105,11 @@ void remove() safe {
   int middle = 3;
   int last = 5;
   int missing = 9;
-  CHECK_EQ(mut m.remove(middle).unwrap(), 30);
+  CHECK_EQ(mut m.remove(middle).or_panic(), 30);
   CHECK(mut m.remove(middle).is_none());
   CHECK(mut m.remove(missing).is_none());
-  CHECK_EQ(mut m.remove(first).unwrap(), 10);
-  CHECK_EQ(mut m.remove(last).unwrap(), 50);
+  CHECK_EQ(mut m.remove(first).or_panic(), 10);
+  CHECK_EQ(mut m.remove(last).or_panic(), 50);
   CHECK_EQ(m.size(), 2u);
   CHECK_EQ(m.entries()[0].key, 2);
   CHECK_EQ(m.entries()[1].key, 4);
@@ -135,12 +135,12 @@ void copy_is_independent() safe {
   std2::map<int, std2::string> copy = cpy m;
   mut copy.insert(2, std2::string("two"));
   int one = 1;
-  std2::string^ value = mut copy.get_mut(one).unwrap();
+  std2::string^ value = mut copy.get_mut(one).or_panic();
   value.append("!");
   CHECK_EQ(m.size(), 1u);
   CHECK_EQ(copy.size(), 2u);
-  CHECK_EQ(m.get(one).unwrap().size(), 3u);
-  CHECK_EQ(copy.get(one).unwrap().size(), 4u);
+  CHECK_EQ(m.get(one).or_panic().size(), 3u);
+  CHECK_EQ(copy.get(one).or_panic().size(), 4u);
 }
 
 void string_keys() safe {
@@ -165,7 +165,7 @@ void drops() safe {
       // Replacing: the new key is dropped, the old value comes back.
       std2::optional<counted> old = mut m.insert(counted(2), counted(99));
       CHECK_EQ(unit::live(), 13);
-      CHECK_EQ((rel old).unwrap().value, 20);
+      CHECK_EQ((rel old).or_panic().value, 20);
     }
     CHECK_EQ(unit::live(), 12);
     {

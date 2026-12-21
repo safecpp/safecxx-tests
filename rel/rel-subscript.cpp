@@ -33,23 +33,23 @@ void relocate_elements() {
 
 void use_after(int i) {
   int a[3] = {1, 2, 3};
-  int x = rel a[1]; // expected-note {{'a' relocated here}}
+  int x = rel a[1]; // expected-note {{'a[1]' relocated here}}
   int y = a[1]; // expected-error {{cannot use 'a[1]' of type 'int' after it was relocated}}
 
   int b[3] = {1, 2, 3};
-  int x2 = rel b[1]; // expected-note {{'b' relocated here}}
+  int x2 = rel b[1]; // expected-note {{'b[1]' relocated here}}
   int y2 = b[i]; // expected-error {{cannot use 'b' of type 'int[3]' after part of it was relocated}}
 
   int c[2] = {1, 2};
   int x3 = rel c[0];
-  int x4 = rel c[1]; // expected-note {{'c' relocated here}}
+  int x4 = rel c[1]; // expected-note {{'c[1]' relocated here}}
   const int (&r)[2] = c; // expected-error {{cannot use 'c' of type 'int[2]' after it was relocated}}
 }
 
 void maybe(bool b) {
   int a[2] = {1, 2};
   if (b)
-    drp a[0]; // expected-note {{'a' dropped here}}
+    drp a[0]; // expected-note {{'a[0]' dropped here}}
   int x = a[0]; // expected-error {{cannot use 'a[0]' of type 'int' after it may have been dropped}}
 }
 
@@ -79,7 +79,7 @@ void strict(bool b) {
 
 void nested() {
   int m[2][2] = {{1, 2}, {3, 4}};
-  int x = rel m[1][0]; // expected-note {{'m' relocated here}}
+  int x = rel m[1][0]; // expected-note {{'m[1][0]' relocated here}}
   int y = m[1][1];
   int z = m[0][0];
   int w = m[1][0]; // expected-error {{cannot use 'm[1][0]' of type 'int' after it was relocated}}

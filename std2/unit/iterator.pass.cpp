@@ -42,8 +42,8 @@ impl range : std2::make_iter {
 
 void next_until_none() safe {
   counter c{0, 0, 2};
-  CHECK_EQ(mut c.std2::iterator::next().unwrap(), 0);
-  CHECK_EQ(mut c.std2::iterator::next().unwrap(), 1);
+  CHECK_EQ(mut c.std2::iterator::next().or_panic(), 0);
+  CHECK_EQ(mut c.std2::iterator::next().or_panic(), 1);
   CHECK(mut c.std2::iterator::next().is_none());
   // It keeps giving none.
   CHECK(mut c.std2::iterator::next().is_none());

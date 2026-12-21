@@ -88,12 +88,12 @@ void ref_cell_mutable() safe {
 void ref_cell_try_guards() safe {
   std2::ref_cell<int> c(3);
   {
-    auto m = c.try_borrow_mut().unwrap();
+    auto m = c.try_borrow_mut().or_panic();
     *mut m = 4;
     CHECK(c.try_borrow().is_none());
   }
   {
-    auto r = c.try_borrow().unwrap();
+    auto r = c.try_borrow().or_panic();
     CHECK_EQ(*r, 4);
     CHECK(c.try_borrow_mut().is_none());
   }

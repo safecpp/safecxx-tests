@@ -67,7 +67,7 @@ void released_on_every_path() safe {
 void try_lock_guard_is_usable() safe {
   std2::mutex<int> m(1);
   {
-    auto guard = m.try_lock().unwrap();
+    auto guard = m.try_lock().or_panic();
     *mut guard = 9;
   }
   CHECK_EQ(*m.lock(), 9);

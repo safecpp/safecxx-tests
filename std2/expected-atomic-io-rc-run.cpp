@@ -32,7 +32,7 @@ int main(int argc, char** argv) safe {
   // CHECK: is 1 0 0 1
   unsafe { printf("values %d %d %d\n", half(8).unwrap_or(-1), half(7).unwrap_or(-1), half(8).expect("even")); }
   // CHECK: values 4 -1 4
-  std2::string why = half(7).unwrap_err();
+  std2::string why = half(7).err_or_panic();
   unsafe { printf("unwrap_err %.*s\n", (int)why.size(), why.data()); }
   // CHECK: unwrap_err odd
   auto doubled = half(8).map([](int v) safe { return v * 10L; });
@@ -40,7 +40,7 @@ int main(int argc, char** argv) safe {
   unsafe { printf("map %ld %d\n", (rel doubled).unwrap_or(0L), kept.is_err()); }
   // CHECK: map 40 1
   auto sized = half(7).map_err([](std2::string e) safe { return e.size(); });
-  unsafe { printf("map_err %zu\n", (rel sized).unwrap_err()); }
+  unsafe { printf("map_err %zu\n", (rel sized).err_or_panic()); }
   // CHECK: map_err 3
   auto twice = half(8).and_then([](int v) safe { return half(v); });
   auto stuck = half(6).and_then([](int v) safe { return half(v); });
@@ -137,7 +137,7 @@ int main(int argc, char** argv) safe {
     bool unique = match(mut r.get_mut()) { .some(_) => true; .none => false; };
     {
       std2::optional<std2::rc<Noisy>> up = weak.upgrade();
-      std2::rc<Noisy> second = (rel up).unwrap();
+      std2::rc<Noisy> second = (rel up).or_panic();
       unsafe { printf("rc upgraded %d %zu %d\n", second->id, r.strong_count(), unique); }
       // CHECK: rc upgraded 1 2 0
       bool shared = match(mut r.get_mut()) { .some(_) => true; .none => false; };
@@ -161,7 +161,7 @@ int main(int argc, char** argv) safe {
   {
     std2::arc<Noisy> r(Noisy(2));
     std2::arc<Noisy>::weak weak = r.downgrade();
-    std2::arc<Noisy> second = weak.upgrade().unwrap();
+    std2::arc<Noisy> second = weak.upgrade().or_panic();
     unsafe { printf("arc %d %d %zu %zu\n", (*r).id, second->id, r.strong_count(), r.weak_count()); }
     // CHECK: arc 2 2 2 1
     drp second;

@@ -31,7 +31,7 @@ int main() safe {
   (unsigned char, unsigned char, unsigned char, unsigned char) _ =
       (a.0, b[0], c._0, d.d);
   // expected-error@-1 {{cannot use uninitialized object 'a.0' of type 'unsigned char'}}
-  // expected-error@-2 {{cannot use uninitialized object 'b.__elems[0]' of type 'unsigned char'}}
+  // expected-error@-2 {{cannot use uninitialized object 'b[0]' of type 'unsigned char'}}
   // expected-error@-3 {{cannot use uninitialized object 'c._0' of type 'unsigned char'}}
   // expected-error@-4 {{cannot use uninitialized object 'd.d' of type 'unsigned char'}}
 }

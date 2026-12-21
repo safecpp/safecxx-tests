@@ -20,19 +20,19 @@ void disjoint([int; 2] a) {
 }
 
 void same_element([int; 2] a) {
-  int^ x = ^a[0]; // expected-note {{mutable borrow of 'a.__elems[0]' created here}}
-  f(a[0]); // expected-error {{cannot read 'a.__elems[0]' while it is mutably borrowed}}
+  int^ x = ^a[0]; // expected-note {{mutable borrow of 'a[0]' created here}}
+  f(a[0]); // expected-error {{cannot read 'a[0]' while it is mutably borrowed}}
   *x = 1; // expected-note {{borrow later used here, through 'x'}}
 }
 
 void whole([int; 2] a) {
-  int^ x = ^a[1]; // expected-note {{mutable borrow of 'a.__elems[1]' created here}}
+  int^ x = ^a[1]; // expected-note {{mutable borrow of 'a[1]' created here}}
   use(a); // expected-error {{cannot read 'a' while it is mutably borrowed}}
   *x = 1; // expected-note {{borrow later used here, through 'x'}}
 }
 
 void relocate_element([Box; 2] a) {
-  Box b = rel a[0]; // expected-note {{'a' relocated here}}
+  Box b = rel a[0]; // expected-note {{'a[0]' relocated here}}
   f(a[1].v);
-  f(a[0].v); // expected-error {{cannot use 'a.__elems[0].v' of type 'int' after it was relocated}}
+  f(a[0].v); // expected-error {{cannot use 'a[0].v' of type 'int' after it was relocated}}
 }

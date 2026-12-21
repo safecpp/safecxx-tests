@@ -22,5 +22,5 @@ int main() safe {
 
 void foo(unsigned long i) safe {
   [D; 4] a; // expected-note {{'a' declared here}}
-  a[i] = d(); // expected-error {{cannot use uninitialized object 'a.__elems' of type 'D[4]'}}
+  a[i] = d(); // expected-error {{cannot use uninitialized object 'a' of type '[D; 4]'}}
 }

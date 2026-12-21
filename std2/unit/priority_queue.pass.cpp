@@ -23,15 +23,15 @@ void basics() safe {
   CHECK_EQ(*q.top(), 5);
   CHECK_EQ(q.size(), 4u);
   CHECK(!q.empty());
-  CHECK_EQ(mut q.pop().unwrap(), 5);
-  CHECK_EQ(mut q.pop().unwrap(), 4);
+  CHECK_EQ(mut q.pop().or_panic(), 5);
+  CHECK_EQ(mut q.pop().or_panic(), 4);
   CHECK_EQ(*q.top(), 3);
-  CHECK_EQ(mut q.pop().unwrap(), 3);
-  CHECK_EQ(mut q.pop().unwrap(), 1);
+  CHECK_EQ(mut q.pop().or_panic(), 3);
+  CHECK_EQ(mut q.pop().or_panic(), 1);
   CHECK(mut q.pop().is_none());
   CHECK(q.empty());
   mut q.push(2);
-  CHECK_EQ(mut q.pop().unwrap(), 2);
+  CHECK_EQ(mut q.pop().or_panic(), 2);
 }
 
 // Whatever order the elements go in, they come out greatest first.
@@ -51,7 +51,7 @@ void pops_in_order() safe {
     int last = 1000;
     for (std::size_t i = 0; i < n; ++i) {
       CHECK(!(last < *q.top()));
-      int x = mut q.pop().unwrap();
+      int x = mut q.pop().or_panic();
       CHECK(!(last < x));
       last = x;
       popped += x;
@@ -62,13 +62,13 @@ void pops_in_order() safe {
   // Already ascending, already descending, all equal.
   std2::priority_queue<int> up { };
   for (int i = 0; i < 20; ++i) mut up.push(i);
-  for (int i = 19; i >= 0; --i) CHECK_EQ(mut up.pop().unwrap(), i);
+  for (int i = 19; i >= 0; --i) CHECK_EQ(mut up.pop().or_panic(), i);
   std2::priority_queue<int> down { };
   for (int i = 19; i >= 0; --i) mut down.push(i);
-  for (int i = 19; i >= 0; --i) CHECK_EQ(mut down.pop().unwrap(), i);
+  for (int i = 19; i >= 0; --i) CHECK_EQ(mut down.pop().or_panic(), i);
   std2::priority_queue<int> same { };
   for (int i = 0; i < 9; ++i) mut same.push(4);
-  for (int i = 0; i < 9; ++i) CHECK_EQ(mut same.pop().unwrap(), 4);
+  for (int i = 0; i < 9; ++i) CHECK_EQ(mut same.pop().or_panic(), 4);
 }
 
 struct greater {
@@ -82,9 +82,9 @@ void custom_order() safe {
   mut least.push(1);
   mut least.push(2);
   CHECK_EQ(*least.top(), 1);
-  CHECK_EQ(mut least.pop().unwrap(), 1);
-  CHECK_EQ(mut least.pop().unwrap(), 2);
-  CHECK_EQ(mut least.pop().unwrap(), 3);
+  CHECK_EQ(mut least.pop().or_panic(), 1);
+  CHECK_EQ(mut least.pop().or_panic(), 2);
+  CHECK_EQ(mut least.pop().or_panic(), 3);
   // An ordering object passed in, here one with state.
   struct by_distance {
     int centre;
@@ -99,8 +99,8 @@ void custom_order() safe {
   mut far.push(30);
   mut far.push(11);
   mut far.push(0);
-  CHECK_EQ(mut far.pop().unwrap(), 30);
-  CHECK_EQ(mut far.pop().unwrap(), 0);
+  CHECK_EQ(mut far.pop().or_panic(), 30);
+  CHECK_EQ(mut far.pop().or_panic(), 0);
 }
 
 void owning_elements() safe {
@@ -111,7 +111,7 @@ void owning_elements() safe {
     CHECK_EQ(unit::live(), 20);
     CHECK_EQ(q.top().value, 19);
     {
-      unit::counted top = mut q.pop().unwrap();
+      unit::counted top = mut q.pop().or_panic();
       CHECK_EQ(top.value, 19);
     }
     CHECK_EQ(unit::live(), 19);
@@ -126,7 +126,7 @@ void owning_elements() safe {
     mut words.push(std2::string("pear"));
     mut words.push(std2::string("apple"));
     CHECK(*words.top() == std2::string_view("pear"));
-    std2::string first = mut words.pop().unwrap();
+    std2::string first = mut words.pop().or_panic();
     CHECK(first == std2::string_view("pear"));
     CHECK(*words.top() == std2::string_view("fig"));
   }
@@ -145,7 +145,7 @@ void inconsistent_order() safe {
     for (int i = 0; i < 50; ++i) mut q.push(unit::counted(i));
     CHECK_EQ(q.size(), 50u);
     long sum = 0;
-    for (int i = 0; i < 50; ++i) sum += mut q.pop().unwrap().value;
+    for (int i = 0; i < 50; ++i) sum += mut q.pop().or_panic().value;
     CHECK_EQ(sum, 1225);
     CHECK(mut q.pop().is_none());
   }

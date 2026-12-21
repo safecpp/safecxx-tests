@@ -17,10 +17,10 @@ struct Foo { std2::box<long> _0; };
 
 int main() safe {
   (std2::box<long>,) x = (std2::box<long>(1),);
-  std2::box<long> y = rel x.0; // expected-note {{'x' relocated here}}
+  std2::box<long> y = rel x.0; // expected-note {{'x.0' relocated here}}
   std2::box<long> z = rel x.0; // expected-error {{cannot use 'x.0' of type 'std2::box<long>' after it was relocated}}
 
   Foo x2 { std2::box<long>(1) };
-  std2::box<long> y2 = rel x2._0; // expected-note {{'x2' relocated here}}
+  std2::box<long> y2 = rel x2._0; // expected-note {{'x2._0' relocated here}}
   std2::box<long> z2 = rel x2._0; // expected-error {{cannot use 'x2._0' of type 'std2::box<long>' after it was relocated}}
 }

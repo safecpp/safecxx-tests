@@ -2,7 +2,7 @@
 // a shared borrow.
 //
 // Rust's HashMap is std2::unordered_map; its Index lookup things[k] is
-// get(k).unwrap(). Rust's sort() becomes clear(), another mutating method:
+// get(k).or_panic(). Rust's sort() becomes clear(), another mutating method:
 // std2::sort on the shared slice is rejected only inside std2's
 // implementation.
 //
@@ -19,7 +19,7 @@
 int main() safe {
   const std2::unordered_map<std2::string, std2::vector<std2::string>> things {};
   for (const std2::string^ src : things.keys()) {
-    mut things.get(src).unwrap()->clear();
+    mut things.get(src).or_panic()->clear();
     // expected-error@-1 {{cannot initialize a parameter of type 'std2::vector<std2::string> ^' with an rvalue of type 'const std2::vector<std2::string> ^'}}
     // expected-note@*:* {{passing argument to parameter 'self' here}}
   }

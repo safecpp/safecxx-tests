@@ -87,9 +87,9 @@ void float_extremes() safe {
   CHECK_EQ(fbig.size(), 39u);
   CHECK(fbig.starts_with("34028234"));
   // Every one of these parses back to the value it came from.
-  CHECK_EQ(std2::parse<double>(big.str()).unwrap(), DBL_MAX);
-  CHECK_EQ(std2::parse<double>(tiny.str()).unwrap(), DBL_TRUE_MIN);
-  CHECK_EQ(std2::parse<float>(fbig.str()).unwrap(), FLT_MAX);
+  CHECK_EQ(std2::parse<double>(big.str()).or_panic(), DBL_MAX);
+  CHECK_EQ(std2::parse<double>(tiny.str()).or_panic(), DBL_TRUE_MIN);
+  CHECK_EQ(std2::parse<float>(fbig.str()).or_panic(), FLT_MAX);
 }
 
 void not_numbers() safe {

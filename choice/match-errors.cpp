@@ -59,6 +59,7 @@ void arms(C c) {
                                              // expected-note {{earlier arm of type 'void' is here}}
   (void)match(c) { _ 0; }; // expected-error {{expected '=>' after a match pattern}}
   (void)match(c) { .a => 0 _ => 1; }; // expected-error {{expected ';'}}
-  (void)match(c) { _ => { }; }; // expected-error {{expected expression}}
+  (void)match(c) { .a => { }; _ => { 1; }; }; // expected-error {{match arm has type 'int', but an earlier arm has type 'void'}} \
+                                             // expected-note {{earlier arm of type 'void' is here}}
   (void)match(c) -> S { _ => 1; }; // expected-error {{no viable conversion from 'int' to 'S'}}
 }

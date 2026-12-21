@@ -178,7 +178,7 @@ int main(int argc, char** argv) safe {
   auto gone = (cpy five).filter([](const int^ x) safe { return *x > 7; });
   auto filled = (cpy none).or_else([]() safe -> std2::optional<int> { return .some(9); });
   auto same = (cpy five).or_else([]() safe -> std2::optional<int> { return .some(9); });
-  unsafe { printf("filter or_else %d %d %d %d\n", kept == five, gone.is_none(), (rel filled).unwrap(), (rel same).unwrap()); }
+  unsafe { printf("filter or_else %d %d %d %d\n", kept == five, gone.is_none(), (rel filled).or_panic(), (rel same).or_panic()); }
   // CHECK: filter or_else 1 1 9 5
   using result = std2::expected<int, std2::string>;
   result ok1 = .ok(1);

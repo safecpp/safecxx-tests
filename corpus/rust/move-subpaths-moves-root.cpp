@@ -12,6 +12,6 @@
 
 int main() safe {
   (std2::vector<int>,) x = (std2::vector<int>{1, 2, 3},);
-  drp x.0; // expected-note {{'x' dropped here}}
+  drp x.0; // expected-note {{'x.0' dropped here}}
   drp x;   // expected-error {{cannot use 'x' of type '(std2::vector<int>, )' after it was dropped}}
 }

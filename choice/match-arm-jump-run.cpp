@@ -34,9 +34,9 @@ std2::expected<int, std2::string> sum(int n) safe {
 }
 
 void returning() safe {
-  CHECK_EQ(sum(2).unwrap(), 101);
+  CHECK_EQ(sum(2).or_panic(), 101);
   CHECK_EQ(unit::live(), 0);
-  std2::string message = sum(6).unwrap_err();
+  std2::string message = sum(6).err_or_panic();
   CHECK(message == std2::string("bad 2"));
   CHECK_EQ(unit::live(), 0);
 }
@@ -111,8 +111,8 @@ void others() safe {
   CHECK_EQ(nested(.none), -1);
   CHECK_EQ(unit::live(), 0);
 
-  CHECK_EQ(pass<counted>(.ok(counted(4))).unwrap().value, 4);
-  CHECK(pass<counted>(.err(std2::string("no"))).unwrap_err() == std2::string("no"));
+  CHECK_EQ(pass<counted>(.ok(counted(4))).or_panic().value, 4);
+  CHECK(pass<counted>(.err(std2::string("no"))).err_or_panic() == std2::string("no"));
   CHECK_EQ(unit::live(), 0);
 }
 

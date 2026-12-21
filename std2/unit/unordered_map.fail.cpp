@@ -17,24 +17,24 @@ int read(const int^ v) safe { return *v; }
 void get(std2::unordered_map<int, int>^ m, int k) safe {
   std2::optional<const int^> v = m.get(k); // expected-note {{shared borrow of '*m' created here}}
   mut m.insert(2, 20); // expected-error {{cannot mutably borrow '*m' while it is borrowed}}
-  read((rel v).unwrap()); // expected-note {{borrow later used here, through 'v'}}
+  read((rel v).or_panic()); // expected-note {{borrow later used here, through 'v'}}
 }
 
 void get_then_reserve(std2::unordered_map<int, int>^ m, int k) safe {
-  const int^ v = m.get(k).unwrap(); // expected-note {{shared borrow of '*m' created here}}
+  const int^ v = m.get(k).or_panic(); // expected-note {{shared borrow of '*m' created here}}
   mut m.reserve(1000); // expected-error {{cannot mutably borrow '*m' while it is borrowed}}
   read(v); // expected-note {{borrow later used here, through 'v'}}
 }
 
 void get_mut(std2::unordered_map<int, int>^ m, int k) safe {
-  int^ v = mut m.get_mut(k).unwrap(); // expected-note {{mutable borrow of '*m' created here}}
+  int^ v = mut m.get_mut(k).or_panic(); // expected-note {{mutable borrow of '*m' created here}}
   mut m.remove(k); // expected-error {{cannot mutably borrow '*m' while it is mutably borrowed}}
   *v = 1; // expected-note {{borrow later used here, through 'v'}}
 }
 
 void get_mut_twice(std2::unordered_map<int, int>^ m, int j, int k) safe {
-  int^ a = mut m.get_mut(j).unwrap(); // expected-note {{mutable borrow of '*m' created here}}
-  int^ b = mut m.get_mut(k).unwrap(); // expected-error {{cannot mutably borrow '*m' while it is mutably borrowed}}
+  int^ a = mut m.get_mut(j).or_panic(); // expected-note {{mutable borrow of '*m' created here}}
+  int^ b = mut m.get_mut(k).or_panic(); // expected-error {{cannot mutably borrow '*m' while it is mutably borrowed}}
   *a = *b; // expected-note {{borrow later used here, through 'a'}}
 }
 
@@ -47,7 +47,7 @@ void iter(std2::unordered_map<int, int>^ m) safe {
 // An entry from the iterator outlives the iterator but not the map.
 void entry_from_iter(std2::unordered_map<int, int>^ m) safe {
   auto it = m.iter(); // expected-note {{shared borrow of '*m' created here}}
-  const entry^ e = mut it.next().unwrap();
+  const entry^ e = mut it.next().or_panic();
   drp it;
   mut m.insert(9, 9); // expected-error {{cannot mutably borrow '*m' while it is borrowed}}
   read(^const e->value); // expected-note {{borrow later used here, through 'e'}}
@@ -61,7 +61,7 @@ void set_iter(std2::unordered_set<int>^ s) safe {
 
 void set_key(std2::unordered_set<int>^ s, int k) safe {
   auto it = s.iter(); // expected-note {{shared borrow of '*s' created here}}
-  const int^ key = mut it.next().unwrap();
+  const int^ key = mut it.next().or_panic();
   drp it;
   mut s.remove(k); // expected-error {{cannot mutably borrow '*s' while it is borrowed}}
   read(key); // expected-note {{borrow later used here, through 'key'}}
@@ -70,18 +70,18 @@ void set_key(std2::unordered_set<int>^ s, int k) safe {
 const int^ dangling(const int^ k) safe {
   std2::unordered_map<int, int> m{};
   mut m.insert(1, 10);
-  return m.get(k).unwrap(); // expected-error {{cannot drop 'm' while it is borrowed}} expected-note {{shared borrow of 'm' created here}}
+  return m.get(k).or_panic(); // expected-error {{cannot drop 'm' while it is borrowed}} expected-note {{shared borrow of 'm' created here}}
 }
 
 // None of this is an error: the borrow is finished before the change.
 void fine(std2::unordered_map<int, int>^ m, std2::unordered_set<int>^ s, int k) safe {
-  int v = read(m.get(k).unwrap());
+  int v = read(m.get(k).or_panic());
   mut m.insert(2, v);
-  *mut m.get_mut(k).unwrap() = 3;
+  *mut m.get_mut(k).or_panic() = 3;
   auto entries = m.iter();
-  int key = mut entries.next().unwrap()->key;
+  int key = mut entries.next().or_panic()->key;
   mut m.remove(key);
   auto keys = s.iter();
-  int first = *mut keys.next().unwrap();
+  int first = *mut keys.next().or_panic();
   mut s.remove(first);
 }

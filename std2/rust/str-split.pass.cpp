@@ -33,7 +33,7 @@ void split_is(sv data, sv sep, const [sv; dyn]^ expected) safe {
     auto piece = mut it.next();
     if (piece.is_none()) break;
     CHECK(n < (*expected)~length);
-    CHECK((rel piece).unwrap() == expected[n]);
+    CHECK((rel piece).or_panic() == expected[n]);
     ++n;
   }
   CHECK_EQ(n, (*expected)~length);
@@ -46,7 +46,7 @@ void lines_are(sv data, const [sv; dyn]^ expected) safe {
     auto line = mut it.next();
     if (line.is_none()) break;
     CHECK(n < (*expected)~length);
-    CHECK((rel line).unwrap() == expected[n]);
+    CHECK((rel line).or_panic() == expected[n]);
     ++n;
   }
   CHECK_EQ(n, (*expected)~length);

@@ -33,9 +33,9 @@ void entries_are_sorted() safe {
 void iter() safe {
   std2::map<int, int> m = tens();
   auto it = m.iter();
-  CHECK_EQ(mut it.next().unwrap()->key, 10);
-  CHECK_EQ(mut it.next().unwrap()->key, 20);
-  const std2::map_entry<int, int>^ last = mut it.next().unwrap();
+  CHECK_EQ(mut it.next().or_panic()->key, 10);
+  CHECK_EQ(mut it.next().or_panic()->key, 20);
+  const std2::map_entry<int, int>^ last = mut it.next().or_panic();
   CHECK_EQ(last->key, 30);
   CHECK_EQ(last->value, 3);
   CHECK(mut it.next().is_none());
@@ -53,13 +53,13 @@ void first_and_last() safe {
   CHECK(empty.last().is_none());
   std2::map<int, int> one{};
   mut one.insert(5, 50);
-  CHECK_EQ(one.first().unwrap()->key, 5);
-  CHECK_EQ(one.last().unwrap()->value, 50);
+  CHECK_EQ(one.first().or_panic()->key, 5);
+  CHECK_EQ(one.last().or_panic()->value, 50);
   std2::map<int, int> m = tens();
-  CHECK_EQ(m.first().unwrap()->key, 10);
-  CHECK_EQ(m.first().unwrap()->value, 1);
-  CHECK_EQ(m.last().unwrap()->key, 30);
-  CHECK_EQ(m.last().unwrap()->value, 3);
+  CHECK_EQ(m.first().or_panic()->key, 10);
+  CHECK_EQ(m.first().or_panic()->value, 1);
+  CHECK_EQ(m.last().or_panic()->key, 30);
+  CHECK_EQ(m.last().or_panic()->value, 3);
 }
 
 void bounds() safe {

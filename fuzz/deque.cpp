@@ -47,7 +47,7 @@ static void ints(FuzzInput& in) {
       auto got = mut a.pop_front();
       FUZZ_CHECK(got.is_some() == !b.empty());
       if (!b.empty()) {
-        FUZZ_CHECK((rel got).unwrap() == b.front());
+        FUZZ_CHECK((rel got).or_panic() == b.front());
         fz::pop_front(mut b);
       }
       break;
@@ -56,7 +56,7 @@ static void ints(FuzzInput& in) {
       auto got = mut a.pop_back();
       FUZZ_CHECK(got.is_some() == !b.empty());
       if (!b.empty()) {
-        FUZZ_CHECK((rel got).unwrap() == b.back());
+        FUZZ_CHECK((rel got).or_panic() == b.back());
         fz::pop_back(mut b);
       }
       break;
@@ -125,7 +125,7 @@ static void strings(FuzzInput& in) {
       auto got = mut a.pop();
       FUZZ_CHECK(got.is_some() == !b.empty());
       if (!b.empty()) {
-        std2::string s = (rel got).unwrap();
+        std2::string s = (rel got).or_panic();
         FUZZ_CHECK(same_text(s, b.front()));
         fz::pop_front(mut b);
       }

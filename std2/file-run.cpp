@@ -19,46 +19,46 @@ int main(int argc, char** argv) safe {
   }
 
   {
-    std2::file out = std2::file::open(path, "wb").unwrap();
-    std::size_t n = mut out.write_text("h\xc3\xa9llo\n").unwrap();
+    std2::file out = std2::file::open(path, "wb").or_panic();
+    std::size_t n = mut out.write_text("h\xc3\xa9llo\n").or_panic();
     std2::vector<unsigned char> bytes{};
     for (int i = 0; i < 5000; ++i) mut bytes.push_back((unsigned char)('a' + i % 26));
-    std::size_t m = mut out.write(bytes.slice()).unwrap();
-    std::size_t none = mut out.write(std2::subslice(bytes.slice(), 0, 0)).unwrap();
+    std::size_t m = mut out.write(bytes.slice()).or_panic();
+    std::size_t none = mut out.write(std2::subslice(bytes.slice(), 0, 0)).or_panic();
     unsafe { printf("wrote %zu %zu %zu %d\n", n, m, none, mut out.flush()); }
     // CHECK: wrote 7 5000 0 1
   }
 
   {
-    std2::file in = std2::file::open(path, "rb").unwrap();
+    std2::file in = std2::file::open(path, "rb").or_panic();
     std2::vector<unsigned char> head{};
     mut head.resize(7, 0);
-    std::size_t n = mut in.read(mut head.slice()).unwrap();
+    std::size_t n = mut in.read(mut head.slice()).or_panic();
     unsafe { printf("read %zu %d %d\n", n, head[0], head[6]); }
     // CHECK: read 7 104 10
-    std2::vector<unsigned char> rest = mut in.read_to_end().unwrap();
-    std::size_t at_end = mut in.read(mut head.slice()).unwrap();
+    std2::vector<unsigned char> rest = mut in.read_to_end().or_panic();
+    std::size_t at_end = mut in.read(mut head.slice()).or_panic();
     unsafe { printf("rest %zu %c %c %zu\n", rest.size(), rest[0], rest[4999], at_end); }
     // CHECK: rest 5000 a h 0
   }
 
   {
-    std2::file in = std2::file::open(path, "r").unwrap();
-    std2::string text = mut in.read_to_string().unwrap();
+    std2::file in = std2::file::open(path, "r").or_panic();
+    std2::string text = mut in.read_to_string().or_panic();
     unsafe { printf("text %zu %d %zu\n", text.size(), text.starts_with("h\xc3\xa9llo\n"), text.find('\n')); }
     // CHECK: text 5007 1 6
   }
 
   {
-    std2::file out = std2::file::open(path, "w").unwrap();
+    std2::file out = std2::file::open(path, "w").or_panic();
     std2::vector<unsigned char> bad{};
     mut bad.push_back(0xff);
     mut out.write(bad.slice());
   }
   {
-    std2::file in = std2::file::open(path, "r").unwrap();
+    std2::file in = std2::file::open(path, "r").or_panic();
     auto text = mut in.read_to_string();
-    unsafe { printf("not utf8 %d %d\n", text.is_err(), (rel text).unwrap_err() == EILSEQ); }
+    unsafe { printf("not utf8 %d %d\n", text.is_err(), (rel text).err_or_panic() == EILSEQ); }
     // CHECK: not utf8 1 1
   }
 
@@ -70,9 +70,9 @@ int main(int argc, char** argv) safe {
   // CHECK: open errors 1 1 1 0 1
 
   for (;;) {
-    std2::optional<std2::string> line = std2::read_line().unwrap();
+    std2::optional<std2::string> line = std2::read_line().or_panic();
     if (line.is_none()) break;
-    std2::string l = (rel line).unwrap();
+    std2::string l = (rel line).or_panic();
     unsafe { printf("line [%.*s]\n", (int)l.size(), l.data()); }
   }
   // CHECK: line [first line]

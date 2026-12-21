@@ -12,13 +12,13 @@
 void expect(std2::basic_string_split<char>^ it, std2::string_view want) safe {
   auto got = it.next();
   CHECK(got.is_some());
-  CHECK((rel got).unwrap() == want);
+  CHECK((rel got).or_panic() == want);
 }
 
 void expect_line(std2::basic_string_lines<char>^ it, std2::string_view want) safe {
   auto got = it.next();
   CHECK(got.is_some());
-  CHECK((rel got).unwrap() == want);
+  CHECK((rel got).or_panic() == want);
 }
 
 void split_basic() safe {
@@ -83,12 +83,12 @@ void split_multibyte() safe {
   expect(^it, "");
   CHECK(mut it.next().is_none());
   auto w = std2::u16string_view(u"x\U0001f600y").split(u"\U0001f600");
-  CHECK(mut w.next().unwrap() == std2::u16string_view(u"x"));
-  CHECK(mut w.next().unwrap() == std2::u16string_view(u"y"));
+  CHECK(mut w.next().or_panic() == std2::u16string_view(u"x"));
+  CHECK(mut w.next().or_panic() == std2::u16string_view(u"y"));
   CHECK(mut w.next().is_none());
   auto u = std2::u32string_view(U"1-2").split(U"-");
-  CHECK(mut u.next().unwrap() == std2::u32string_view(U"1"));
-  CHECK(mut u.next().unwrap() == std2::u32string_view(U"2"));
+  CHECK(mut u.next().or_panic() == std2::u32string_view(U"1"));
+  CHECK(mut u.next().or_panic() == std2::u32string_view(U"2"));
   CHECK(mut u.next().is_none());
 }
 
@@ -96,8 +96,8 @@ void split_multibyte() safe {
 void split_views_text() safe {
   std2::string_view text = "ab,cd";
   auto it = text.split(",");
-  std2::string_view first = mut it.next().unwrap();
-  std2::string_view second = mut it.next().unwrap();
+  std2::string_view first = mut it.next().or_panic();
+  std2::string_view second = mut it.next().or_panic();
   unsafe { CHECK(first.data() == text.data()); }
   unsafe { CHECK(second.data() == text.data() + 3); }
 }
@@ -143,12 +143,12 @@ void lines_empty_and_single() safe {
   expect_line(^one, "no ending");
   CHECK(mut one.next().is_none());
   auto w = std2::u16string_view(u"a\r\né").lines();
-  CHECK(mut w.next().unwrap() == std2::u16string_view(u"a"));
-  CHECK(mut w.next().unwrap() == std2::u16string_view(u"é"));
+  CHECK(mut w.next().or_panic() == std2::u16string_view(u"a"));
+  CHECK(mut w.next().or_panic() == std2::u16string_view(u"é"));
   CHECK(mut w.next().is_none());
   auto u = std2::u32string_view(U"x\ny").lines();
-  CHECK(mut u.next().unwrap() == std2::u32string_view(U"x"));
-  CHECK(mut u.next().unwrap() == std2::u32string_view(U"y"));
+  CHECK(mut u.next().or_panic() == std2::u32string_view(U"x"));
+  CHECK(mut u.next().or_panic() == std2::u32string_view(U"y"));
   CHECK(mut u.next().is_none());
 }
 
@@ -162,7 +162,7 @@ void chars_utf8() safe {
     CHECK_EQ(it.position(), at[i]);
     auto c = mut it.next();
     CHECK(c.is_some());
-    CHECK_EQ((rel c).unwrap(), want[i]);
+    CHECK_EQ((rel c).or_panic(), want[i]);
   }
   CHECK_EQ(it.position(), 20u);
   CHECK(mut it.next().is_none());
@@ -176,26 +176,26 @@ void chars_wide() safe {
   std::size_t at[5] = { 0, 1, 2, 3, 5 };
   for (int i = 0; i < 5; ++i) {
     CHECK_EQ(it.position(), at[i]);
-    CHECK_EQ(mut it.next().unwrap(), want[i]);
+    CHECK_EQ(mut it.next().or_panic(), want[i]);
   }
   CHECK_EQ(it.position(), 7u);
   CHECK(mut it.next().is_none());
 
   auto u = std2::u32string_view(U"a\U0010ffff").chars();
-  CHECK_EQ(mut u.next().unwrap(), U'a');
+  CHECK_EQ(mut u.next().or_panic(), U'a');
   CHECK_EQ(u.position(), 1u);
-  CHECK_EQ(mut u.next().unwrap(), char32_t(0x10ffff));
+  CHECK_EQ(mut u.next().or_panic(), char32_t(0x10ffff));
   CHECK(mut u.next().is_none());
 
   auto w = std2::wstring_view(L"ab").chars();
-  CHECK_EQ(mut w.next().unwrap(), U'a');
-  CHECK_EQ(mut w.next().unwrap(), U'b');
+  CHECK_EQ(mut w.next().or_panic(), U'a');
+  CHECK_EQ(mut w.next().or_panic(), U'b');
   CHECK(mut w.next().is_none());
 
   auto u8 = std2::u8string_view(u8"€!").chars();
-  CHECK_EQ(mut u8.next().unwrap(), char32_t(0x20ac));
+  CHECK_EQ(mut u8.next().or_panic(), char32_t(0x20ac));
   CHECK_EQ(u8.position(), 3u);
-  CHECK_EQ(mut u8.next().unwrap(), U'!');
+  CHECK_EQ(mut u8.next().or_panic(), U'!');
   CHECK(mut u8.next().is_none());
 }
 

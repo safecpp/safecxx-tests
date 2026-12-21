@@ -82,7 +82,7 @@ void changed_inside_its_loop() safe {
 void item_kept_past_a_change() safe {
   std2::vector<int> v { 1, 2 };
   auto it = v.iter(); // expected-note {{shared borrow of 'v' created here}}
-  const int^ first = mut it.next().unwrap();
+  const int^ first = mut it.next().or_panic();
   mut v.shrink_to_fit(); // expected-error {{cannot mutably borrow 'v' while it is borrowed}}
   int x = *first; // expected-note {{borrow later used here, through 'first'}}
 }

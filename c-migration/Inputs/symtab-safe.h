@@ -166,7 +166,7 @@ inline std2::expected<std::size_t, error> define(table^ t, std2::string_view nam
 inline bool undefine(table^ t, std::size_t id) safe {
   std2::optional<symbol> removed = mut t->symbols.remove(id);
   if (removed.is_none()) return false;
-  symbol gone = (rel removed).unwrap();
+  symbol gone = (rel removed).or_panic();
   std2::optional<std::size_t> grand = gone.parent;
   mut t->symbols.for_each([id, grand](const std::size_t^ key, symbol^ s) safe {
     bool child = match (s->parent) -> bool { .some(p) => p == id; .none => false; };
@@ -189,7 +189,7 @@ inline std2::expected<std2::string, error> text_of(const value^ v) safe {
 inline std2::expected<std2::string, error> lookup_text(const table^ t, std2::string_view name) safe {
   std2::optional<std::size_t> id = find(t, name);
   if (id.is_none()) return .err(error::not_found);
-  std::size_t key = (rel id).unwrap();
+  std::size_t key = (rel id).or_panic();
   return match (t->symbols.get(key)) -> std2::expected<std2::string, error> {
     .some(s) => text_of(*s->val);
     .none => .err(error::not_found);
@@ -230,7 +230,7 @@ inline std2::optional<std2::rc<value>> parse_value(std2::string_view text, std::
       std::size_t q = p;
       std2::optional<std2::rc<value>> item = parse_value(text, ^q);
       if (item.is_none()) return .none;
-      mut items.push_back((rel item).unwrap());
+      mut items.push_back((rel item).or_panic());
       p = skip_space(text, q);
       if (p < end && unit_at(text, p) == ',') ++p;
     }
@@ -249,13 +249,13 @@ inline std2::optional<std2::rc<value>> parse_value(std2::string_view text, std::
   if (token.contains(".")) {
     std2::expected<double, std2::parse_error> r = std2::parse<double>(token);
     if (r.is_err()) return .none;
-    value made = .real((rel r).unwrap());
+    value made = .real((rel r).or_panic());
     *cursor = p + n;
     return .some(std2::rc<value>(rel made));
   }
   std2::expected<long, std2::parse_error> r = std2::parse<long>(token);
   if (r.is_err()) return .none;
-  value made = .integer((rel r).unwrap());
+  value made = .integer((rel r).or_panic());
   *cursor = p + n;
   return .some(std2::rc<value>(rel made));
 }
@@ -276,8 +276,8 @@ inline std2::expected<int, error> parse(table^ t, std2::string_view text) safe {
     std::size_t q = eq + 1;
     std2::optional<std2::rc<value>> v = parse_value(text, ^q);
     if (v.is_none()) return .err(error::invalid);
-    std2::expected<std::size_t, error> defined = define(t, name, (rel v).unwrap());
-    if (defined.is_err()) return .err((rel defined).unwrap_err());
+    std2::expected<std::size_t, error> defined = define(t, name, (rel v).or_panic());
+    if (defined.is_err()) return .err((rel defined).err_or_panic());
     ++count;
     p = skip_space(text, q);
     if (p < end && unit_at(text, p) == ';') ++p;

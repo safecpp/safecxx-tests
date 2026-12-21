@@ -28,7 +28,7 @@ void bad() safe {
   {
     int i;
     for (i = 0; i < 10; i++) {
-      std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'twoIntsStruct[10]'}}
+      std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data' of type '[twoIntsStruct; 10]'}}
       std2::println(data[i].intTwo);
     }
   }
@@ -50,7 +50,7 @@ void goodG2B() safe {
   {
     int i;
     for (i = 0; i < 10; i++) {
-      std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'twoIntsStruct[10]'}}
+      std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data' of type '[twoIntsStruct; 10]'}}
       std2::println(data[i].intTwo);
     }
   }
@@ -70,7 +70,7 @@ void goodB2G() safe {
   {
     int i;
     for (i = 0; i < 10; i++) {
-      std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'twoIntsStruct[10]'}}
+      std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data' of type '[twoIntsStruct; 10]'}}
       std2::println(data[i].intTwo);
     }
   }

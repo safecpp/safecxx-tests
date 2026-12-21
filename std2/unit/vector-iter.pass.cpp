@@ -16,7 +16,7 @@ int sum_iter(const std2::vector<int>^ v) safe {
   for (;;) {
     auto item = mut it.next();
     if (item.is_none()) break;
-    total += *(rel item).unwrap();
+    total += *(rel item).or_panic();
   }
   return total;
 }
@@ -39,7 +39,7 @@ void iter_mutable() safe {
     for (;;) {
       auto item = mut it.next();
       if (item.is_none()) break;
-      int^ x = (rel item).unwrap();
+      int^ x = (rel item).or_panic();
       *x *= 10;
     }
   }
@@ -51,15 +51,15 @@ void iter_mutable() safe {
 void slice_iterator() safe {
   std2::vector<int> v { 4, 5 };
   std2::slice_iterator<const int> it(v.slice());
-  CHECK_EQ(*mut it.next().unwrap(), 4);
+  CHECK_EQ(*mut it.next().or_panic(), 4);
   // A copy of the iterator continues from the same place, independently.
   std2::slice_iterator<const int> copy = it;
-  CHECK_EQ(*mut it.next().unwrap(), 5);
+  CHECK_EQ(*mut it.next().or_panic(), 5);
   CHECK(mut it.next().is_none());
-  CHECK_EQ(*mut copy.next().unwrap(), 5);
+  CHECK_EQ(*mut copy.next().or_panic(), 5);
   CHECK(mut copy.next().is_none());
   std2::slice_iterator<int> writer(mut v.slice());
-  *mut writer.next().unwrap() = 40;
+  *mut writer.next().or_panic() = 40;
   CHECK_EQ(v[0], 40);
 }
 

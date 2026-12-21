@@ -43,7 +43,7 @@ static void ints(FuzzInput& in) {
       auto got = mut a.pop_back();
       FUZZ_CHECK(got.is_some() == !b.empty());
       if (!b.empty()) {
-        FUZZ_CHECK((rel got).unwrap() == b.back());
+        FUZZ_CHECK((rel got).or_panic() == b.back());
         fz::pop_back(mut b);
       }
       break;
@@ -95,7 +95,7 @@ static void ints(FuzzInput& in) {
       auto at = std2::find(a.slice(), x);
       FUZZ_CHECK(at.is_some() == (want >= 0));
       if (want >= 0)
-        FUZZ_CHECK((rel at).unwrap() == static_cast<std::size_t>(want));
+        FUZZ_CHECK((rel at).or_panic() == static_cast<std::size_t>(want));
       break;
     }
     case 11: {
@@ -216,8 +216,8 @@ static void ints(FuzzInput& in) {
       auto hi = std2::max_element(a.slice());
       FUZZ_CHECK(lo.is_some() == !b.empty());
       if (!b.empty()) {
-        FUZZ_CHECK(static_cast<long>((rel lo).unwrap()) == fz::min_index(b));
-        FUZZ_CHECK(static_cast<long>((rel hi).unwrap()) == fz::max_index(b));
+        FUZZ_CHECK(static_cast<long>((rel lo).or_panic()) == fz::min_index(b));
+        FUZZ_CHECK(static_cast<long>((rel hi).or_panic()) == fz::max_index(b));
       }
       break;
     }

@@ -17,16 +17,16 @@ using opt_str = std2::optional<std2::string>;
 void optionals() safe {
   opt_str a = .some(std2::string("a"));
   opt_str old = mut a.replace(std2::string("b"));
-  CHECK((rel old).unwrap().str() == sv("a"));
+  CHECK((rel old).or_panic().str() == sv("a"));
   opt_str none = .none;
   CHECK(mut none.replace(std2::string("x")).is_none());
-  CHECK((rel none).unwrap().str() == sv("x"));
+  CHECK((rel none).or_panic().str() == sv("x"));
 
   {
     std2::string^ r = mut a.insert(std2::string("c"));
     mut r.append(sv("!"));
   }
-  CHECK((rel a).unwrap().str() == sv("c!"));
+  CHECK((rel a).or_panic().str() == sv("c!"));
 
   opt_int empty = .none;
   {
@@ -38,15 +38,15 @@ void optionals() safe {
     CHECK_EQ(*g, 6);
   }
 
-  CHECK_EQ(opt_int(.some(1)).and_(opt_int(.some(2))).unwrap(), 2);
+  CHECK_EQ(opt_int(.some(1)).and_(opt_int(.some(2))).or_panic(), 2);
   CHECK(opt_int(.none).and_(opt_int(.some(2))).is_none());
   CHECK(opt_int(.some(1)).and_(opt_str(.none)).is_none());
-  CHECK_EQ(opt_int(.some(1)).or_(opt_int(.some(3))).unwrap(), 1);
-  CHECK_EQ(opt_int(.none).or_(opt_int(.some(3))).unwrap(), 3);
+  CHECK_EQ(opt_int(.some(1)).or_(opt_int(.some(3))).or_panic(), 1);
+  CHECK_EQ(opt_int(.none).or_(opt_int(.some(3))).or_panic(), 3);
   CHECK(opt_int(.none).or_(opt_int(.none)).is_none());
 
   auto both = opt_int(.some(1)).zip(opt_str(.some(std2::string("s"))));
-  std2::pair<int, std2::string> p = (rel both).unwrap();
+  std2::pair<int, std2::string> p = (rel both).or_panic();
   CHECK_EQ(p.first, 1);
   CHECK(p.second.str() == sv("s"));
   CHECK(opt_int(.none).zip(opt_str(.some(std2::string("s")))).is_none());
@@ -63,7 +63,7 @@ void churn(std2::arc<std2::string> other, const std2::atomic<bool>^ stop) safe {
 
 void arcs() safe {
   std2::arc<std2::string> p(std2::string("one"));
-  mut p.get_mut().unwrap().append(sv("!"));
+  mut p.get_mut().or_panic().append(sv("!"));
   CHECK(p->str() == sv("one!"));
 
   {

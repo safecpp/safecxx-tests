@@ -31,7 +31,7 @@ int use() safe {
   std2::optional<int> o = .some(3);
   auto now = std2::chrono::steady_clock::now();
   std2::println(v[0].str());
-  return static_cast<int>(v.size()) + *m.get(1).unwrap() + (rel o).unwrap();
+  return static_cast<int>(v.size()) + *m.get(1).or_panic() + (rel o).or_panic();
 }
 
 #elif defined(PART_SYNC)

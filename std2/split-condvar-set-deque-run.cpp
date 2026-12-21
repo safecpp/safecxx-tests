@@ -45,15 +45,15 @@ int main(int argc, char** argv) safe {
   for (;;) {
     auto piece = mut pieces.next();
     if (piece.is_none()) break;
-    show("piece", (rel piece).unwrap());
+    show("piece", (rel piece).or_panic());
   }
   // CHECK: piece [a]
   // CHECK-NEXT: piece []
   // CHECK-NEXT: piece [bc]
   // CHECK-NEXT: piece []
   auto words = std2::string_view("one => two").split(" => ");
-  show("first", mut words.next().unwrap());
-  show("second", mut words.next().unwrap());
+  show("first", mut words.next().or_panic());
+  show("second", mut words.next().or_panic());
   unsafe { printf("third %d\n", mut words.next().is_none()); }
   // CHECK: first [one]
   // CHECK-NEXT: second [two]
@@ -158,9 +158,9 @@ int main(int argc, char** argv) safe {
     // CHECK: deque 17 1 -1 19
     *mut d.back() = 99;
     mut d[1] = 44;
-    int last = mut d.pop_back().unwrap();
-    int first = mut d.pop_front().unwrap();
-    int second = mut d.pop_front().unwrap();
+    int last = mut d.pop_back().or_panic();
+    int first = mut d.pop_front().or_panic();
+    int second = mut d.pop_front().or_panic();
     unsafe { printf("deque ends %d %d %d %zu\n", last, first, second, d.size()); }
     // CHECK: deque ends 99 -1 44 14
     std2::deque<int> copy = cpy d;
@@ -175,7 +175,7 @@ int main(int argc, char** argv) safe {
     mut d.push_back(Noisy(3));
     unsafe { printf("popping\n"); }
     {
-      Noisy n = mut d.pop_front().unwrap();
+      Noisy n = mut d.pop_front().or_panic();
       unsafe { printf("popped %d\n", n.id); }
     }
     // CHECK: popping
@@ -194,7 +194,7 @@ int main(int argc, char** argv) safe {
     mut q.push(std2::string("second"));
     unsafe { printf("queue %zu %.*s %.*s\n", q.size(), (int)q.front().size(), q.front().data(), (int)q.back().size(), q.back().data()); }
     // CHECK: queue 2 first second
-    std2::string out = mut q.pop().unwrap();
+    std2::string out = mut q.pop().or_panic();
     mut q.pop();
     unsafe { printf("queue pop %.*s %d %d\n", (int)out.size(), out.data(), q.empty(), mut q.pop().is_none()); }
     // CHECK: queue pop first 1 1

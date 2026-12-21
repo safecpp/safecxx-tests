@@ -22,7 +22,7 @@ void checked_view_of_changed_vector() safe {
   mut bytes.push_back('a');
   auto v = std2::checked_string_view(bytes.slice()); // expected-note {{shared borrow of 'bytes' created here}}
   mut bytes.clear(); // expected-error {{cannot mutably borrow 'bytes' while it is borrowed}}
-  use((rel v).unwrap()); // expected-note {{borrow later used here, through 'v'}}
+  use((rel v).or_panic()); // expected-note {{borrow later used here, through 'v'}}
 }
 
 void substr_of_view() safe {
@@ -75,7 +75,7 @@ void piece_of_split() safe {
   std2::string_view first = "";
   {
     auto pieces = s.str().split(","); // expected-note {{shared borrow of 's' created here}}
-    first = mut pieces.next().unwrap();
+    first = mut pieces.next().or_panic();
   }
   mut s.clear(); // expected-error {{cannot mutably borrow 's' while it is borrowed}}
   use(first); // expected-note {{borrow later used here, through 'first'}}
@@ -91,7 +91,7 @@ void lines_of_view() safe {
 void line_of_lines() safe {
   std2::string s("a\nb");
   auto lines = s.str().lines(); // expected-note {{shared borrow of 's' created here}}
-  std2::string_view first = mut lines.next().unwrap();
+  std2::string_view first = mut lines.next().or_panic();
   mut s.clear(); // expected-error {{cannot mutably borrow 's' while it is borrowed}}
   use(first); // expected-note {{borrow later used here, through 'first'}}
 }

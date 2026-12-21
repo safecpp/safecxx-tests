@@ -124,11 +124,11 @@ void from_utf8_error() safe {
 
 void test_str_from_utf8() safe {
   unsafe { std2::vector<char> xs = b("hello"); }
-  CHECK(std2::checked_string_view(xs.slice()).unwrap() == sv("hello"));
+  CHECK(std2::checked_string_view(xs.slice()).or_panic() == sv("hello"));
 
   std2::vector<char> ys{};
   mut ys.append_range(sv("ศไทย中华Việt Nam").slice());
-  CHECK(std2::checked_string_view(ys.slice()).unwrap() == sv("ศไทย中华Việt Nam"));
+  CHECK(std2::checked_string_view(ys.slice()).or_panic() == sv("ศไทย中华Việt Nam"));
 
   unsafe { std2::vector<char> zs = b("hello\xFF"); }
   CHECK(std2::checked_string_view(zs.slice()).is_none());
@@ -144,7 +144,7 @@ void test_iterator() safe {
   for (;;) {
     auto c = mut it.next();
     if (c.is_none()) break;
-    CHECK_EQ((rel c).unwrap(), v[pos]);
+    CHECK_EQ((rel c).or_panic(), v[pos]);
     pos += 1;
   }
   CHECK_EQ(pos, 14u);
@@ -162,7 +162,7 @@ void test_chars_decoding() safe {
     auto chars = s.str().chars();
     auto first = mut chars.next();
     CHECK(first.is_some());
-    CHECK_EQ((rel first).unwrap(), c);
+    CHECK_EQ((rel first).or_panic(), c);
   }
 }
 
@@ -174,7 +174,7 @@ void test_iterator_last() safe {
   for (;;) {
     auto c = mut it.next();
     if (c.is_none()) break;
-    last = (rel c).unwrap();
+    last = (rel c).or_panic();
   }
   CHECK_EQ(last, U'm');
 }
@@ -218,7 +218,7 @@ void test_char_indicesator() safe {
     auto c = mut it.next();
     if (c.is_none()) break;
     CHECK_EQ(at, p[pos]);
-    CHECK_EQ((rel c).unwrap(), v[pos]);
+    CHECK_EQ((rel c).or_panic(), v[pos]);
     pos += 1;
   }
   CHECK_EQ(pos, 14u);

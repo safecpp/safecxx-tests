@@ -31,7 +31,7 @@ void test0(Foo f, Noncopyable g, Noncopyable h) safe {
 
 void test1(Foo f, Noncopyable g, Noncopyable h) safe {
   // The boxed field comes from f, so it is moved.
-  Foo _b { .copied = f.copied, .moved = rel f.moved, .noncopyable = rel g }; // expected-note {{'f' relocated here}}
+  Foo _b { .copied = f.copied, .moved = rel f.moved, .noncopyable = rel g }; // expected-note {{'f.moved' relocated here}}
   Foo _c { .copied = f.copied, .moved = rel f.moved, .noncopyable = rel h }; // expected-error {{cannot use 'f.moved' of type 'std2::box<long>' after it was relocated}}
 }
 

@@ -65,7 +65,7 @@ void lots_and_lots() safe {
 
 void try_lock() safe {
   std2::mutex<unit_type> m(unit_type{});
-  auto guard = m.try_lock().unwrap();
+  auto guard = m.try_lock().or_panic();
   *mut guard = unit_type{};
 }
 

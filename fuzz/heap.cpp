@@ -37,13 +37,13 @@ static void heaps(FuzzInput& in) {
       auto got = mut a.pop();
       FUZZ_CHECK(got.is_some() == !b.empty());
       if (!b.empty()) {
-        FUZZ_CHECK((rel got).unwrap() == b.top());
+        FUZZ_CHECK((rel got).or_panic() == b.top());
         fz::heap_pop(mut b);
       }
       auto low = mut small_first.pop();
       FUZZ_CHECK(low.is_some() == !small_model.empty());
       if (!small_model.empty()) {
-        FUZZ_CHECK((rel low).unwrap() == small_model.top());
+        FUZZ_CHECK((rel low).or_panic() == small_model.top());
         fz::heap_pop(mut small_model);
       }
       break;
@@ -92,7 +92,7 @@ static void strings(FuzzInput& in) {
       auto got = mut heap.pop();
       FUZZ_CHECK(got.is_some() == !heap_model.empty());
       if (!heap_model.empty()) {
-        std2::string s = (rel got).unwrap();
+        std2::string s = (rel got).or_panic();
         FUZZ_CHECK(s.size() == heap_model.top().size());
         FUZZ_CHECK(std::memcmp(s.data(), heap_model.top().data(), s.size()) == 0);
         fz::heap_pop(mut heap_model);
@@ -103,7 +103,7 @@ static void strings(FuzzInput& in) {
       auto got = mut stack.pop();
       FUZZ_CHECK(got.is_some() == !stack_model.empty());
       if (!stack_model.empty()) {
-        std2::string s = (rel got).unwrap();
+        std2::string s = (rel got).or_panic();
         FUZZ_CHECK(s.size() == stack_model.back().size());
         fz::pop_back(mut stack_model);
       }

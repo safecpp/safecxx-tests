@@ -65,8 +65,8 @@ void deques() safe {
   mut d.push_back(std2::string("b"));
   mut d.push_back(std2::string("c"));
   mut d.push_front(std2::string("a"));
-  CHECK(d.get(0).unwrap().str() == sv("a"));
-  CHECK(d.get(2).unwrap().str() == sv("c"));
+  CHECK(d.get(0).or_panic().str() == sv("a"));
+  CHECK(d.get(2).or_panic().str() == sv("c"));
   CHECK(d.get(3).is_none());
   mut d.swap(0, 2);
   CHECK(d[0].str() == sv("c"));
@@ -81,35 +81,35 @@ void sets() safe {
   mut s.insert(5);
   mut s.insert(-2);
   mut s.insert(9);
-  CHECK_EQ(*s.first().unwrap(), -2);
-  CHECK_EQ(*s.last().unwrap(), 9);
+  CHECK_EQ(*s.first().or_panic(), -2);
+  CHECK_EQ(*s.last().or_panic(), 9);
 }
 
 void numerics() safe {
   const int lowest = -2147483647 - 1;
-  CHECK_EQ(std2::checked_div(7, 2).unwrap(), 3);
-  CHECK_EQ(std2::checked_div(-7, 2).unwrap(), -3);
+  CHECK_EQ(std2::checked_div(7, 2).or_panic(), 3);
+  CHECK_EQ(std2::checked_div(-7, 2).or_panic(), -3);
   CHECK(std2::checked_div(7, 0).is_none());
   CHECK(std2::checked_div(lowest, -1).is_none());
-  CHECK_EQ(std2::checked_div(7u, 2u).unwrap(), 3u);
+  CHECK_EQ(std2::checked_div(7u, 2u).or_panic(), 3u);
   CHECK(std2::checked_div(7u, 0u).is_none());
 
-  CHECK_EQ(std2::checked_rem(7, 2).unwrap(), 1);
-  CHECK_EQ(std2::checked_rem(-7, 2).unwrap(), -1);
+  CHECK_EQ(std2::checked_rem(7, 2).or_panic(), 1);
+  CHECK_EQ(std2::checked_rem(-7, 2).or_panic(), -1);
   CHECK(std2::checked_rem(7, 0).is_none());
   CHECK(std2::checked_rem(lowest, -1).is_none());
 
-  CHECK_EQ(std2::checked_neg(5).unwrap(), -5);
+  CHECK_EQ(std2::checked_neg(5).or_panic(), -5);
   CHECK(std2::checked_neg(lowest).is_none());
-  CHECK_EQ(std2::checked_neg(0u).unwrap(), 0u);
+  CHECK_EQ(std2::checked_neg(0u).or_panic(), 0u);
   CHECK(std2::checked_neg(1u).is_none());
   CHECK_EQ(std2::wrapping_neg(5), -5);
   CHECK_EQ(std2::wrapping_neg(lowest), lowest);
   CHECK_EQ(std2::wrapping_neg(1u), 0xffffffffu);
 
-  CHECK_EQ(std2::lcm(4u, 6u).unwrap(), 12u);
-  CHECK_EQ(std2::lcm(0u, 6u).unwrap(), 0u);
-  CHECK_EQ(std2::lcm(7u, 7u).unwrap(), 7u);
+  CHECK_EQ(std2::lcm(4u, 6u).or_panic(), 12u);
+  CHECK_EQ(std2::lcm(0u, 6u).or_panic(), 0u);
+  CHECK_EQ(std2::lcm(7u, 7u).or_panic(), 7u);
   CHECK(std2::lcm(4000000000u, 3999999999u).is_none());
 
   CHECK(std2::has_single_bit(1u));
@@ -123,11 +123,11 @@ void numerics() safe {
   CHECK_EQ(std2::bit_floor(8u), 8u);
   CHECK_EQ(std2::bit_floor(0xffffffffu), 0x80000000u);
 
-  CHECK_EQ(std2::bit_ceil(0u).unwrap(), 1u);
-  CHECK_EQ(std2::bit_ceil(1u).unwrap(), 1u);
-  CHECK_EQ(std2::bit_ceil(5u).unwrap(), 8u);
-  CHECK_EQ(std2::bit_ceil(8u).unwrap(), 8u);
-  CHECK_EQ(std2::bit_ceil(0x80000000u).unwrap(), 0x80000000u);
+  CHECK_EQ(std2::bit_ceil(0u).or_panic(), 1u);
+  CHECK_EQ(std2::bit_ceil(1u).or_panic(), 1u);
+  CHECK_EQ(std2::bit_ceil(5u).or_panic(), 8u);
+  CHECK_EQ(std2::bit_ceil(8u).or_panic(), 8u);
+  CHECK_EQ(std2::bit_ceil(0x80000000u).or_panic(), 0x80000000u);
   CHECK(std2::bit_ceil(0x80000001u).is_none());
   CHECK(std2::bit_ceil(static_cast<unsigned char>(129)).is_none());
 }
@@ -143,14 +143,14 @@ void adaptors() safe {
   mut s.push(1);
   mut s.push(2);
   std2::stack<int> s2 = std2::clone(^const s);
-  CHECK_EQ(mut s2.pop().unwrap(), 2);
+  CHECK_EQ(mut s2.pop().or_panic(), 2);
   CHECK_EQ(s.size(), 2u);
 
   std2::queue<int> q{};
   mut q.push(1);
   mut q.push(2);
   std2::queue<int> q2 = std2::clone(^const q);
-  CHECK_EQ(mut q2.pop().unwrap(), 1);
+  CHECK_EQ(mut q2.pop().or_panic(), 1);
   CHECK_EQ(q.size(), 2u);
   CHECK(impl<std2::queue<int>, std2::default_value>::make().size() == 0u);
 

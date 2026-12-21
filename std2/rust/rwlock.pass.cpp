@@ -110,7 +110,7 @@ void test_rw_arc() safe {
 
   // Wait for children to pass their asserts
   while (!children.empty()) {
-    std2::thread r = (mut children.pop_back()).unwrap();
+    std2::thread r = (mut children.pop_back()).or_panic();
     r rel.join();
   }
 

@@ -53,14 +53,14 @@ int main() safe {
   // CHECK: empty 1 0 -1
   bool fresh = mut m.insert(std2::string("one"), 1).is_none();
   mut m.insert(std2::string("two"), 2);
-  int old = mut m.insert(std2::string("one"), 11).unwrap();
+  int old = mut m.insert(std2::string("one"), 11).or_panic();
   std2::string k1("one");
   std2::string k2("two");
   std2::string k3("three");
   unsafe { printf("insert %d %d %zu %d %d %d\n", fresh, old, m.size(), value_or(m.get(k1), -1), value_or(m.get(k2), -1), value_or(m.get(k3), -1)); }
   // CHECK: insert 1 1 2 11 2 -1
   match(mut m.get_mut(k2)) { .some(v) => void(*v = 22); .none => void(); };
-  int removed = mut m.remove(k1).unwrap();
+  int removed = mut m.remove(k1).or_panic();
   bool missing = mut m.remove(k1).is_none();
   unsafe { printf("remove %d %d %zu %d %d\n", removed, missing, m.size(), m.contains_key(k1), value_or(m.get(k2), -1)); }
   // CHECK: remove 11 1 1 0 22
@@ -86,7 +86,7 @@ int main() safe {
   for (;;) {
     auto e = mut it.next();
     if (e.is_none()) break;
-    const std2::map_entry<int, int>^ entry = (rel e).unwrap();
+    const std2::map_entry<int, int>^ entry = (rel e).or_panic();
     sum += entry->key;
     ++seen;
   }

@@ -38,7 +38,7 @@ struct Counter/(l) {
     for (;;) {
       std2::optional<const std2::map_entry<std2::str/l, unsigned long>^> next = mut it.next();
       if (next.is_none()) break;
-      const std2::map_entry<std2::str/l, unsigned long>^ e = (rel next).unwrap();
+      const std2::map_entry<std2::str/l, unsigned long>^ e = (rel next).or_panic();
       unsigned long count = match(mut self->map.get_mut(e->key)) -> unsigned long {
         .some(c) => *c;
         .none => 0ul;

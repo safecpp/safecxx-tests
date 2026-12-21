@@ -259,7 +259,7 @@ void sums() safe {
   std2::expected<std2::string, int> ok2 = std2::clone(^const ok);
   CHECK(ok.equal::eq(^const ok2));
   CHECK(ok.equal::ne(^const err));
-  CHECK(std2::clone(^const err).unwrap_err() == 2);
+  CHECK(std2::clone(^const err).err_or_panic() == 2);
 
   std2::pair<int, std2::string> p(1, std2::string("a"));
   std2::pair<int, std2::string> q(1, std2::string("b"));
@@ -297,7 +297,7 @@ void containers() safe {
   std2::vector<int> key{};
   mut key.push_back(4);
   mut by_vec.insert(std2::clone(^const key), 40);
-  CHECK_EQ(*by_vec.get(^const key).unwrap(), 40);
+  CHECK_EQ(*by_vec.get(^const key).or_panic(), 40);
 
   std2::deque<int> d{};
   mut d.push_back(1);

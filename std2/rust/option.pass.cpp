@@ -27,7 +27,7 @@ void test_get_ptr() safe {
   std2::box<long> x(zero);
   const long* addr_x = x.get();
   std2::optional<std2::box<long>> opt = .some(rel x);
-  std2::box<long> y = (rel opt).unwrap();
+  std2::box<long> y = (rel opt).or_panic();
   const long* addr_y = y.get();
   CHECK_EQ(addr_x, addr_y);
 }
@@ -36,7 +36,7 @@ void test_get_str() safe {
   std2::string x("test");
   const char* addr_x = x.data();
   std2::optional<std2::string> opt = .some(rel x);
-  std2::string y = (rel opt).unwrap();
+  std2::string y = (rel opt).or_panic();
   const char* addr_y = y.data();
   CHECK_EQ(addr_x, addr_y);
 }
@@ -62,7 +62,7 @@ void test_get_resource() safe {
   {
     R x = r(cpy i);
     std2::optional<R> opt = .some(rel x);
-    R _y = (rel opt).unwrap();
+    R _y = (rel opt).or_panic();
   }
   CHECK_EQ(*i->borrow(), 1);
 }
@@ -74,7 +74,7 @@ void test_option_dance() safe {
   std2::optional<int> y = .some(5);
   int y2 = 0;
   if (x.is_some()) {
-    y2 = mut y.take().unwrap();
+    y2 = mut y.take().or_panic();
   }
   CHECK_EQ(y2, 5);
   CHECK(y.is_none());
@@ -108,9 +108,9 @@ void test_or_else() safe {
 
 void test_unwrap() safe {
   std2::optional<int> one = .some(1);
-  CHECK_EQ(one.unwrap(), 1);
+  CHECK_EQ(one.or_panic(), 1);
   std2::optional<std2::string> hello = .some(std2::string("hello"));
-  std2::string s = (rel hello).unwrap();
+  std2::string s = (rel hello).or_panic();
   CHECK(s == std2::string_view("hello"));
 }
 

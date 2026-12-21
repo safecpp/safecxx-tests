@@ -736,7 +736,7 @@ class Generator:
             return False
         name = self.fresh("r")
         self.emit("let mut %s = %s.get(&%s).unwrap();" % (name, v.name, key[0]),
-                  "const int^ %s = %s.get(^const %s).unwrap();" %
+                  "const int^ %s = %s.get(^const %s).or_panic();" %
                   (name, v.name, key[1]))
         self.declare(name, 'shr')
 

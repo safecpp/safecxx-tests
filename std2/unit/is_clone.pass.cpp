@@ -82,9 +82,9 @@ void nested_copy() safe {
   mut outer.push_back(rel m);
   auto copy = cpy outer;
   int one = 1;
-  mut (mut (mut copy[0]).get_mut(one).unwrap()).push_back(std2::string("b"));
-  CHECK_EQ(copy[0].get(one).unwrap().size(), 2u);
-  CHECK_EQ(outer[0].get(one).unwrap().size(), 1u);
+  mut (mut (mut copy[0]).get_mut(one).or_panic()).push_back(std2::string("b"));
+  CHECK_EQ(copy[0].get(one).or_panic().size(), 2u);
+  CHECK_EQ(outer[0].get(one).or_panic().size(), 1u);
 }
 
 int main() safe {

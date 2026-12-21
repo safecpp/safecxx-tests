@@ -49,7 +49,7 @@ int main() safe {
   mut s.push(std2::string("b"));
   mut s.top().append("!");
   std2::stack<std2::string> copy = cpy s;
-  std2::string top = mut s.pop().unwrap();
+  std2::string top = mut s.pop().or_panic();
   unsafe { printf("stack %.*s %zu %.*s %zu\n", (int)top.size(), top.data(), s.size(), (int)s.top().size(), s.top().data(), copy.size()); }
   // CHECK: stack b! 1 a 2
   mut s.pop();
@@ -63,7 +63,7 @@ int main() safe {
   for (;;) {
     auto v = mut q.pop();
     if (v.is_none()) break;
-    unsafe { printf(" %d", (rel v).unwrap()); }
+    unsafe { printf(" %d", (rel v).or_panic()); }
   }
   unsafe { printf("\n"); }
   // CHECK: heap 10 9: 9 9 8 7 6 5 4 3 2 1
@@ -77,7 +77,7 @@ int main() safe {
   for (;;) {
     auto j = mut jobs.pop();
     if (j.is_none()) break;
-    Job job = (rel j).unwrap();
+    Job job = (rel j).or_panic();
     unsafe { printf("job %d %.*s\n", job.priority, (int)job.name.size(), job.name.data()); }
   }
   // CHECK: job 1 one

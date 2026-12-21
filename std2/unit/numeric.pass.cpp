@@ -23,27 +23,27 @@ bool none(std2::optional<T> v) safe {
 }
 
 void checked() safe {
-  CHECK_EQ(std2::checked_add(1, 2).unwrap(), 3);
-  CHECK_EQ(std2::checked_add(INT_HIGH, 0).unwrap(), INT_HIGH);
+  CHECK_EQ(std2::checked_add(1, 2).or_panic(), 3);
+  CHECK_EQ(std2::checked_add(INT_HIGH, 0).or_panic(), INT_HIGH);
   CHECK(none(std2::checked_add(INT_HIGH, 1)));
   CHECK(none(std2::checked_add(INT_LOW, -1)));
-  CHECK_EQ(std2::checked_add(INT_LOW, INT_HIGH).unwrap(), -1);
-  CHECK_EQ(std2::checked_sub(5, 7).unwrap(), -2);
+  CHECK_EQ(std2::checked_add(INT_LOW, INT_HIGH).or_panic(), -1);
+  CHECK_EQ(std2::checked_sub(5, 7).or_panic(), -2);
   CHECK(none(std2::checked_sub(INT_LOW, 1)));
   CHECK(none(std2::checked_sub(INT_HIGH, -1)));
   CHECK(none(std2::checked_sub(0, INT_LOW)));
-  CHECK_EQ(std2::checked_sub(-1, INT_HIGH).unwrap(), INT_LOW);
-  CHECK_EQ(std2::checked_mul(6, 7).unwrap(), 42);
-  CHECK_EQ(std2::checked_mul(INT_HIGH, 1).unwrap(), INT_HIGH);
+  CHECK_EQ(std2::checked_sub(-1, INT_HIGH).or_panic(), INT_LOW);
+  CHECK_EQ(std2::checked_mul(6, 7).or_panic(), 42);
+  CHECK_EQ(std2::checked_mul(INT_HIGH, 1).or_panic(), INT_HIGH);
   CHECK(none(std2::checked_mul(INT_HIGH, 2)));
   CHECK(none(std2::checked_mul(INT_LOW, -1)));
-  CHECK_EQ(std2::checked_mul(INT_LOW, 1).unwrap(), INT_LOW);
-  CHECK_EQ(std2::checked_mul(0, INT_LOW).unwrap(), 0);
+  CHECK_EQ(std2::checked_mul(INT_LOW, 1).or_panic(), INT_LOW);
+  CHECK_EQ(std2::checked_mul(0, INT_LOW).or_panic(), 0);
   // Unsigned: below zero does not fit either.
   CHECK(none(std2::checked_sub(1u, 2u)));
   CHECK(none(std2::checked_add(ULONG_HIGH, std::uint64_t(1))));
   CHECK(none(std2::checked_mul(ULONG_HIGH, std::uint64_t(2))));
-  CHECK_EQ(std2::checked_add(LONG_HIGH - 1, std::int64_t(1)).unwrap(), LONG_HIGH);
+  CHECK_EQ(std2::checked_add(LONG_HIGH - 1, std::int64_t(1)).or_panic(), LONG_HIGH);
   CHECK(none(std2::checked_add(LONG_HIGH, std::int64_t(1))));
   CHECK(none(std2::checked_sub(LONG_LOW, std::int64_t(1))));
 }

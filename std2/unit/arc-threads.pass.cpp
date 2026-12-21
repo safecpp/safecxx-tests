@@ -50,7 +50,7 @@ void upgrader(std2::arc<unit::counted>::weak weak, std2::arc<tally> t) safe {
   for (;;) {
     auto got = weak.upgrade();
     if (got.is_none()) return;
-    std2::arc<unit::counted> alive = (rel got).unwrap();
+    std2::arc<unit::counted> alive = (rel got).or_panic();
     if (alive->value != 5) std2::panic("value changed");
     t->hits.fetch_add(1);
   }

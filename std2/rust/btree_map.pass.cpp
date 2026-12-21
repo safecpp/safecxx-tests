@@ -75,15 +75,15 @@ void test_basic_large() safe {
     CHECK_EQ(map.size(), i + 1);
   }
 
-  CHECK_EQ(map.first().unwrap()->key, 0u);
-  CHECK_EQ(map.first().unwrap()->value, 0u);
-  CHECK_EQ(map.last().unwrap()->key, size - 1);
-  CHECK_EQ(map.last().unwrap()->value, 10 * (size - 1));
-  CHECK_EQ(map.first().unwrap()->key, 0u);
-  CHECK_EQ(map.last().unwrap()->key, size - 1);
+  CHECK_EQ(map.first().or_panic()->key, 0u);
+  CHECK_EQ(map.first().or_panic()->value, 0u);
+  CHECK_EQ(map.last().or_panic()->key, size - 1);
+  CHECK_EQ(map.last().or_panic()->value, 10 * (size - 1));
+  CHECK_EQ(map.first().or_panic()->key, 0u);
+  CHECK_EQ(map.last().or_panic()->key, size - 1);
 
   for (std::size_t i = 0; i < size; ++i) {
-    CHECK_EQ(*map.get(i).unwrap(), i * 10);
+    CHECK_EQ(*map.get(i).or_panic(), i * 10);
   }
 
   for (std::size_t i = size; i < size * 2; ++i) {
@@ -96,7 +96,7 @@ void test_basic_large() safe {
   }
 
   for (std::size_t i = 0; i < size; ++i) {
-    CHECK_EQ(*map.get(i).unwrap(), i * 100);
+    CHECK_EQ(*map.get(i).or_panic(), i * 100);
   }
 
   for (std::size_t i = 0; i < size / 2; ++i) {
@@ -109,7 +109,7 @@ void test_basic_large() safe {
     std::size_t even = 2 * i;
     std::size_t odd = 2 * i + 1;
     CHECK(map.get(even).is_none());
-    CHECK_EQ(*map.get(odd).unwrap(), i * 200 + 100);
+    CHECK_EQ(*map.get(odd).or_panic(), i * 200 + 100);
   }
 
   for (std::size_t i = 0; i < size / 2; ++i) {
@@ -123,11 +123,11 @@ void test_basic_large() safe {
 
 // The first and the last entry are (key, value), or the map is empty.
 bool first_is(const std2::map<std::size_t, std::size_t>^ map, std::size_t k, std::size_t v) safe {
-  const entry^ e = map.first().unwrap();
+  const entry^ e = map.first().or_panic();
   return e->key == k && e->value == v;
 }
 bool last_is(const std2::map<std::size_t, std::size_t>^ map, std::size_t k, std::size_t v) safe {
-  const entry^ e = map.last().unwrap();
+  const entry^ e = map.last().or_panic();
   return e->key == k && e->value == v;
 }
 
@@ -148,22 +148,22 @@ void test_basic_small() safe {
 
   // 1 key-value pair:
   CHECK_EQ(map.size(), 1u);
-  CHECK_EQ(*map.get(one).unwrap(), 1u);
-  CHECK_EQ(*mut map.get_mut(one).unwrap(), 1u);
+  CHECK_EQ(*map.get(one).or_panic(), 1u);
+  CHECK_EQ(*mut map.get_mut(one).or_panic(), 1u);
   CHECK(first_is(map, 1, 1));
   CHECK(last_is(map, 1, 1));
   CHECK(mut map.insert(1, 2) == some(1));
   CHECK_EQ(map.size(), 1u);
-  CHECK_EQ(*map.get(one).unwrap(), 2u);
-  CHECK_EQ(*mut map.get_mut(one).unwrap(), 2u);
+  CHECK_EQ(*map.get(one).or_panic(), 2u);
+  CHECK_EQ(*mut map.get_mut(one).or_panic(), 2u);
   CHECK(first_is(map, 1, 2));
   CHECK(last_is(map, 1, 2));
   CHECK(mut map.insert(2, 4) == none());
 
   // 2 key-value pairs:
   CHECK_EQ(map.size(), 2u);
-  CHECK_EQ(*map.get(two).unwrap(), 4u);
-  CHECK_EQ(*mut map.get_mut(two).unwrap(), 4u);
+  CHECK_EQ(*map.get(two).or_panic(), 4u);
+  CHECK_EQ(*mut map.get_mut(two).or_panic(), 4u);
   CHECK(first_is(map, 1, 2));
   CHECK(last_is(map, 2, 4));
   CHECK(mut map.remove(one) == some(2));
@@ -172,8 +172,8 @@ void test_basic_small() safe {
   CHECK_EQ(map.size(), 1u);
   CHECK(map.get(one).is_none());
   CHECK(mut map.get_mut(one).is_none());
-  CHECK_EQ(*map.get(two).unwrap(), 4u);
-  CHECK_EQ(*mut map.get_mut(two).unwrap(), 4u);
+  CHECK_EQ(*map.get(two).or_panic(), 4u);
+  CHECK_EQ(*mut map.get_mut(two).or_panic(), 4u);
   CHECK(first_is(map, 2, 4));
   CHECK(last_is(map, 2, 4));
   CHECK(mut map.remove(two) == some(4));
@@ -261,7 +261,7 @@ void test_iter() safe {
 
   auto iter = map.iter();
   for (std::size_t i = 0; i < size; ++i) {
-    const entry^ e = mut iter.next().unwrap();
+    const entry^ e = mut iter.next().or_panic();
     CHECK_EQ(e->key, i);
     CHECK_EQ(e->value, i);
   }
@@ -294,10 +294,10 @@ void test_iter_min_max() safe {
   CHECK(a.last().is_none());
   mut a.insert(1, 42);
   mut a.insert(2, 24);
-  CHECK_EQ(a.first().unwrap()->key, 1);
-  CHECK_EQ(a.first().unwrap()->value, 42);
-  CHECK_EQ(a.last().unwrap()->key, 2);
-  CHECK_EQ(a.last().unwrap()->value, 24);
+  CHECK_EQ(a.first().or_panic()->key, 1);
+  CHECK_EQ(a.first().or_panic()->value, 42);
+  CHECK_EQ(a.last().or_panic()->key, 2);
+  CHECK_EQ(a.last().or_panic()->value, 24);
 }
 
 // std2::map has no ==, so two maps are compared entry by entry.

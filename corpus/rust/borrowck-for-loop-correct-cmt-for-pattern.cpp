@@ -5,9 +5,9 @@
 // loop variable p is the yielded borrow and the body initializes a from *p.
 // Option::iter() has no std2 counterpart, so the two options become
 // one-element vectors; the array field is iterated with a slice_iterator.
-// The first loop's error comes from the borrow checker, which runs only
-// when the file has no other errors, so the second RUN line checks it
-// with the two box loops (rejected before borrow checking) left out.
+// The first loop's error comes from the borrow checker, which skips a
+// function with other errors, so the second RUN line checks it with the
+// two box loops (rejected before borrow checking) left out.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-for-loop-correct-cmt-for-pattern.rs
 // (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust

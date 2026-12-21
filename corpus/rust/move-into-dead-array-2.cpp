@@ -22,5 +22,5 @@ int main() safe {
 
 void foo([D; 4] a, unsigned long i) safe {
   drp a; // expected-note {{'a' dropped here}}
-  a[i] = d(); // expected-error {{cannot use 'a.__elems' of type 'D[4]' after it was dropped}}
+  a[i] = d(); // expected-error {{cannot use 'a' of type '[D; 4]' after it was dropped}}
 }

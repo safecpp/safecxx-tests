@@ -67,7 +67,7 @@ void test_collect() safe {
   for (;;) {
     auto c = mut ec.next();
     if (c.is_none()) break;
-    mut s.push((rel c).unwrap());
+    mut s.push((rel c).or_panic());
   }
   CHECK(empty == s.str());
   sv data = "ประเทศไทย中";
@@ -76,7 +76,7 @@ void test_collect() safe {
   for (;;) {
     auto c = mut dc.next();
     if (c.is_none()) break;
-    mut t.push((rel c).unwrap());
+    mut t.push((rel c).or_panic());
   }
   CHECK(data == t.str());
 }
@@ -279,7 +279,7 @@ void vec_str_conversions() safe {
 
   std2::vector<char> v{};
   mut v.append_range(s1.slice());
-  std2::string s2(std2::checked_string_view(v.slice()).unwrap());
+  std2::string s2(std2::checked_string_view(v.slice()).or_panic());
   std::size_t i = 0;
   std::size_t n1 = s1.size();
   std::size_t n2 = v.size();

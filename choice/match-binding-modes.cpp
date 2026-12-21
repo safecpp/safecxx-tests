@@ -97,7 +97,11 @@ void mutate(K k) {
 // binding can be reseated.
 int assign(C c, int^ other) {
   int r1 = match(c) { .b(cpy x) => set(^x, 5); _ => 0; };
-  int r2 = match(mut c) { .b(^x) => *set(^x, other); _ => 0; };
+  // set<int ^> gives each int^ that T stands for a lifetime of its own, so
+  // its result isn't tied to its argument's (see TASKS.md, template
+  // argument lifetimes).
+  int r2 = match(mut c) { .b(^x) => *set(^x, other); _ => 0; }; // expected-note {{in instantiation of function template specialization 'set<int ^>' requested here}}
+  // expected-error@19 {{lifetime may not live long enough: the lifetime of 'p' must outlive the lifetime of the return value}}
   int r3 = match(mut c) { .b(^x) => mut set(x, 8); _ => 0; };
   return r1 + r2 + r3;
 }

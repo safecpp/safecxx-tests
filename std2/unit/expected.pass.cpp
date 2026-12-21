@@ -27,9 +27,9 @@ void alternatives() safe {
 }
 
 void unwrap() safe {
-  CHECK_EQ(ok(3).unwrap(), 3);
+  CHECK_EQ(ok(3).or_panic(), 3);
   CHECK_EQ(ok(4).expect("has a value"), 4);
-  CHECK_EQ(err(8).unwrap_err(), 8L);
+  CHECK_EQ(err(8).err_or_panic(), 8L);
 }
 
 void unwrap_or() safe {
@@ -43,16 +43,16 @@ int never_err(long) safe { std2::panic("called for a value"); }
 void map() safe {
   // The value type becomes what the callable returns; the error type stays.
   std2::expected<double, long> halved = ok(3).map([](int v) safe { return v / 2.0; });
-  CHECK_EQ((rel halved).unwrap(), 1.5);
+  CHECK_EQ((rel halved).or_panic(), 1.5);
   std2::expected<double, long> kept = err(8).map(never);
-  CHECK_EQ((rel kept).unwrap_err(), 8L);
+  CHECK_EQ((rel kept).err_or_panic(), 8L);
 }
 
 void map_err() safe {
   std2::expected<int, int> narrowed = err(8).map_err([](long e) safe { return (int)e + 1; });
-  CHECK_EQ((rel narrowed).unwrap_err(), 9);
+  CHECK_EQ((rel narrowed).err_or_panic(), 9);
   std2::expected<int, int> kept = ok(3).map_err(never_err);
-  CHECK_EQ((rel kept).unwrap(), 3);
+  CHECK_EQ((rel kept).or_panic(), 3);
 }
 
 result half(int v) safe {
@@ -61,16 +61,16 @@ result half(int v) safe {
 }
 
 void and_then() safe {
-  CHECK_EQ(ok(8).and_then(half).unwrap(), 4);
-  CHECK_EQ(ok(7).and_then(half).unwrap_err(), 7L);
-  CHECK_EQ(err(1).and_then(half).unwrap_err(), 1L);
+  CHECK_EQ(ok(8).and_then(half).or_panic(), 4);
+  CHECK_EQ(ok(7).and_then(half).err_or_panic(), 7L);
+  CHECK_EQ(err(1).and_then(half).err_or_panic(), 1L);
   // The first error ends the chain.
-  CHECK_EQ(ok(6).and_then(half).and_then(half).unwrap_err(), 3L);
+  CHECK_EQ(ok(6).and_then(half).and_then(half).err_or_panic(), 3L);
   // The value type may change along the chain.
   std2::expected<bool, long> big = ok(8).and_then([](int v) safe -> std2::expected<bool, long> {
     return .ok(v > 5);
   });
-  CHECK((rel big).unwrap());
+  CHECK((rel big).or_panic());
 }
 
 void equality() safe {
@@ -103,9 +103,9 @@ void drops() safe {
   }
   CHECK_EQ(unit::live(), 0);
   {
-    counted a = counted_ok(1).unwrap();
+    counted a = counted_ok(1).or_panic();
     counted b = counted_ok(2).expect("value");
-    counted c = counted_err(3).unwrap_err();
+    counted c = counted_err(3).err_or_panic();
     CHECK_EQ(unit::live(), 3);
     CHECK_EQ(a.value + b.value + c.value, 6);
   }
@@ -130,8 +130,8 @@ void drops() safe {
     CHECK_EQ(unit::live(), 1);
     std2::expected<counted, int> d = counted_ok(7).map_err([](counted e) safe { return e.value; });
     CHECK_EQ(unit::live(), 2);
-    CHECK_EQ((rel a).unwrap(), 4);
-    CHECK_EQ((rel c).unwrap_err(), 6);
+    CHECK_EQ((rel a).or_panic(), 4);
+    CHECK_EQ((rel c).err_or_panic(), 6);
   }
   CHECK_EQ(unit::live(), 0);
   {

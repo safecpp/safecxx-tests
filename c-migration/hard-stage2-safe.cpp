@@ -72,31 +72,31 @@ int main(int argc, char** argv) safe {
   print_sorted(t);
 
   // One value shared by two symbols.
-  std::size_t dims = find(t, "dims").unwrap();
-  std2::rc<value> shared = value_of(t, dims).unwrap();
+  std::size_t dims = find(t, "dims").or_panic();
+  std2::rc<value> shared = value_of(t, dims).or_panic();
   define(^t, "alias", rel shared);
-  unsafe { printf("dims refs %zu\n", value_of(t, dims).unwrap().strong_count() - 1); }
+  unsafe { printf("dims refs %zu\n", value_of(t, dims).or_panic().strong_count() - 1); }
   undefine(^t, dims);
-  std::size_t alias = find(t, "alias").unwrap();
+  std::size_t alias = find(t, "alias").or_panic();
   std2::string after = name_of(t, parent_of(t, alias));
   unsafe {
-    printf("alias refs %zu, after %.*s\n", value_of(t, alias).unwrap().strong_count() - 1,
+    printf("alias refs %zu, after %.*s\n", value_of(t, alias).or_panic().strong_count() - 1,
            (int)after.size(), after.data());
   }
 
   std2::expected<std2::string, error> title = lookup_text(t, "title");
   if (title.is_ok()) {
-    std2::string copy = (rel title).unwrap();
+    std2::string copy = (rel title).or_panic();
     strip_char(^copy, 'l');
     unsafe { printf("title without l: %.*s\n", (int)copy.size(), copy.data()); }
   }
   std2::expected<std2::string, error> width = lookup_text(t, "width");
   int width_result = width.is_err() ? -1 : 0;
-  unsafe { printf("lookup of an int: %d, error %s\n", width_result, error_name((rel width).unwrap_err())); }
+  unsafe { printf("lookup of an int: %d, error %s\n", width_result, error_name((rel width).err_or_panic())); }
 
   std2::expected<int, error> bad = parse(^t, "bad name=1");
   int bad_result = bad.is_err() ? -1 : 0;
-  unsafe { printf("bad name: %d, error %s\n", bad_result, error_name((rel bad).unwrap_err())); }
+  unsafe { printf("bad name: %d, error %s\n", bad_result, error_name((rel bad).err_or_panic())); }
   unsafe { printf("bits of 2.5: %016llx\n", (unsigned long long)real_bits(2.5)); }
 
   value three_value = .integer(3);
@@ -111,7 +111,7 @@ int main(int argc, char** argv) safe {
   // C: a pointer to a symbol that outlives the symbol. An id can be kept,
   // and looking it up afterwards finds nothing.
   if (stale) {
-    std::size_t width_id = find(t, "width").unwrap();
+    std::size_t width_id = find(t, "width").or_panic();
     undefine(^t, width_id);
     // STALE: stale id found 0
     unsafe { printf("stale id found %d\n", (int)t.symbols.contains_key(width_id)); }

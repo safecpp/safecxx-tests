@@ -1,7 +1,7 @@
 // The statement of an arm that leaves a match is checked as it is anywhere
 // else: the returned value against the function's return type, 'break' and
 // 'continue' against the loop they are in. Only those three statements may
-// stand in place of an arm's expression.
+// stand in place of an arm's expression; anything else goes in a block arm.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
@@ -37,7 +37,7 @@ void value_missing(std2::optional<int> o) safe {
 
 void other_statement(std2::optional<int> o) safe {
   match (o) {
-    .some(x) => { }; // expected-error {{expected expression}}
+    .some(x) => if (x > 0) return; // expected-error {{expected expression}}
     .none => void();
   };
 }

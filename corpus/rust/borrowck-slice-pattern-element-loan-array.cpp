@@ -22,8 +22,8 @@ void nop_subslice(const [int; dyn]^ _s) safe { }
 
 void const_index_err([int; 4]^ s) safe {
   const int^ first = ^const (*s)[0];
-  const int^ second = ^const (*s)[1];  // expected-note {{shared borrow of 's->__elems[1]' created here}}
-  int^ second2 = ^(*s)[1];             // expected-error {{cannot mutably borrow 's->__elems[1]' while it is borrowed}}
+  const int^ second = ^const (*s)[1];  // expected-note {{shared borrow of '(*s)[1]' created here}}
+  int^ second2 = ^(*s)[1];             // expected-error {{cannot mutably borrow '(*s)[1]' while it is borrowed}}
   int^ third = ^(*s)[2];
   [const int^; 4] refs { first, second, second2, third }; // expected-note {{borrow later used here, through 'second'}}
   nop(^const refs);
@@ -31,33 +31,33 @@ void const_index_err([int; 4]^ s) safe {
 
 void const_index_from_end_err([int; 4]^ s) safe {
   const int^ fourth = ^const (*s)[0];
-  const int^ third = ^const (*s)[1];   // expected-note {{shared borrow of 's->__elems[1]' created here}}
+  const int^ third = ^const (*s)[1];   // expected-note {{shared borrow of '(*s)[1]' created here}}
   const int^ first = ^const (*s)[3];
-  int^ third2 = ^(*s)[1];              // expected-error {{cannot mutably borrow 's->__elems[1]' while it is borrowed}}
+  int^ third2 = ^(*s)[1];              // expected-error {{cannot mutably borrow '(*s)[1]' while it is borrowed}}
   [const int^; 4] refs { first, third, third2, fourth }; // expected-note {{borrow later used here, through 'third'}}
   nop(^const refs);
 }
 
 void const_index_mixed([int; 6]^ s) safe {
-  const int^ from_end4 = ^const (*s)[2];   // expected-note {{shared borrow of 's->__elems[2]' created here}}
-  const int^ from_end3 = ^const (*s)[3];   // expected-note {{shared borrow of 's->__elems[3]' created here}}
+  const int^ from_end4 = ^const (*s)[2];   // expected-note {{shared borrow of '(*s)[2]' created here}}
+  const int^ from_end3 = ^const (*s)[3];   // expected-note {{shared borrow of '(*s)[3]' created here}}
   const int^ from_end1 = ^const (*s)[5];
-  int^ from_begin2 = ^(*s)[2];             // expected-error {{cannot mutably borrow 's->__elems[2]' while it is borrowed}}
+  int^ from_begin2 = ^(*s)[2];             // expected-error {{cannot mutably borrow '(*s)[2]' while it is borrowed}}
   [const int^; 4] refs1 { from_begin2, from_end1, from_end3, from_end4 }; // expected-note {{borrow later used here, through 'from_end4'}}
   nop(^const refs1);
-  int^ from_begin3 = ^(*s)[3];             // expected-error {{cannot mutably borrow 's->__elems[3]' while it is borrowed}}
+  int^ from_begin3 = ^(*s)[3];             // expected-error {{cannot mutably borrow '(*s)[3]' while it is borrowed}}
   [const int^; 4] refs2 { from_begin3, from_end1, from_end3, from_end4 }; // expected-note {{borrow later used here, through 'from_end3'}}
   nop(^const refs2);
   const int^ from_begin0 = ^const (*s)[0];
   const int^ from_begin1 = ^const (*s)[1];
-  const int^ from_begin3_b = ^const (*s)[3]; // expected-note {{shared borrow of 's->__elems[3]' created here}}
-  int^ from_end3_b = ^(*s)[3];               // expected-error {{cannot mutably borrow 's->__elems[3]' while it is borrowed}}
+  const int^ from_begin3_b = ^const (*s)[3]; // expected-note {{shared borrow of '(*s)[3]' created here}}
+  int^ from_end3_b = ^(*s)[3];               // expected-error {{cannot mutably borrow '(*s)[3]' while it is borrowed}}
   [const int^; 4] refs3 { from_begin0, from_begin1, from_begin3_b, from_end3_b }; // expected-note {{borrow later used here, through 'from_begin3_b'}}
   nop(^const refs3);
 }
 
 void const_index_and_subslice_err([int; 4]^ s) safe {
-  const int^ first = ^const (*s)[0];  // expected-note {{shared borrow of 's->__elems[0]' created here}}
+  const int^ first = ^const (*s)[0];  // expected-note {{shared borrow of '(*s)[0]' created here}}
   const int^ second = ^const (*s)[1];
   [int; dyn]^ tail = std2::subslice<int>(^*s, 1, 4); // expected-error {{cannot mutably borrow '*s' while it is borrowed}}
   [const int^; 2] refs { first, second };            // expected-note {{borrow later used here, through 'first'}}
@@ -66,7 +66,7 @@ void const_index_and_subslice_err([int; 4]^ s) safe {
 }
 
 void const_index_and_subslice_from_end_err([int; 4]^ s) safe {
-  const int^ second = ^const (*s)[2]; // expected-note {{shared borrow of 's->__elems[2]' created here}}
+  const int^ second = ^const (*s)[2]; // expected-note {{shared borrow of '(*s)[2]' created here}}
   const int^ first = ^const (*s)[3];
   [int; dyn]^ tail = std2::subslice<int>(^*s, 0, 3); // expected-error {{cannot mutably borrow '*s' while it is borrowed}}
   [const int^; 2] refs { first, second };            // expected-note {{borrow later used here, through 'second'}}

@@ -53,7 +53,7 @@ template<class T>
 int kind(sv text) safe {
   auto r = std2::parse<T>(text);
   if (r.is_ok()) return 0;
-  return 1 + static_cast<int>((rel r).unwrap_err());
+  return 1 + static_cast<int>((rel r).err_or_panic());
 }
 
 constexpr int EMPTY = 1 + static_cast<int>(parse_error::empty);
@@ -65,7 +65,7 @@ template<class T>
 void test_parse_ok(sv text, T want) safe {
   auto r = std2::parse<T>(text);
   CHECK(r.is_ok());
-  CHECK((rel r).unwrap() == want);
+  CHECK((rel r).or_panic() == want);
 }
 
 // test_parse::<T>(text, Err(want))
@@ -278,7 +278,7 @@ template<class T>
 bool parses_to_nan(sv text) safe {
   auto r = std2::parse<T>(text);
   if (!r.is_ok()) return false;
-  T x = (rel r).unwrap();
+  T x = (rel r).or_panic();
   return x != x;
 }
 

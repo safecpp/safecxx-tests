@@ -28,7 +28,7 @@ public:
 void bad() safe {
   [TwoIntsClass; 10] data; // expected-note {{'data' declared here}}
   for (int i = 0; i < 10; i++) {
-    std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'TwoIntsClass[10]'}}
+    std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data' of type '[TwoIntsClass; 10]'}}
     std2::println(data[i].intTwo);
   }
 }
@@ -44,7 +44,7 @@ void goodG2B() safe {
     data[i].intTwo = i;
   }
   for (int i = 0; i < 10; i++) {
-    std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'TwoIntsClass[10]'}}
+    std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data' of type '[TwoIntsClass; 10]'}}
     std2::println(data[i].intTwo);
   }
 }
@@ -58,7 +58,7 @@ void goodB2G() safe {
     data[i].intTwo = i;
   }
   for (int i = 0; i < 10; i++) {
-    std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'TwoIntsClass[10]'}}
+    std2::println(data[i].intOne); // expected-error {{cannot use uninitialized object 'data' of type '[TwoIntsClass; 10]'}}
     std2::println(data[i].intTwo);
   }
 }

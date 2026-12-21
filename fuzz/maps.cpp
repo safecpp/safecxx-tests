@@ -121,8 +121,8 @@ static void ints(FuzzInput& in) {
     FUZZ_CHECK(ordered.first().is_some() == !model.empty());
     FUZZ_CHECK(ordered.last().is_some() == !model.empty());
     if (!model.empty()) {
-      FUZZ_CHECK(ordered.first().unwrap()->key == model.begin()->first);
-      FUZZ_CHECK(ordered.last().unwrap()->key == model.rbegin()->first);
+      FUZZ_CHECK(ordered.first().or_panic()->key == model.begin()->first);
+      FUZZ_CHECK(ordered.last().or_panic()->key == model.rbegin()->first);
     }
     {
       int bound = key(mut in);
@@ -139,7 +139,7 @@ static void ints(FuzzInput& in) {
       for (;;) {
         auto k = mut ks.next();
         if (k.is_none()) break;
-        FUZZ_CHECK(model.count(*(rel k).unwrap()) == 1);
+        FUZZ_CHECK(model.count(*(rel k).or_panic()) == 1);
         ++seen_keys;
       }
       FUZZ_CHECK(seen_keys == model.size());
@@ -178,7 +178,7 @@ static void ints(FuzzInput& in) {
     for (;;) {
       auto e = mut it.next();
       if (e.is_none()) break;
-      const std2::map_entry<int, int>^ entry = (rel e).unwrap();
+      const std2::map_entry<int, int>^ entry = (rel e).or_panic();
       auto in_model = model.find(entry->key);
       FUZZ_CHECK(in_model != model.end());
       FUZZ_CHECK(in_model->second == entry->value);
@@ -219,7 +219,7 @@ static void strings(FuzzInput& in) {
       auto got = hashed.get(k);
       FUZZ_CHECK(got.is_some() == (found != model.end()));
       if (found != model.end()) {
-        const std2::string^ v = (rel got).unwrap();
+        const std2::string^ v = (rel got).or_panic();
         FUZZ_CHECK(v.size() == found->second.size());
         FUZZ_CHECK(std::memcmp(v.data(), found->second.data(), v.size()) == 0);
       }

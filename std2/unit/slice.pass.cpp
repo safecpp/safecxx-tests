@@ -83,7 +83,7 @@ void iterate() safe {
   for (;;) {
     auto item = mut it.next();
     if (item.is_none()) break;
-    total += *(rel item).unwrap();
+    total += *(rel item).or_panic();
   }
   CHECK_EQ(total, 6);
   // Over a mutable slice the items are mutable borrows.
@@ -100,7 +100,7 @@ void iterate() safe {
   int through_mutable = 0;
   for (const int^ x : ^range) through_mutable += *x;
   CHECK_EQ(through_mutable, 12);
-  CHECK_EQ(*mut range.next().unwrap(), 2);
+  CHECK_EQ(*mut range.next().or_panic(), 2);
   // An empty slice gives nothing.
   std2::vector<int> empty { };
   for (const int^ x : std2::slice_iterator<const int>(empty.slice())) CHECK(false);

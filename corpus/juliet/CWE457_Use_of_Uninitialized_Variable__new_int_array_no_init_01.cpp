@@ -22,7 +22,7 @@ void bad() safe {
   {
     int i;
     for (i = 0; i < 10; i++) {
-      std2::println(data[i]); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'int[10]'}}
+      std2::println(data[i]); // expected-error {{cannot use uninitialized object 'data' of type '[int; 10]'}}
     }
   }
 }
@@ -42,7 +42,7 @@ void goodG2B() safe {
   {
     int i;
     for (i = 0; i < 10; i++) {
-      std2::println(data[i]); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'int[10]'}}
+      std2::println(data[i]); // expected-error {{cannot use uninitialized object 'data' of type '[int; 10]'}}
     }
   }
 }
@@ -60,7 +60,7 @@ void goodB2G() safe {
   {
     int i;
     for (i = 0; i < 10; i++) {
-      std2::println(data[i]); // expected-error {{cannot use uninitialized object 'data.__elems' of type 'int[10]'}}
+      std2::println(data[i]); // expected-error {{cannot use uninitialized object 'data' of type '[int; 10]'}}
     }
   }
 }

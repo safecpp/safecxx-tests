@@ -233,7 +233,7 @@ std2::string string_from_i32(int val) safe {
 }
 
 int i32_from_string(const std2::string^ val) safe {
-  return reverse_shift_i32_to_u32(std2::parse<std::uint32_t>(val.str()).unwrap());
+  return reverse_shift_i32_to_u32(std2::parse<std::uint32_t>(val.str()).or_panic());
 }
 
 unit::counted box_from_i32(int val) safe { return unit::counted(val); }

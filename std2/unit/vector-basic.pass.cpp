@@ -94,13 +94,13 @@ void pop_back() safe {
     mut v.push_back(unit::counted(1));
     mut v.push_back(unit::counted(2));
     {
-      unit::counted last = mut v.pop_back().unwrap();
+      unit::counted last = mut v.pop_back().or_panic();
       CHECK_EQ(last.value, 2);
       CHECK_EQ(v.size(), 1u);
       CHECK_EQ(unit::live(), 2);
     }
     CHECK_EQ(unit::live(), 1);
-    CHECK_EQ(mut v.pop_back().unwrap().value, 1);
+    CHECK_EQ(mut v.pop_back().or_panic().value, 1);
     CHECK(mut v.pop_back().is_none());
     CHECK(v.empty());
     // The capacity is kept.

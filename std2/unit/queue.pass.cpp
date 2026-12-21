@@ -30,10 +30,10 @@ void first_in_first_out() safe {
   CHECK(!q.empty());
   CHECK_EQ(*q.front(), 1);
   CHECK_EQ(*q.back(), 3);
-  CHECK_EQ(mut q.pop().unwrap(), 1);
+  CHECK_EQ(mut q.pop().or_panic(), 1);
   CHECK_EQ(*q.front(), 2);
-  CHECK_EQ(mut q.pop().unwrap(), 2);
-  CHECK_EQ(mut q.pop().unwrap(), 3);
+  CHECK_EQ(mut q.pop().or_panic(), 2);
+  CHECK_EQ(mut q.pop().or_panic(), 3);
   CHECK(mut q.pop().is_none());
   CHECK(q.empty());
 }
@@ -49,7 +49,7 @@ void long_run() safe {
     for (int i = 0; i < pushes; ++i) mut q.push(next_in++);
     for (int i = 0; i < pops; ++i) {
       if (q.empty()) break;
-      CHECK_EQ(mut q.pop().unwrap(), next_out++);
+      CHECK_EQ(mut q.pop().or_panic(), next_out++);
     }
     CHECK_EQ(q.size(), (std::size_t)(next_in - next_out));
     if (!q.empty()) {
@@ -57,7 +57,7 @@ void long_run() safe {
       CHECK_EQ(*q.back(), next_in - 1);
     }
   }
-  while (!q.empty()) CHECK_EQ(mut q.pop().unwrap(), next_out++);
+  while (!q.empty()) CHECK_EQ(mut q.pop().or_panic(), next_out++);
   CHECK_EQ(next_out, next_in);
 }
 
@@ -81,7 +81,7 @@ void drops() safe {
     for (int i = 0; i < 10; ++i) mut q.push(counted(i));
     CHECK_EQ(unit::live(), 10);
     {
-      counted first = mut q.pop().unwrap();
+      counted first = mut q.pop().or_panic();
       CHECK_EQ(first.value, 0);
       CHECK_EQ(unit::live(), 10);
     }

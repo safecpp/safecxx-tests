@@ -34,7 +34,7 @@ void test_iterate() safe {
   for (;;) {
     auto k = mut it.next();
     if (k.is_none()) break;
-    observed |= 1u << *(rel k).unwrap();
+    observed |= 1u << *(rel k).or_panic();
   }
   CHECK_EQ(observed, 0xFFFFFFFFu);
 }
@@ -79,7 +79,7 @@ void test_insert_does_not_overwrite_the_value() safe {
   // Insert must not overwrite the value, so the contained value pointer
   // must be the same as first value pointer we inserted
   auto it = set.iter();
-  CHECK(ptr_eq(^const mut it.next().unwrap()->value, ^const first_value.value));
+  CHECK(ptr_eq(^const mut it.next().or_panic()->value, ^const first_value.value));
 }
 
 int main() safe {

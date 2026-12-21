@@ -47,7 +47,7 @@ const isize ISIZE_MIN = -ISIZE_MAX - 1;
 
 template<class T>
 bool is_some(std2::optional<T> o, T want) safe {
-  return o.is_some() && o.unwrap() == want;
+  return o.is_some() && o.or_panic() == want;
 }
 
 void test_saturating_add_uint() safe {

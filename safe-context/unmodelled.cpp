@@ -36,13 +36,13 @@ int pointer_to_member_read(S s) safe {
   return s.*pm; // expected-error {{a construct that the borrow checker does not follow yet is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
 }
 
-// The value of a statement expression comes from a statement inside it, so
-// one that carries a lifetime is not followed.
+// The value of a statement expression is its last statement, so a borrow it
+// carries is followed like any other.
 int statement_expression_borrow() safe {
   int x = 1;
-  const int^ r = ({ ^const x; }); // expected-error {{a construct that the borrow checker does not follow yet is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
-  x = 2;
-  return *r;
+  const int^ r = ({ ^const x; }); // expected-note {{shared borrow of 'x' created here}}
+  x = 2; // expected-error {{cannot write to 'x' while it is borrowed}}
+  return *r; // expected-note {{borrow later used here, through 'r'}}
 }
 
 // One whose value carries no lifetime is a value like any other, and the

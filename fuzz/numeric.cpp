@@ -49,7 +49,7 @@ static void arithmetic(FuzzInput& in) {
     wide r = results[i];
     bool fits = r >= lo && r <= hi;
     FUZZ_CHECK(checked[i].is_some() == fits);
-    if (fits) FUZZ_CHECK(wide(checked[i].unwrap()) == r);
+    if (fits) FUZZ_CHECK(wide(checked[i].or_panic()) == r);
     // Wrapping keeps the low bits of the exact result.
     FUZZ_CHECK(wrapped[i] == static_cast<T>(static_cast<std::make_unsigned_t<T>>(static_cast<unsigned __int128>(r))));
     FUZZ_CHECK(wide(saturated[i]) == (r < lo ? lo : r > hi ? hi : r));
@@ -62,14 +62,14 @@ static void arithmetic(FuzzInput& in) {
     unsigned __int128 r = static_cast<unsigned __int128>(a) * static_cast<unsigned __int128>(b);
     bool fits = r <= static_cast<unsigned __int128>(hi);
     FUZZ_CHECK(product.is_some() == fits);
-    if (fits) FUZZ_CHECK(static_cast<unsigned __int128>(product.unwrap()) == r);
+    if (fits) FUZZ_CHECK(static_cast<unsigned __int128>(product.or_panic()) == r);
     FUZZ_CHECK(std2::wrapping_mul(a, b) == static_cast<T>(r));
     FUZZ_CHECK(std2::saturating_mul(a, b) == (fits ? static_cast<T>(r) : std::numeric_limits<T>::max()));
   } else {
     wide r = wide(a) * wide(b);
     bool fits = r >= lo && r <= hi;
     FUZZ_CHECK(product.is_some() == fits);
-    if (fits) FUZZ_CHECK(wide(product.unwrap()) == r);
+    if (fits) FUZZ_CHECK(wide(product.or_panic()) == r);
     FUZZ_CHECK(std2::wrapping_mul(a, b) == static_cast<T>(static_cast<std::make_unsigned_t<T>>(static_cast<unsigned __int128>(r))));
     FUZZ_CHECK(wide(std2::saturating_mul(a, b)) == (r < lo ? lo : r > hi ? hi : r));
   }

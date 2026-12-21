@@ -265,13 +265,13 @@ void checked_view() safe {
   std2::vector<char> good = bytes('o', 'k', 0xc3, 0xa9);
   auto v = std2::checked_string_view(good.slice());
   CHECK(v.is_some());
-  CHECK((rel v).unwrap() == std2::string_view("oké"));
+  CHECK((rel v).or_panic() == std2::string_view("oké"));
   std2::vector<char> bad = bytes('o', 'k', 0xc3);
   CHECK(std2::checked_string_view(bad.slice()).is_none());
   std2::vector<char> none{};
   auto e = std2::checked_string_view(none.slice());
   CHECK(e.is_some());
-  CHECK((rel e).unwrap().empty());
+  CHECK((rel e).or_panic().empty());
   std2::vector<char16_t> u16{};
   mut u16.push_back(char16_t(0xdc00));
   CHECK(std2::checked_string_view(u16.slice()).is_none());

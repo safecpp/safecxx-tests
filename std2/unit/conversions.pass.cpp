@@ -89,7 +89,7 @@ int main() safe {
   std2::string s = std2::into<std2::string>(sv("text"));
   CHECK(s.str() == sv("text"));
   std2::optional<int> o = std2::into<std2::optional<int>>(9);
-  CHECK_EQ(o.unwrap(), 9);
+  CHECK_EQ(o.or_panic(), 9);
   std2::box<std2::string> b = std2::into<std2::box<std2::string>>(std2::string("boxed"));
   CHECK(b->str() == sv("boxed"));
   std2::rc<int> r = std2::into<std2::rc<int>>(4);

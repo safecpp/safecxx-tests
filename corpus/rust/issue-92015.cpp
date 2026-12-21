@@ -11,6 +11,6 @@
 #include <std2.h>
 
 int main() safe {
-  const int^ foo = std2::optional<const int^>(.some(^const 0)).unwrap();
+  const int^ foo = std2::optional<const int^>(.some(^const 0)).or_panic();
   *foo = 1; // expected-error {{read-only variable is not assignable}}
 }

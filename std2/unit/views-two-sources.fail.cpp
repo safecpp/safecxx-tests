@@ -34,7 +34,7 @@ int item_outlives_source() safe {
     std2::vector<int> w{};
     mut w.push_back(2);
     auto z = views::zip(v.iter(), w.iter()); // expected-note {{shared borrow of 'w' created here}}
-    std2::pair<const int^, const int^> p = (mut z.next()).unwrap();
+    std2::pair<const int^, const int^> p = (mut z.next()).or_panic();
     first = p.second;
   } // expected-error {{cannot drop 'w' while it is borrowed}}
   return *first; // expected-note {{borrow later used here}}
@@ -49,7 +49,7 @@ int lifetimes_are_separate() safe {
   const int^ first;
   {
     auto z = views::zip(v.iter(), w.iter());
-    std2::pair<const int^, const int^> p = (mut z.next()).unwrap();
+    std2::pair<const int^, const int^> p = (mut z.next()).or_panic();
     first = p.first;
   }
   mut w.push_back(3);

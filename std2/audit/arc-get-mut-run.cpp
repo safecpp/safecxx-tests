@@ -14,7 +14,7 @@ void unique() safe {
   {
     auto m = mut a.get_mut();
     CHECK(m.is_some());
-    *(rel m).unwrap() = 2;
+    *(rel m).or_panic() = 2;
   }
   CHECK_EQ(*a, 2);
   CHECK_EQ(a.strong_count(), 1u);

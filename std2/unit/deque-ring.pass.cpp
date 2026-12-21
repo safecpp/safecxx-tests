@@ -27,7 +27,7 @@ void head_in_every_position() safe {
     for (int i = 0; i < length; ++i) mut d.push_back(i);
     for (int step = 0; step < 40; ++step) {
       CHECK(counts_from(d, step));
-      CHECK_EQ(mut d.pop_front().unwrap(), step);
+      CHECK_EQ(mut d.pop_front().or_panic(), step);
       mut d.push_back(step + length);
       CHECK_EQ(d.size(), (std::size_t)length);
     }
@@ -41,7 +41,7 @@ void head_moving_backwards() safe {
     for (int i = 0; i < length; ++i) mut d.push_front(-i);
     for (int step = 0; step < 40; ++step) {
       CHECK(counts_from(d, -(length - 1) - step));
-      CHECK_EQ(mut d.pop_back().unwrap(), -step);
+      CHECK_EQ(mut d.pop_back().or_panic(), -step);
       mut d.push_front(-(step + length));
     }
   }
@@ -81,12 +81,12 @@ void empty_then_reuse() safe {
   std2::deque<int> d{};
   for (int round = 0; round < 5; ++round) {
     for (int i = 0; i < 7; ++i) mut d.push_back(i);
-    for (int i = 0; i < 7; ++i) CHECK_EQ(mut d.pop_front().unwrap(), i);
+    for (int i = 0; i < 7; ++i) CHECK_EQ(mut d.pop_front().or_panic(), i);
     CHECK(d.empty());
     CHECK(mut d.pop_front().is_none());
     CHECK(mut d.pop_back().is_none());
     for (int i = 0; i < 7; ++i) mut d.push_front(i);
-    for (int i = 0; i < 7; ++i) CHECK_EQ(mut d.pop_back().unwrap(), i);
+    for (int i = 0; i < 7; ++i) CHECK_EQ(mut d.pop_back().or_panic(), i);
     CHECK(d.empty());
   }
 }
@@ -151,8 +151,8 @@ void drops() safe {
     CHECK_EQ(unit::live(), 62);
     CHECK_EQ(unit::copies(), before);
     {
-      counted a = mut d.pop_front().unwrap();
-      counted b = mut d.pop_back().unwrap();
+      counted a = mut d.pop_front().or_panic();
+      counted b = mut d.pop_back().or_panic();
       CHECK_EQ(unit::live(), 62);
     }
     CHECK_EQ(unit::live(), 60);

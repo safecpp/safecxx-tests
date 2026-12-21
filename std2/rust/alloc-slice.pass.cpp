@@ -147,7 +147,7 @@ void test_pop() safe {
   std2::vector<int> v { 5 };
   std2::optional<int> e = mut v.pop_back();
   CHECK_EQ(v.size(), 0u);
-  CHECK_EQ((rel e).unwrap(), 5);
+  CHECK_EQ((rel e).or_panic(), 5);
   std2::optional<int> f = mut v.pop_back();
   CHECK(f.is_none());
   std2::optional<int> g = mut v.pop_back();
@@ -431,11 +431,11 @@ void test_total_ord_i32() safe {
 void test_iterator() safe {
   std2::vector<int> xs { 1, 2, 5, 10, 11 };
   auto it = xs.iter();
-  CHECK_EQ(*mut it.next().unwrap(), 1);
-  CHECK_EQ(*mut it.next().unwrap(), 2);
-  CHECK_EQ(*mut it.next().unwrap(), 5);
-  CHECK_EQ(*mut it.next().unwrap(), 10);
-  CHECK_EQ(*mut it.next().unwrap(), 11);
+  CHECK_EQ(*mut it.next().or_panic(), 1);
+  CHECK_EQ(*mut it.next().or_panic(), 2);
+  CHECK_EQ(*mut it.next().or_panic(), 5);
+  CHECK_EQ(*mut it.next().or_panic(), 10);
+  CHECK_EQ(*mut it.next().or_panic(), 11);
   CHECK(mut it.next().is_none());
 }
 

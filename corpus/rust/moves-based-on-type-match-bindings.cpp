@@ -23,7 +23,7 @@ void f10() safe {
   Foo<std2::string> x { std2::string("hi") };
 
   match(x) {
-    [rel f] => void(); // expected-note {{'x' relocated here}}
+    [rel f] => void(); // expected-note {{'x.f' relocated here}}
   };
 
   touch(x); // expected-error {{cannot use 'x' of type 'Foo<std2::string>' (aka 'Foo<basic_string<char>>') after it was relocated}}

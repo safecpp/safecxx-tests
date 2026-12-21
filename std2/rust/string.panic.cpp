@@ -58,7 +58,7 @@ std2::string split_off(std2::string^ s, std::size_t at) safe {
 // String::remove: the character at idx, removed.
 char32_t remove(std2::string^ s, std::size_t idx) safe {
   auto chars = s.substr(idx).chars();
-  char32_t c = mut chars.next().unwrap();
+  char32_t c = mut chars.next().or_panic();
   std::size_t width = chars.position();
   s.erase(idx, width);
   return c;

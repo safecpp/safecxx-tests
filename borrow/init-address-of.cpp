@@ -41,7 +41,7 @@ struct D { int x; };
 
 int element_of_uninitialized_array(unsigned long i) safe {
   [D; 4] a; // expected-note {{'a' declared here}}
-  a[i] = D{1}; // expected-error {{cannot use uninitialized object 'a.__elems' of type 'D[4]'}}
+  a[i] = D{1}; // expected-error {{cannot use uninitialized object 'a' of type '[D; 4]'}}
   return a[0].x;
 }
 
@@ -53,5 +53,5 @@ int element_of_initialized_array(unsigned long i) safe {
 
 void element_of_dropped_array([D; 4] a, unsigned long i) safe {
   drp a; // expected-note {{'a' dropped here}}
-  a[i] = D{1}; // expected-error {{cannot use 'a.__elems' of type 'D[4]' after it was dropped}}
+  a[i] = D{1}; // expected-error {{cannot use 'a' of type '[D; 4]' after it was dropped}}
 }

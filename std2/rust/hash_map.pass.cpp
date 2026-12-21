@@ -51,8 +51,8 @@ void test_insert() safe {
   CHECK_EQ(m.size(), 2u);
   int one = 1;
   int two = 2;
-  CHECK_EQ(*m.get(one).unwrap(), 2);
-  CHECK_EQ(*m.get(two).unwrap(), 4);
+  CHECK_EQ(*m.get(one).or_panic(), 2);
+  CHECK_EQ(*m.get(two).or_panic(), 4);
 }
 
 void test_clone() safe {
@@ -65,8 +65,8 @@ void test_clone() safe {
   std2::unordered_map<int, int> m2 = cpy m;
   int one = 1;
   int two = 2;
-  CHECK_EQ(*m2.get(one).unwrap(), 2);
-  CHECK_EQ(*m2.get(two).unwrap(), 4);
+  CHECK_EQ(*m2.get(one).or_panic(), 2);
+  CHECK_EQ(*m2.get(two).or_panic(), 4);
   CHECK_EQ(m2.size(), 2u);
 }
 
@@ -167,7 +167,7 @@ void test_lots_of_insertions() safe {
 
       for (int j = 1; j <= i; ++j) {
         std2::optional<const int^> r = m.get(j);
-        CHECK_EQ(*(rel r).unwrap(), j);
+        CHECK_EQ(*(rel r).or_panic(), j);
       }
 
       for (int j = i + 1; j < count; ++j) {
@@ -227,16 +227,16 @@ void test_find_mut() safe {
     .none => std2::panic("none");
     .some(x) => void(*x = new_);
   };
-  CHECK_EQ(*m.get(five).unwrap(), new_);
+  CHECK_EQ(*m.get(five).or_panic(), new_);
 }
 
 void test_insert_overwrite() safe {
   std2::unordered_map<int, int> m{};
   int one = 1;
   CHECK(mut m.insert(1, 2).is_none());
-  CHECK_EQ(*m.get(one).unwrap(), 2);
+  CHECK_EQ(*m.get(one).or_panic(), 2);
   CHECK(!mut m.insert(1, 3).is_none());
-  CHECK_EQ(*m.get(one).unwrap(), 3);
+  CHECK_EQ(*m.get(one).or_panic(), 3);
 }
 
 void test_insert_conflicts() safe {
@@ -248,9 +248,9 @@ void test_insert_conflicts() safe {
   CHECK(mut m.insert(1, 2).is_none());
   CHECK(mut m.insert(5, 3).is_none());
   CHECK(mut m.insert(9, 4).is_none());
-  CHECK_EQ(*m.get(nine).unwrap(), 4);
-  CHECK_EQ(*m.get(five).unwrap(), 3);
-  CHECK_EQ(*m.get(one).unwrap(), 2);
+  CHECK_EQ(*m.get(nine).or_panic(), 4);
+  CHECK_EQ(*m.get(five).or_panic(), 3);
+  CHECK_EQ(*m.get(one).or_panic(), 2);
 }
 
 void test_conflict_remove() safe {
@@ -260,17 +260,17 @@ void test_conflict_remove() safe {
   int five = 5;
   int nine = 9;
   CHECK(mut m.insert(1, 2).is_none());
-  CHECK_EQ(*m.get(one).unwrap(), 2);
+  CHECK_EQ(*m.get(one).or_panic(), 2);
   CHECK(mut m.insert(5, 3).is_none());
-  CHECK_EQ(*m.get(one).unwrap(), 2);
-  CHECK_EQ(*m.get(five).unwrap(), 3);
+  CHECK_EQ(*m.get(one).or_panic(), 2);
+  CHECK_EQ(*m.get(five).or_panic(), 3);
   CHECK(mut m.insert(9, 4).is_none());
-  CHECK_EQ(*m.get(one).unwrap(), 2);
-  CHECK_EQ(*m.get(five).unwrap(), 3);
-  CHECK_EQ(*m.get(nine).unwrap(), 4);
+  CHECK_EQ(*m.get(one).or_panic(), 2);
+  CHECK_EQ(*m.get(five).or_panic(), 3);
+  CHECK_EQ(*m.get(nine).or_panic(), 4);
   CHECK(mut m.remove(one).is_some());
-  CHECK_EQ(*m.get(nine).unwrap(), 4);
-  CHECK_EQ(*m.get(five).unwrap(), 3);
+  CHECK_EQ(*m.get(nine).or_panic(), 4);
+  CHECK_EQ(*m.get(five).or_panic(), 3);
 }
 
 void test_is_empty() safe {
@@ -305,7 +305,7 @@ void test_iterate() safe {
   for (;;) {
     auto e = mut it.next();
     if (e.is_none()) break;
-    const std2::map_entry<unsigned, unsigned>^ entry = (rel e).unwrap();
+    const std2::map_entry<unsigned, unsigned>^ entry = (rel e).or_panic();
     CHECK_EQ(entry->value, entry->key * 2);
     observed |= 1u << entry->key;
   }

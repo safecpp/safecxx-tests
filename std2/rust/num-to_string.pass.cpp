@@ -54,7 +54,7 @@ void assert_nb(T value) safe {
   std2::string s = std2::to_string(value);
   auto ret = std2::parse<T>(s.str());
   CHECK(ret.is_ok());
-  CHECK((rel ret).unwrap() == value);
+  CHECK((rel ret).or_panic() == value);
 }
 
 template<class T>

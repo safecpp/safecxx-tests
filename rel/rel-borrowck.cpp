@@ -55,7 +55,7 @@ int conditional(bool c) safe {
 
 int partial() safe {
   Pair p{1, 2};
-  int x = rel p.x; // expected-note {{'p' relocated here}}
+  int x = rel p.x; // expected-note {{'p.x' relocated here}}
   int y = p.y;
   Pair q = p; // expected-error {{cannot use 'p' of type 'Pair' after part of it was relocated}}
   return x + y + q.x;

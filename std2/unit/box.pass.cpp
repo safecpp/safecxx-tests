@@ -140,7 +140,7 @@ void unique_ptr() safe {
   CHECK(none.is_none());
   std2::unique_ptr<int> some = .some(std2::box<int>(9));
   CHECK(some.is_some());
-  std2::box<int> b = (rel some).unwrap();
+  std2::box<int> b = (rel some).or_panic();
   CHECK_EQ(*b, 9);
   {
     std2::unique_ptr<unit::counted> owned = .some(std2::box<unit::counted>(unit::counted(1)));

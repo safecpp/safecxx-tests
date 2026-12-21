@@ -35,7 +35,7 @@ void test_peek_and_pop() safe {
   std2::priority_queue<int> heap = heap_from(rel data);
   while (!heap.empty()) {
     CHECK_EQ(*heap.top(), *sorted.back());
-    CHECK_EQ(mut heap.pop().unwrap(), mut sorted.pop_back().unwrap());
+    CHECK_EQ(mut heap.pop().or_panic(), mut sorted.pop_back().or_panic());
   }
 }
 
@@ -100,7 +100,7 @@ void test_from_iter() safe {
   std2::priority_queue<int> q { };
   for (std::size_t i = xs.size(); i > 0; --i) mut q.push(xs[i - 1]);
 
-  for (const int^ x : xs) CHECK_EQ(mut q.pop().unwrap(), *x);
+  for (const int^ x : xs) CHECK_EQ(mut q.pop().or_panic(), *x);
 }
 
 int main() safe {

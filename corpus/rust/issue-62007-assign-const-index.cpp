@@ -34,11 +34,11 @@ template<class T>
 auto to_refs([List<T>^; 2] list) safe -> std2::vector<T^> {
   std2::vector<T^> result {};
   while (true) {
-    mut result.push_back(^list[0]->value); // expected-error {{cannot mutably borrow 'list.__elems[0]->value' while it is mutably borrowed}} \
-                                           // expected-note {{mutable borrow of 'list.__elems[0]->value' created here}} \
+    mut result.push_back(^list[0]->value); // expected-error {{cannot mutably borrow 'list[0]->value' while it is mutably borrowed}} \
+                                           // expected-note {{mutable borrow of 'list[0]->value' created here}} \
                                            // expected-note {{borrow later used here}}
-    match(as_mut(^list[0]->next)) { // expected-error {{cannot mutably borrow 'list.__elems[0]->next' while it is mutably borrowed}} \
-                                    // expected-note {{mutable borrow of 'list.__elems[0]->next' created here}} \
+    match(as_mut(^list[0]->next)) { // expected-error {{cannot mutably borrow 'list[0]->next' while it is mutably borrowed}} \
+                                    // expected-note {{mutable borrow of 'list[0]->next' created here}} \
                                     // expected-note {{borrow later used here}}
       .some(n) => void(list[0] = n);
       .none => return result;

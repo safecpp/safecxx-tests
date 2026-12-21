@@ -75,7 +75,7 @@ std2::string split_off(std2::string^ s, std::size_t at) safe {
 // String::remove: the character at idx, removed.
 char32_t remove(std2::string^ s, std::size_t idx) safe {
   auto chars = s.substr(idx).chars();
-  char32_t c = mut chars.next().unwrap();
+  char32_t c = mut chars.next().or_panic();
   std::size_t width = chars.position();
   s.erase(idx, width);
   return c;
@@ -83,11 +83,11 @@ char32_t remove(std2::string^ s, std::size_t idx) safe {
 
 void test_from_utf8() safe {
   unsafe { std2::vector<char> xs = b("hello"); }
-  CHECK(std2::string(std2::checked_string_view(xs.slice()).unwrap()) == std2::string("hello"));
+  CHECK(std2::string(std2::checked_string_view(xs.slice()).or_panic()) == std2::string("hello"));
 
   std2::vector<char> ys{};
   mut ys.append_range(sv("ศไทย中华Việt Nam").slice());
-  CHECK(std2::string(std2::checked_string_view(ys.slice()).unwrap()) == std2::string("ศไทย中华Việt Nam"));
+  CHECK(std2::string(std2::checked_string_view(ys.slice()).or_panic()) == std2::string("ศไทย中华Việt Nam"));
 
   unsafe { std2::vector<char> zs = b("hello\xFF"); }
   CHECK(std2::checked_string_view(zs.slice()).is_none());
@@ -125,11 +125,11 @@ void test_push() safe {
 
 void test_pop() safe {
   std2::string data("ประเทศไทย中华b¢€𤭢");
-  CHECK_EQ(mut data.pop_back().unwrap(), U'𤭢'); // 4 bytes
-  CHECK_EQ(mut data.pop_back().unwrap(), U'€'); // 3 bytes
-  CHECK_EQ(mut data.pop_back().unwrap(), U'¢'); // 2 bytes
-  CHECK_EQ(mut data.pop_back().unwrap(), U'b'); // 1 bytes
-  CHECK_EQ(mut data.pop_back().unwrap(), U'华');
+  CHECK_EQ(mut data.pop_back().or_panic(), U'𤭢'); // 4 bytes
+  CHECK_EQ(mut data.pop_back().or_panic(), U'€'); // 3 bytes
+  CHECK_EQ(mut data.pop_back().or_panic(), U'¢'); // 2 bytes
+  CHECK_EQ(mut data.pop_back().or_panic(), U'b'); // 1 bytes
+  CHECK_EQ(mut data.pop_back().or_panic(), U'华');
   CHECK(data == sv("ประเทศไทย中"));
 }
 

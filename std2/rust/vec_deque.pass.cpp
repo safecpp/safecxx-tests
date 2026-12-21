@@ -103,10 +103,10 @@ void test_parameterized(T a, T b, T c, T d) safe {
   CHECK_EQ(deq.size(), 4u);
   CHECK(cpy *deq.front() == cpy b);
   CHECK(cpy *deq.back() == cpy d);
-  CHECK(mut deq.pop_front().unwrap() == cpy b);
-  CHECK(mut deq.pop_back().unwrap() == cpy d);
-  CHECK(mut deq.pop_back().unwrap() == cpy c);
-  CHECK(mut deq.pop_back().unwrap() == cpy a);
+  CHECK(mut deq.pop_front().or_panic() == cpy b);
+  CHECK(mut deq.pop_back().or_panic() == cpy d);
+  CHECK(mut deq.pop_back().or_panic() == cpy c);
+  CHECK(mut deq.pop_back().or_panic() == cpy a);
   CHECK_EQ(deq.size(), 0u);
   mut deq.push_back(cpy c);
   CHECK_EQ(deq.size(), 1u);

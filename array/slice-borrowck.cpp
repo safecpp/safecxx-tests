@@ -18,7 +18,7 @@ void ok([int; 3] a) {
 
 void read_while_sliced([int; 3] a) {
   [int; dyn]^ s = ^a; // expected-note {{mutable borrow of 'a' created here}}
-  f(a[1]); // expected-error {{cannot read 'a.__elems[1]' while it is mutably borrowed}}
+  f(a[1]); // expected-error {{cannot read 'a[1]' while it is mutably borrowed}}
   mut (*s)[0] = 1; // expected-note {{borrow later used here, through 's'}}
 }
 

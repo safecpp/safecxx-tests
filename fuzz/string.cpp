@@ -129,7 +129,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         }
         FUZZ_CHECK(got.is_some());
         std::size_t stop = next == std::string::npos ? b.size() : next;
-        FUZZ_CHECK(same((rel got).unwrap(), b.substr(at, stop - at)));
+        FUZZ_CHECK(same((rel got).or_panic(), b.substr(at, stop - at)));
         at = next == std::string::npos ? b.size() + 1 : next + sep_len;
       }
       break;
@@ -199,7 +199,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       char32_t want = static_cast<unsigned char>(b[start]);
       if (b.size() - start == 2)
         want = ((want & 0x1f) << 6) | (static_cast<unsigned char>(b[start + 1]) & 0x3f);
-      FUZZ_CHECK((rel c).unwrap() == want);
+      FUZZ_CHECK((rel c).or_panic() == want);
       fz::erase_range(mut b, start, b.size() - start);
       break;
     }
@@ -225,7 +225,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         if (nl != std::string::npos && end > at && b[end - 1] == '\r') --line_end;
         auto got = mut lines.next();
         FUZZ_CHECK(got.is_some());
-        FUZZ_CHECK(same((rel got).unwrap(), b.substr(at, line_end - at)));
+        FUZZ_CHECK(same((rel got).or_panic(), b.substr(at, line_end - at)));
         at = nl == std::string::npos ? b.size() : nl + 1;
       }
       FUZZ_CHECK(mut lines.next().is_none());
@@ -242,7 +242,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
         FUZZ_CHECK(boundary(b, before));
         FUZZ_CHECK(boundary(b, chars.position()));
         if (chars.position() - before == 1)
-          FUZZ_CHECK((rel c).unwrap() == static_cast<char32_t>(static_cast<unsigned char>(b[before])));
+          FUZZ_CHECK((rel c).or_panic() == static_cast<char32_t>(static_cast<unsigned char>(b[before])));
         ++count;
       }
       std::size_t want = 0;
@@ -266,7 +266,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       int x = mut in.value() * 1000 + static_cast<int>(mut in.byte());
       std2::string t = std2::to_string(x);
       FUZZ_CHECK(same(t, std::to_string(x)));
-      FUZZ_CHECK(std2::parse<int>(t.str()).unwrap() == x);
+      FUZZ_CHECK(std2::parse<int>(t.str()).or_panic() == x);
       break;
     }
     }

@@ -23,7 +23,7 @@ void f20() safe {
   std2::vector<std2::string> x{};
   mut x.push_back(std2::string("hi"));
   auto it = (rel x).std2::make_iter::iter(); // expected-note {{'x' relocated here}}
-  consume(mut it.next().unwrap());
+  consume(mut it.next().or_panic());
   touch(x[0]); // expected-error {{cannot use 'x' of type 'std2::vector<std2::string>' (aka 'std2::vector<basic_string<char>>') after it was relocated}}
 }
 

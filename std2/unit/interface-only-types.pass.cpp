@@ -57,7 +57,7 @@ void sequences() safe {
   version missing{ 3, 0 };
   CHECK(v.contains(^const wanted));
   CHECK(!v.contains(^const missing));
-  CHECK(std2::find(v.slice(), ^const wanted).unwrap() == 2u);
+  CHECK(std2::find(v.slice(), ^const wanted).or_panic() == 2u);
 
   std2::vector<version> w = versions();
   CHECK(v == w);
@@ -74,8 +74,8 @@ void sequences() safe {
   CHECK(!std2::binary_search(v.slice(), ^const missing));
   CHECK_EQ(std2::lower_bound(v.slice(), ^const wanted), 2u);
   CHECK_EQ(std2::upper_bound(v.slice(), ^const wanted), 3u);
-  CHECK(std2::min_element(v.slice()).unwrap() == 0u);
-  CHECK(std2::max_element(v.slice()).unwrap() == 3u);
+  CHECK(std2::min_element(v.slice()).or_panic() == 0u);
+  CHECK(std2::max_element(v.slice()).or_panic() == 3u);
 
   mut v.dedup();
   CHECK_EQ(v.size(), 3u);
@@ -92,8 +92,8 @@ void keys() safe {
   mut m.insert(version{ 2, 0 }, 21);
   CHECK_EQ(m.size(), 2u);
   version k{ 2, 0 };
-  CHECK_EQ(*m.get(^const k).unwrap(), 21);
-  CHECK(m.first().unwrap().key.major == 1);
+  CHECK_EQ(*m.get(^const k).or_panic(), 21);
+  CHECK(m.first().or_panic().key.major == 1);
 
   std2::set<version> s{};
   CHECK(mut s.insert(version{ 3, 3 }));
@@ -101,7 +101,7 @@ void keys() safe {
   CHECK(mut s.insert(version{ 0, 1 }));
   version three{ 3, 3 };
   CHECK(s.contains(^const three));
-  CHECK(s.first().unwrap().major == 0);
+  CHECK(s.first().or_panic().major == 0);
 
   std2::unordered_map<version, int> u{};
   mut u.insert(version{ 1, 1 }, 11);
@@ -109,14 +109,14 @@ void keys() safe {
   mut u.insert(version{ 4, 2 }, 42);
   CHECK_EQ(u.size(), 2u);
   version one{ 1, 1 };
-  CHECK_EQ(*u.get(^const one).unwrap(), 12);
+  CHECK_EQ(*u.get(^const one).or_panic(), 12);
 
   std2::priority_queue<version> q{};
   mut q.push(version{ 1, 0 });
   mut q.push(version{ 5, 2 });
   mut q.push(version{ 3, 0 });
-  CHECK(mut q.pop().unwrap().major == 5);
-  CHECK(mut q.pop().unwrap().major == 3);
+  CHECK(mut q.pop().or_panic().major == 5);
+  CHECK(mut q.pop().or_panic().major == 3);
 }
 
 void operators_only() safe {

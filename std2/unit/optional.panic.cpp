@@ -17,7 +17,7 @@ int main(int argc, char** argv) safe {
   unsafe { bool expect = !std::strcmp(mode, "expect"); }
   int v = 0;
   // UNWRAP: is none
-  if (unwrap) v = none().unwrap();
+  if (unwrap) v = none().or_panic();
   // EXPECT: a value was required
   if (expect) v = none().expect("a value was required");
   return v;

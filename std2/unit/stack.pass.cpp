@@ -24,10 +24,10 @@ void push_pop_top() safe {
   *mut s.top() = 30;
   CHECK_EQ(top_of(s), 30);
   // Last in, first out.
-  CHECK_EQ(mut s.pop().unwrap(), 30);
-  CHECK_EQ(mut s.pop().unwrap(), 2);
+  CHECK_EQ(mut s.pop().or_panic(), 30);
+  CHECK_EQ(mut s.pop().or_panic(), 2);
   CHECK_EQ(top_of(s), 1);
-  CHECK_EQ(mut s.pop().unwrap(), 1);
+  CHECK_EQ(mut s.pop().or_panic(), 1);
   CHECK(mut s.pop().is_none());
   CHECK(s.empty());
   // Usable again once empty.
@@ -41,7 +41,7 @@ void clear_and_drop() safe {
     for (int i = 0; i < 5; ++i) mut s.push(unit::counted(i));
     CHECK_EQ(unit::live(), 5);
     {
-      unit::counted top = mut s.pop().unwrap();
+      unit::counted top = mut s.pop().or_panic();
       CHECK_EQ(top.value, 4);
     }
     CHECK_EQ(unit::live(), 4);
@@ -68,8 +68,8 @@ void copy() safe {
     mut c.top().value = 33;
     CHECK_EQ(s.size(), 2u);
     CHECK_EQ(s.top().value, 2);
-    CHECK_EQ(mut c.pop().unwrap().value, 33);
-    CHECK_EQ(mut c.pop().unwrap().value, 2);
+    CHECK_EQ(mut c.pop().or_panic().value, 33);
+    CHECK_EQ(mut c.pop().or_panic().value, 2);
     // A stack of stacks copies all the way down.
     std2::stack<std2::stack<int>> nested { };
     mut nested.push(std2::stack<int> { });
