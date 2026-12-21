@@ -1,7 +1,8 @@
 // The core interfaces (cloneable, equal, ordered, hashable, display,
 // default_value, error): which built-in and std2 types implement each, what
 // the impls compute, a user type that implements them with no operators, and
-// generic functions constrained by them.
+// generic functions constrained by them; shared borrows, arrays, cells and
+// char32_t.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
@@ -347,7 +348,65 @@ void errors() safe {
   CHECK(std2::compare(^const short_time, ^const long_time) == ordering::less);
 }
 
+// A shared borrow compares, orders, hashes and displays as its value, so
+// containers of borrows compare by value and can be keyed by borrows.
+void borrows() safe {
+  int a = 1, b = 1, c = 2;
+  const int^ pa = ^const a;
+  const int^ pb = ^const b;
+  const int^ pc = ^const c;
+  CHECK(impl<const int^, equal>::eq(^const pa, ^const pb));
+  CHECK(std2::compare(^const pa, ^const pc) == ordering::less);
+  CHECK(impl<const int^, hashable>::hash(^const pa) == impl<int, hashable>::hash(^const b));
+  CHECK(std2::display_string(^const pc).str() == sv("2"));
+
+  std2::vector<const int^> v{};
+  mut v.push_back(pa);
+  std2::vector<const int^> w{};
+  mut w.push_back(pb);
+  CHECK(v == w);
+  mut w.push_back(pc);
+  CHECK(!(v == w));
+  CHECK(std2::compare(^const v, ^const w) == ordering::less);
+
+  std2::unordered_map<const int^, int> m{};
+  mut m.insert(pa, 10);
+  mut m.insert(pc, 20);
+  CHECK(m.contains_key(^const pb));
+  CHECK_EQ(m.size(), 2u);
+
+  std2::map<const int^, int> o{};
+  mut o.insert(pc, 2);
+  mut o.insert(pa, 1);
+  CHECK_EQ(*o.get(^const pb).or_panic(), 1);
+}
+
+void arrays_and_cells() safe {
+  [std2::string; 2] names { std2::string("ab"), std2::string("cd") };
+  [std2::string; 2] copy = std2::clone(^const names);
+  mut copy[0].append(sv("!"));
+  CHECK(names[0].str() == sv("ab"));
+  CHECK(copy[0].str() == sv("ab!"));
+  CHECK(copy[1].str() == sv("cd"));
+
+  [int; 3] xs { 1, 2, 3 };
+  [int; 3] ys = std2::clone(^const xs);
+  CHECK(impl<[int; 3], equal>::eq(^const xs, ^const ys));
+
+  std2::cell<int> c1(5);
+  std2::cell<int> c2 = std2::clone(^const c1);
+  c1.set(6);
+  CHECK_EQ(c2.get(), 5);
+
+  char32_t e = U'\u00e9';
+  char32_t bad = 0xD800;
+  CHECK(std2::display_string(^const e).str() == sv("\u00e9"));
+  CHECK(std2::display_string(^const bad).str() == sv("\ufffd"));
+}
+
 int main() safe {
+  borrows();
+  arrays_and_cells();
   builtins();
   user_type();
   strings();
