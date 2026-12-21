@@ -40,6 +40,22 @@ int unsafe_cell_case() safe {
   unsafe { return **c.get(); }
 }
 
+void store_ref_cell/(a)(const std2::ref_cell<const int^/a>^ c,
+                        const int^/a v) safe {
+  auto m = c->borrow_mut();
+  *mut m = v;
+}
+
+int ref_cell_case() safe {
+  int x = 1;
+  std2::ref_cell<const int^> c(^x);
+  {
+    int y = 2;
+    store_ref_cell(^c, ^y);
+  } // expected-error {{'y' goes out of scope while it is still borrowed}}
+  return **c.borrow();
+}
+
 // A user class with a mutable member follows the same rule.
 template<class T>
 struct memo {
