@@ -141,6 +141,21 @@ for every library, not only std2.
 - **S1.** `atomic<T>` requires `is_clone_v<T>`, and is `send` and `sync` only
   when `T` is `send`: it hands copies of `T` to whichever thread loads it.
 
+## Found later
+
+- **B10** (2026-12-21, found while writing the std2 spec's cells clause).
+  Memory error in safe code: `cell<T>` was covariant in the lifetimes of
+  `T`, while Rust's `Cell<T>` is invariant. A safe function taking
+  `const cell<const int^/a>^` and `const int^/a` could store its second
+  argument in the cell; the caller passed a cell of a longer borrow and a
+  borrow of a block-scoped `y`, and read the cell after the block: ASan
+  stack-use-after-scope. `unsafe_cell` holds its value in a `mutable`
+  member, and the variance rule did not treat a `mutable` member as
+  writable through a shared borrow. Fix (compiler): every lifetime in a
+  `mutable` member is invariant (`ASTContext::getClassLifetimeVariance`),
+  which makes `unsafe_cell`, `cell`, `ref_cell` and any user class with a
+  `mutable` member invariant. Test: `audit/cell-variance.fail.cpp`.
+
 Not defects, but stated for the record:
 - `box::get`, `box::leak`, `string::data`, `vector::data` and
   `initializer_list::data` are safe and return raw pointers. That is sound
