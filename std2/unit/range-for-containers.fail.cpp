@@ -1,4 +1,4 @@
-// A ranged-for over a container or slice keeps it borrowed for the loop, and
+// A ranged-for over a container, slice or array keeps it borrowed for the loop, and
 // the ordered and hash containers have no mutable form: changing a key in
 // place would break their order or put it in the wrong bucket.
 // REQUIRES: safecxx
@@ -21,6 +21,23 @@ void slice_used_while_mutably_iterated() safe {
   for (int^ e : s) { // expected-note {{mutable borrow}}
     int n = (*s)~length; // expected-error {{while it is mutably borrowed}}
     *e = 0; // expected-note {{borrow later used here, through 'e'}}
+  }
+}
+
+struct owned {
+  std2::string s;
+};
+
+void array_consumed_then_used() safe {
+  [owned; 2] a { owned{std2::string("x")}, owned{std2::string("y")} };
+  for (owned e : rel a) { } // expected-note {{'a' relocated here}}
+  size_t n = a[0].s.size(); // expected-error {{after it was relocated}}
+}
+
+void array_written_while_iterated() safe {
+  [int; 2] a { 1, 2 };
+  for (const int^ e : ^const a) { // expected-note {{shared borrow of 'a' created here}} expected-note {{borrow later used here, through '__iter1'}}
+    a[1] = *e; // expected-error {{cannot write to 'a[1]' while it is borrowed}}
   }
 }
 
