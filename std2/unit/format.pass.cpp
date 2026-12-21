@@ -1,6 +1,8 @@
 // std2::format and the formatting forms of print and println: std::format's
 // syntax over numbers, bool, characters, std2 strings and views, and types
-// that implement display, which take a string's width and alignment.
+// that implement display, which take a string's width and alignment. An
+// argument may be a borrow, formatted as what it borrows, and a char32_t
+// prints as the character.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t | FileCheck %s
@@ -55,6 +57,27 @@ int main() safe {
   CHECK(std2::format("[{:>8}]", p).str() == sv("[  (3, 4)]"));
   std2::box<point> boxed(point{ 1, 2 });
   CHECK(std2::format("{}", boxed).str() == sv("(1, 2)"));
+
+  // A width and a precision taken from arguments, one through a borrow.
+  int width = 6;
+  const int^ places = ^const width;
+  CHECK(std2::format("[{:{}}] [{:.{}f}]", n, width, d, 1).str() == sv("[    42] [1.5]"));
+  CHECK(std2::format("[{:>{}}]", p, places).str() == sv("[(3, 4)]"));
+
+  // Borrows format as the value they borrow, with its specification.
+  const int^ r = ^const n;
+  const int^ const^ rr = ^const r;
+  CHECK(std2::format("{} {:x} {:>4}", r, r, rr).str() == sv("42 2a   42"));
+  const point^ pr = ^const p;
+  CHECK(std2::format("{:<8}|", pr).str() == sv("(3, 4)  |"));
+
+  // char32_t prints as the character in UTF-8, and a value that isn't a
+  // Unicode scalar value as U+FFFD.
+  char32_t e = U'\u00e9';
+  char32_t surrogate = char32_t(0xD800);
+  CHECK(std2::format("{}{}", e, U'!').str() == sv("\xc3\xa9!"));
+  CHECK(std2::format("[{:>3}]", e).str() == sv("[  \xc3\xa9]"));
+  CHECK(std2::format("{}", surrogate).str() == sv("\xef\xbf\xbd"));
 
   // The arguments are only borrowed.
   std2::string again = std2::format("{}{}", name, name);
