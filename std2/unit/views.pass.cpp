@@ -1,6 +1,8 @@
 // std2::views (transform, filter, enumerate, take, drop, zip, concat) and
 // the consuming functions (fold_left, count, any_of, all_of, none_of,
-// to_vector); iteration of deque, and of a map's keys and values.
+// to_vector); iteration of deque, and of a map's keys and values; transform
+// with a function that returns a borrow of its item; views over mutable
+// borrows; by_ref.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
@@ -167,8 +169,72 @@ void two_sources() safe {
   CHECK_EQ(std2::count(views::zip(none.iter(), w.iter())), 0u);
 }
 
+struct point { int x; int y; };
+
+const int^ y_of(const point^ p) safe { return ^const p->y; }
+
+int^ x_of(point^ p) safe { return ^p->x; }
+
+// transform's function may return a borrow of its item, which lives as long
+// as the source's items do (Rust's map with a projection).
+void projections() safe {
+  std2::vector<point> ps{};
+  mut ps.push_back(point{1, 10});
+  mut ps.push_back(point{2, 20});
+
+  int ys = 0;
+  for (const int^ y : views::transform(ps.iter(), y_of)) ys += *y;
+  CHECK_EQ(ys, 30);
+
+  // The borrows outlive the adaptor.
+  std2::vector<const int^> kept = std2::to_vector(
+      views::transform(ps.iter(), [](const point^ p) safe -> const int^ { return ^const p->y; }));
+  CHECK_EQ(*kept[1], 20);
+
+  // Through mutable borrows: the items write into the vector.
+  for (int^ x : views::transform(mut ps.iter(), x_of)) *x *= 100;
+  CHECK_EQ(ps[0].x, 100);
+  CHECK_EQ(ps[1].x, 200);
+}
+
+// A view over mutable borrows can't be copied, so a named one is iterated
+// by relocating it, or through views::by_ref, which leaves the rest of the
+// items in it.
+void mutable_views() safe {
+  std2::vector<int> v = numbers(6);
+  auto evens = views::filter(mut v.iter(), [](int^ const^ x) safe -> bool { return **x % 2 == 0; });
+  for (int^ x : views::by_ref(^evens)) {
+    *x = 0;
+    break;
+  }
+  int rest = 0;
+  for (int^ x : rel evens) {
+    rest += *x;
+    *x = -1;
+  }
+  CHECK_EQ(rest, 10);
+  CHECK_EQ(v[1], 0);
+  CHECK_EQ(v[3], -1);
+  CHECK_EQ(v[5], -1);
+  CHECK_EQ(v[0], 1);
+
+  // by_ref over a slice iterator, which is stepped further afterwards.
+  auto it = v.iter();
+  CHECK_EQ(std2::count(views::take(views::by_ref(^it), 2)), 2u);
+  CHECK_EQ(std2::count(rel it), 4u);
+
+  // A view over shared borrows is copied: each loop runs from the start.
+  auto doubled = views::transform(v.iter(), [](const int^ x) safe -> int { return *x * 2; });
+  int a = 0, b = 0;
+  for (int x : doubled) a += x;
+  for (int x : doubled) b += x;
+  CHECK_EQ(a, b);
+}
+
 int main() safe {
   adaptors();
+  projections();
+  mutable_views();
   two_sources();
   consumers();
   containers();
