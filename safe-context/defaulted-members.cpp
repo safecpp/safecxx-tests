@@ -9,7 +9,7 @@
 struct Legacy {
   Legacy();
   Legacy(const Legacy &);
-  ~Legacy();
+  ~Legacy(); // expected-note {{'~Legacy' is declared here without 'safe'}}
 };
 
 struct Checked {
@@ -72,6 +72,6 @@ void use() safe {
   Nested n;
 
   HoldsLegacy l; // expected-error {{calling constructor 'HoldsLegacy', which is not 'safe', is unsafe in a safe context}} \
-                 // expected-error {{calling destructor '~HoldsLegacy', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
+                 // expected-error {{destroying 'HoldsLegacy' is unsafe in a safe context, because it calls '~Legacy', which is not 'safe'}} expected-note {{wrap the statement in an 'unsafe' block}}
   unsafe { HoldsLegacy in_block; }
 }

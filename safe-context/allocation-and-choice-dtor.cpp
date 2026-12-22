@@ -24,7 +24,7 @@ struct U {
 };
 
 struct Unsafe {
-  ~Unsafe() { }
+  ~Unsafe() { } // expected-note {{'~Unsafe' is declared here without 'safe'}}
 };
 
 template<class T>
@@ -54,7 +54,7 @@ void choices() safe {
 }
 
 void bad_choice() safe {
-  bad e = .none; // expected-error {{calling destructor '~bad', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
+  bad e = .none; // expected-error {{destroying 'bad' is unsafe in a safe context, because it calls '~Unsafe', which is not 'safe'}} expected-note {{wrap the statement in an 'unsafe' block}}
 }
 
 struct S {

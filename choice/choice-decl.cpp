@@ -76,7 +76,7 @@ choice WithMembers {
 private:
   void helper();
 public:
-  ~WithMembers();
+  ~WithMembers() safe;
 };
 
 // A forward declaration, and an elaborated type specifier naming a choice.
