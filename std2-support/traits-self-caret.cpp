@@ -68,7 +68,7 @@ struct Holder {
     self.t = v;
   }
   void reset(self^) safe {
-    self->t^.~T();
+    unsafe { self->t^.~T(); }
   }
 };
 Holder<int> h(1);
