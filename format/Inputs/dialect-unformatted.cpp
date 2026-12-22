@@ -104,3 +104,15 @@ std2::expected<int, int> parse(int c) safe {
     return.err(c);
   return.ok(c);
 }
+
+// `unsafe` before an expression is not an operand of `*` or `-`.
+int unsafe_forms(int x,int*p)safe{
+if(unsafe * p>1) return 1;
+return match(x){
+0=>unsafe * p;
+1=>unsafe - *p;
+2=>unsafe{int y=*p; y;}
+3=>unsafe return * p;
+_=>4;
+};
+}

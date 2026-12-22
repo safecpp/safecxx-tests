@@ -47,7 +47,7 @@ void fine() safe {
 // expected-note@std2/core.h:* 1 {{because 'FnMut<}}
 // expected-note@std2/core.h:* 1 {{because 'safe(mut f(^args))' evaluated to false}}
 // expected-note@std2/core.h:* 1 {{candidate template ignored: constraints not satisfied [with P =}}
-// expected-note@std2/core.h:* 8 {{wrap the statement in an 'unsafe' block}}
+// expected-note@std2/core.h:* 8 {{put 'unsafe' before the match arm's expression}}
 
 // Each call to a function that is not safe also notes where the callee is
 // declared.
