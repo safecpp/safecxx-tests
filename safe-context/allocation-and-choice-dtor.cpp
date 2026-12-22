@@ -84,3 +84,8 @@ void writes(int* unsafe p, int* plainp) safe {
   __rel_write(q, 1); // expected-error {{calling '__rel_write', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
   __rel_write(plainp + 1, 1); // expected-error {{calling '__rel_write', which is not 'safe', is unsafe in a safe context}} expected-error {{pointer arithmetic is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@22 {{'U' is declared here without 'safe'}}
+// expected-note@61 {{'operator new' is declared here without 'safe'}}

@@ -66,7 +66,8 @@ void location() safe {
 
 // Any bytes are still fine where no string_constant is made.
 void bytes() safe {
-  unsafe { const char* p = "\xff\xfe"; (void)p; }
+  const char* p = "\xff\xfe";
+  (void)p;
   const char a[] = "\xff";
   (void)a;
 }

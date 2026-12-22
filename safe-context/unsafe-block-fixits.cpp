@@ -29,3 +29,7 @@ int deref(int* p) safe {
 // CHECK: fix-it:"{{.*}}":{18:14-18:14}:" }"
 // CHECK: fix-it:"{{.*}}":{22:3-22:3}:"unsafe { "
 // CHECK: fix-it:"{{.*}}":{22:20-22:20}:" }"
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@13 2 {{'legacy' is declared here without 'safe'}}

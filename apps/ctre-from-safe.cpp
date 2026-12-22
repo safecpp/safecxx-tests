@@ -45,3 +45,8 @@ bool without_unsafe(std2::string_view text) safe {
   std::string_view legacy(text.data(), text.size()); // expected-error {{calling constructor 'basic_string_view', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
   return static_cast<bool>(ctre::match<date>(legacy)); // expected-error {{calling 'operator bool', which is not 'safe', is unsafe in a safe context}} expected-error-re {{calling 'operator(){{.*}}', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@ctre/wrapper.hpp:206 {{'operator()<std::basic_string_view<char> &>' is declared here without 'safe'}}
+// expected-note@ctre/return_type.hpp:410 {{'operator bool' is declared here without 'safe'}}

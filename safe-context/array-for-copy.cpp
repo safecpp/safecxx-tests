@@ -37,3 +37,7 @@ int safe_copy_constructor() safe {
   for (safe_copy e : arr) n += e.v; // expected-error {{implicit copy from an lvalue of type 'safe_copy' is not allowed}}
   return n;
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@12 {{'legacy_copy' is declared here without 'safe'}}

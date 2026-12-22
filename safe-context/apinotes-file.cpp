@@ -16,3 +16,7 @@ int use(mylib::Widget w) safe {
   r += mylib::legacy(2); // expected-error {{calling 'legacy', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
   return r;
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@mylib.h:7 {{'legacy' is declared here without 'safe'}}

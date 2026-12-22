@@ -112,3 +112,11 @@ void use() safe {
   Wrap<Checked> ok;
   Wrap<LegacyDefault> bad; // expected-note {{in defaulted default constructor for 'Wrap<LegacyDefault>' first required here}}
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@19 2 {{'LegacyDefault' is declared here without 'safe'}}
+// expected-note@26 {{'LegacyCopy' is declared here without 'safe'}}
+// expected-note@33 {{'operator=' is declared here without 'safe'}}
+// expected-note@40 2 {{'~LegacyDtor' is declared here without 'safe'}}
+// expected-note@43 {{'operator==' is declared here without 'safe'}}

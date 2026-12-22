@@ -42,3 +42,7 @@ template <bool B> constexpr bool lambda_is_safe() {
 }
 static_assert(lambda_is_safe<true>());
 static_assert(!lambda_is_safe<false>());
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@25 {{the lambda is declared here without 'safe'}}

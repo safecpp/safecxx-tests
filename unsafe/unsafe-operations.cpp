@@ -99,3 +99,10 @@ struct Holder {
   Holder() safe : s("x") {}
   ~Holder() safe {}
 };
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@14 5 {{'String' is declared here without 'safe'}}
+// expected-note@15 5 {{'~String' is declared here without 'safe'}}
+// expected-note@16 {{'size' is declared here without 'safe'}}
+// expected-note@23 {{'legacy' is declared here without 'safe'}}

@@ -25,3 +25,8 @@ void legacy_caller() {
   legacy();
   checked();                // Normal code may call safe functions.
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@8 {{'legacy' is declared here without 'safe'}}
+// expected-note@12 {{'legacy_member' is declared here without 'safe'}}

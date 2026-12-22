@@ -123,3 +123,11 @@ void indirect(void (*fp)(), void (*sfp)() safe) safe {
 void deletes(Trivial *t) safe {
   delete t; // expected-error {{a delete-expression is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@11 2 {{'Legacy' is declared here without 'safe'}}
+// expected-note@12 3 {{'~Legacy' is declared here without 'safe'}}
+// expected-note@53 2 {{'legacy_value' is declared here without 'safe'}}
+// expected-note@78 {{'begin' is declared here without 'safe'}}
+// expected-note@79 {{'end' is declared here without 'safe'}}

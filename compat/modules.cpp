@@ -38,7 +38,7 @@ int main() safe {
   Maybe<int> m = .some(4);
   int x = 1;
   int r = at(s, 1) + unwrap_or(m, 0) + q.1;
-  unsafe { r += deref<int>(&x); }
+  r += deref<int>(&x);
   Foo f { 5 };
   static_assert(impl<Foo, IShow>);
   r += f.IShow::show() + show_it(^const f);

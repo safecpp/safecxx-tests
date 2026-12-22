@@ -78,3 +78,7 @@ void no_begin(double n) safe {
   for (int x : n) // expected-error {{invalid range expression of type 'double'; no viable 'begin' function available}}
     (void)x;
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@67 {{'iter' is declared here without 'safe'; its definition performs only safe operations, so it can be declared 'safe'}}

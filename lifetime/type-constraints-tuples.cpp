@@ -44,13 +44,13 @@ void unconstrained((U, T) p) safe {
 using fn = void(*)(const int^/static) safe;
 
 void use(const int^/static p) safe {
-  unsafe { (int, const int^/static) a = (1, p); one(&a); }
-  unsafe { (bool, const int^/static) b = (true, p); two(&b); }
+  (int, const int^/static) a = (1, p);
+  one(&a);
+  (bool, const int^/static) b = (true, p);
+  two(&b);
   by_value((1, p));
-  unsafe {
-    (fn, (const int^/static, const int^/static)) c = (reader, (p, p));
-    nested(&c);
-  }
+  (fn, (const int^/static, const int^/static)) c = (reader, (p, p));
+  nested(&c);
   unconstrained((1, p)); // expected-note {{in instantiation of function template specialization}}
 }
 

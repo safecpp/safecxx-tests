@@ -46,3 +46,11 @@ void default_args() safe {
                        // expected-error {{calling destructor '~Alloc', which is not 'safe', is unsafe in a safe context}} \
                        // expected-error {{calling destructor '~Str', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
 }
+
+// Each call to a function that is not safe also notes where the callee is
+// declared.
+// expected-note@20 {{'operator[]' is declared here without 'safe'}}
+// expected-note@30 {{'Alloc' is declared here without 'safe'}}
+// expected-note@31 {{'~Alloc' is declared here without 'safe'}}
+// expected-note@35 {{'Str' is declared here without 'safe'}}
+// expected-note@36 {{'~Str' is declared here without 'safe'}}
