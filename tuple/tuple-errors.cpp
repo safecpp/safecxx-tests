@@ -26,6 +26,6 @@ A a;   // expected-error {{tuple element 1 has abstract type 'Abstract'}} \
        // expected-note {{in instantiation of template class '(int, Abstract)' requested here}}
 
 // References and borrows are allowed.
-int x;
-(int &, int ^) refs { &x, ^x };
+int x, y;
+(int &, int ^) refs { &x, ^y };
 static_assert(sizeof((int &, char)) == 2 * sizeof(void *));
