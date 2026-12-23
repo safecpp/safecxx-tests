@@ -120,6 +120,23 @@ void floats() safe {
   CHECK(1.0 / minus_zero < 0.0);
 }
 
+// Not every standard library's from_chars reads a long double.
+void long_doubles() safe {
+  long double inf = 1.0L / static_cast<long double>(0);
+  CHECK_EQ(std2::parse<long double>("0.1").or_panic(), 0.1L);
+  CHECK_EQ(std2::parse<long double>("-2.5").or_panic(), -2.5L);
+  CHECK_EQ(std2::parse<long double>("+.5e1").or_panic(), 5.0L);
+  CHECK_EQ(std2::parse<long double>("1e400").or_panic(), 1e400L);
+  CHECK_EQ(std2::parse<long double>("1e5000").or_panic(), inf);
+  CHECK_EQ(std2::parse<long double>("-Infinity").or_panic(), -inf);
+  long double nan = std2::parse<long double>("NaN").or_panic();
+  CHECK(nan != nan);
+  const std2::string_view bad_texts[] = {
+      "-", ".", " 1", "1 ", "0x1", "--1", "-+1", "+-1", "nan(1)", "1e", "e1"};
+  for (const std2::string_view^ bad : bad_texts)
+    CHECK(std2::parse<long double>(*bad).unwrap_err() == std2::parse_error::invalid);
+}
+
 void float_specials() safe {
   double zero = 0.0;
   double inf = 1.0 / zero;
@@ -194,6 +211,7 @@ int main() safe {
   integer_limits();
   integer_errors();
   floats();
+  long_doubles();
   float_specials();
   float_errors();
   from_a_cut();

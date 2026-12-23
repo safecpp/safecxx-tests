@@ -76,6 +76,32 @@ if safecxx:
     std = lit_config.params.get("std")
     if std:
         config.substitutions.append((r"-std=c\+\+20\b", "-std=" + std))
+    # --param stdlib=libc++ runs the tests that use %safecxx with libc++ in
+    # place of libstdc++. test/tools/build-libcxx.sh builds it. The output goes
+    # to its own directory, so that both kinds of run can go on at once.
+    stdlib = lit_config.params.get("stdlib", "libstdc++")
+    if stdlib == "libc++":
+        libcxx = os.path.join(repo_root, "build", "libcxx")
+        if not glob.glob(os.path.join(libcxx, "lib", "libc++.so*")):
+            lit_config.fatal("libc++ not found in %s; run test/tools/build-libcxx.sh" % libcxx)
+        config.substitutions.append(("-lstdc\\+\\+", "-L{0} -Wl,-rpath,{0} -lc++ -lc++abi".format(
+            os.path.join(libcxx, "lib"))))
+        config.test_exec_root = os.path.join(repo_root, "build", "test-libcxx")
+        # A script stands for the compiler with its options, because some
+        # tests pass %safecxx to a tool as the path of the compiler.
+        os.makedirs(config.test_exec_root, exist_ok=True)
+        wrapper = os.path.join(config.test_exec_root, "clang")
+        with open(wrapper, "w") as f:
+            f.write("#!/bin/sh\nexec %s -nostdinc++ -isystem %s \"$@\"\n" % (
+                shlex.quote(safecxx),
+                shlex.quote(os.path.join(libcxx, "include", "c++", "v1"))))
+        os.chmod(wrapper, 0o755)
+        config.substitutions = [
+            (key, wrapper if key == "%safecxx" else value)
+            for key, value in config.substitutions]
+    elif stdlib != "libstdc++":
+        lit_config.fatal("stdlib must be libstdc++ or libc++, not %s" % stdlib)
+    config.available_features.add(stdlib)
     # std2.h ships with the compiler's resource headers, so tests include
     # <std2.h> with no include path.
     try:

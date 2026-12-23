@@ -48,5 +48,5 @@ bool without_unsafe(std2::string_view text) safe {
 
 // Each call to a function that is not safe also notes where the callee is
 // declared.
-// expected-note@ctre/wrapper.hpp:206 {{'operator()<std::basic_string_view<char> &>' is declared here without 'safe'}}
+// expected-note-re@ctre/wrapper.hpp:206 {{'operator()<std::{{.*}}string_view{{.*}} &>' is declared here without 'safe'}}
 // expected-note@ctre/return_type.hpp:410 {{'operator bool' is declared here without 'safe'}}

@@ -48,4 +48,5 @@ int main(int argc, char** argv) {
   puts("returned");
   return 0;
 }
-// SAFE: terminate
+// libstdc++ says "terminate called", libc++ "terminating".
+// SAFE: terminat

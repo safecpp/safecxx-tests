@@ -10,6 +10,8 @@
 
 #feature on safety
 
+bool is(const std2::string^ s, std2::string_view want) safe { return s.str() == want; }
+
 bool all_digits(const std2::string^ s) safe {
   const [char; dyn]^ units = s.str().slice();
   for (std::size_t i = 0; i < (*units)~length; ++i)
@@ -27,6 +29,15 @@ int main() safe {
   std2::string big = std2::to_string(1e400L);
   CHECK_EQ(big.size(), 401u);
   CHECK(all_digits(^const big));
+
+  // The shortest digits that read back as the same long double.
+  CHECK(is(std2::to_string(0.1L), "0.1"));
+  CHECK(is(std2::to_string(-2.25L), "-2.25"));
+  CHECK(is(std2::to_string(0.0L), "0"));
+  CHECK(is(std2::to_string(-0.0L), "-0"));
+  CHECK(is(std2::to_string(1200.0L), "1200"));
+  CHECK(is(std2::to_string(0.00012L), "0.00012"));
+  CHECK(is(std2::to_string(1.0L / 3), "0.33333333333333333334"));
 
   std2::string huge = std2::to_string(1e4000L);
   // The nearest long double to 1e4000 is just below it, so its exact
