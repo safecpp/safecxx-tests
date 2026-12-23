@@ -2,7 +2,8 @@
 // clear of the standard headers that are expensive to include: it is the
 // part for code that watches its build time. The check of which standard
 // headers were pulled in reads libstdc++'s include guards, so it only runs
-// there.
+// there. No part declares the POSIX functions of <unistd.h>, whose names, such
+// as write, a program may use for its own.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -DPART_CORE %s
 // RUN: %safecxx -std=c++20 -fsyntax-only -DPART_SYNC %s
@@ -11,6 +12,8 @@
 // RUN: %safecxx -std=c++20 -fsyntax-only -DPART_ALL %s
 
 #feature on safety
+
+enum names { write, pipe, link };
 
 #if defined(PART_CORE)
 #include <std2/core.h>
