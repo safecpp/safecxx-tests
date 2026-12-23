@@ -4,7 +4,6 @@
 
 #feature on safety
 #include <std2.h>
-#include <std2/sync.h>
 #include <string>
 
 struct M { int n = 0; M() safe; ~M(); }; // expected-note 1+ {{'~M' is declared here without 'safe'}}

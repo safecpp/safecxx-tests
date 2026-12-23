@@ -8,7 +8,6 @@
 
 #feature on safety
 #include <std2.h>
-#include <std2/interop.h>
 
 void from_view(std::string_view v) safe {
   auto s = std2::from_std(v); // expected-error {{calling 'from_std<char>', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}

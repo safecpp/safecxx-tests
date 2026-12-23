@@ -10,7 +10,9 @@
 // (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
-// REQUIRES: safecxx-mut, safecxx-std2
+// The errors name std2::string, which the std2 module prints as
+// std2::basic_string<char>: Clang leaves preferred_name out of modules.
+// REQUIRES: safecxx-mut, safecxx-std2, std2-header
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety

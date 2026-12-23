@@ -1,7 +1,7 @@
 // std2.h is one of the compiler's resource headers: <std2.h> is found with no
 // include path, the file sits in the resource directory, and including it
 // twice is harmless.
-// REQUIRES: safecxx, safecxx-std2
+// REQUIRES: safecxx, safecxx-std2, std2-header
 // RUN: %safecxx -std=c++20 -fsyntax-only -H %s 2>&1 | FileCheck %s --check-prefix=PATH
 // RUN: %safecxx -std=c++20 %s -lstdc++ -o %t
 // RUN: %t | FileCheck %s

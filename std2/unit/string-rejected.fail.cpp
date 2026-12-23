@@ -2,7 +2,9 @@
 // copy, an implicit allocation from a literal, a view of nothing, push on
 // a string that isn't UTF-8, edits without 'mut', parse for types that
 // aren't numbers, and mixing character types.
-// REQUIRES: safecxx
+// The errors name std2::string, which the std2 module prints as
+// std2::basic_string<char>: Clang leaves preferred_name out of modules.
+// REQUIRES: safecxx, std2-header
 // RUN: %safecxx -std=c++20 -fsyntax-only -ferror-limit=0 -Xclang -verify -Xclang -verify-ignore-unexpected=note %s
 
 #feature on safety

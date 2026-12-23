@@ -102,6 +102,28 @@ if safecxx:
     elif stdlib != "libstdc++":
         lit_config.fatal("stdlib must be libstdc++ or libc++, not %s" % stdlib)
     config.available_features.add(stdlib)
+    # --param std2=module runs the tests that include <std2.h> with the std2
+    # module in its place: test/tools/std2-module-clang.py stands for the
+    # compiler.
+    std2 = lit_config.params.get("std2", "header")
+    if std2 == "module":
+        compiler = dict(config.substitutions)["%safecxx"]
+        config.test_exec_root += "-module"
+        os.makedirs(config.test_exec_root, exist_ok=True)
+        wrapper = os.path.join(config.test_exec_root, "clang")
+        with open(wrapper, "w") as f:
+            f.write("#!/bin/sh\nexec %s %s %s %s \"$@\"\n" % tuple(map(shlex.quote, (
+                sys.executable,
+                os.path.join(config.test_source_root, "tools", "std2-module-clang.py"),
+                compiler,
+                os.path.join(config.test_exec_root, "std2")))))
+        os.chmod(wrapper, 0o755)
+        config.substitutions = [
+            (key, wrapper if key == "%safecxx" else value)
+            for key, value in config.substitutions]
+    elif std2 != "header":
+        lit_config.fatal("std2 must be header or module, not %s" % std2)
+    config.available_features.add("std2-" + std2)
     # std2.h ships with the compiler's resource headers, so tests include
     # <std2.h> with no include path.
     try:
@@ -109,6 +131,9 @@ if safecxx:
             [safecxx, "-print-resource-dir"], text=True).strip()
     except (OSError, subprocess.CalledProcessError):
         resource_dir = ""
+    #   %std2_module, the source of the std2 module that ships with them.
+    config.substitutions.append(
+        ("%std2_module", os.path.join(resource_dir, "include", "std2", "std2.cppm")))
     # The migration tools built with the fork, next to it:
     #   %clang_tidy (feature clang-tidy), %clangd (feature clangd) and
     #   %clang_format (feature clang-format).
