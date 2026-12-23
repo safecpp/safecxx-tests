@@ -30,7 +30,7 @@ void implicit_allocation() safe {
 }
 
 void empty_view() safe {
-  std2::string_view v; // expected-error {{call to deleted constructor of 'std2::string_view' (aka 'basic_string_view<char>')}}
+  std2::string_view v; // No value until one is assigned; see friction/declarations.cpp.
   std2::string_view w{}; // expected-error {{call to deleted constructor of 'std2::string_view' (aka 'basic_string_view<char>')}}
 }
 

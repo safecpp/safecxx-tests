@@ -56,10 +56,10 @@ static_assert(count(1, 2, 3) == 6);
 #ifndef PRINT
 template<class... Ts>
 void void_element(Ts... ts) {
-  ((ts, (void)0), ...); // expected-error {{tuple element 1 cannot have void type 'void'}} \
-                        // expected-note {{in instantiation of template class '(int, void)' requested here}}
+  ((ts, (void)0), ...); // expected-error {{a tuple element cannot have void type 'void'}} \
+                        // expected-note {{for the comma operator, remove the parentheses}}
 }
-template void void_element(int); // expected-note {{in instantiation of function template specialization 'void_element<int>' requested here}}
+template void void_element(int);
 #endif
 
 // A dependent tuple expression is rebuilt at instantiation.

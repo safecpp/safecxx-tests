@@ -61,3 +61,27 @@ void accepted(std2::vector<Ok>^ v, std2::vector<unsafe M>^ u, std2::map<int, std
 }
 void in_unsafe(std2::vector<M>^ v) safe { unsafe { mut v.clear(); } }
 void not_safe(std2::vector<M>^ v) { mut v.clear(); wipe(v); }
+
+// The objects are also found through a borrow that a member of an argument
+// holds, as an iterator does.
+template<typename T> struct Cursor/(a) { T^/a p; };
+template<typename T> struct Nested/(a) { Cursor<T>/a c; };
+template<typename T> struct Reader/(a) { const T^/a p; };
+template<typename T> void end_cursor(Cursor<T> c) safe { unsafe { (*c.p).~T(); } }
+template<typename T> void end_through(Cursor<T>^ c) safe { unsafe { (*c->p).~T(); } }
+template<typename T> void end_nested(Nested<T> n) safe { unsafe { (*n.c.p).~T(); } }
+template<typename T> int read_cursor(Cursor<T> c) safe { return 1; }
+void inside(M^ m, Ok^ k) safe {
+  end_cursor(Cursor<M>{^*m}); // expected-error {{calling 'end_cursor<M>' is unsafe}} expected-note {{'unsafe' block}}
+  Cursor<M> c{^*m};
+  end_through(^c); // expected-error {{calling 'end_through<M>' is unsafe}} expected-note {{'unsafe' block}}
+  end_nested(Nested<M>{Cursor<M>{^*m}}); // expected-error {{calling 'end_nested<M>' is unsafe}} expected-note {{'unsafe' block}}
+  read_cursor(Cursor<M>{^*m});
+  end_cursor(Cursor<Ok>{^*k});
+}
+
+// A const borrow is trusted: destroying what it refers to takes a const_cast
+// in the template's unsafe-block, whose author answers for it. This records
+// that the call is accepted.
+template<typename T> void through_const(const T^ t) safe { unsafe { const_cast<T&>(*addr *t).~T(); } }
+void const_borrow(const M^ m) safe { through_const(m); }

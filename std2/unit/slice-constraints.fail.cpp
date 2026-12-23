@@ -20,8 +20,9 @@ void write_through_shared(const [int; dyn]^ s) safe {
   s[0] = 1; // expected-error {{read-only variable is not assignable}}
 }
 
-// Sorting needs a mutable slice. The call is rejected where sort tries to
-// move an element, inside std2.h.
+// Sorting needs a mutable slice, which is said at the call.
 void sort_through_shared(const std2::vector<int>^ v) safe {
-  std2::sort(v.slice()); // expected-error@*:* 2 {{first argument to '__rel_write' must be a pointer to a non-const object type}}
+  std2::sort(v.slice()); // expected-error {{no matching function for call to 'sort'}}
+  // expected-note@*:* {{constraints not satisfied}} expected-note@*:* {{does not satisfy 'mutable_element'}}
+  // expected-note@*:* {{evaluated to false}} expected-note@*:* {{requires 2 arguments, but 1 was provided}}
 }

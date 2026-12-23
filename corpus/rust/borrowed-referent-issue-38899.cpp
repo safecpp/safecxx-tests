@@ -7,7 +7,6 @@
 //
 // REQUIRES: safecxx-borrowck, safecxx-lifetime, safecxx-std2
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// expected-no-diagnostics
 
 #feature on safety
 #include <std2.h>
@@ -17,15 +16,11 @@ struct Block/(a) {
   const unsigned char^/a unrelated;
 };
 
-// DIFFERS from rustc: rustc rejects borrowing *block->current while x, a
-// mutable borrow of block, is live until drop(x); this compiler accepts it,
-// because drp of a borrow is not a use of it (a later read through x is
-// rejected).
 void bump/(a)(Block/a^ block) safe {
-  Block/a^ ^ x = ^block;
+  Block/a^ ^ x = ^block; // expected-note {{mutable borrow of 'block' created here}}
   std2::println(*(*x)->current);
-  const unsigned char^/a p = ^const *block->current;
-  drp x;
+  const unsigned char^/a p = ^const *block->current; // expected-error {{cannot borrow '*block->current' while it is mutably borrowed}}
+  drp x; // expected-note {{borrow later used here, through 'x'}}
   drp p;
 }
 

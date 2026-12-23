@@ -10,20 +10,13 @@
 
 #feature on safety
 
-// expected-no-diagnostics
-
-// DIFFERS from rustc: rustc rejects the assignment, since drop(c) later
-// uses c; this compiler accepts it, because "drp" of a plain borrow (which
-// has no destructor) doesn't count as a use. Nothing reads through c, so
-// this is not unsound; "rel c" in place of "drp c" is rejected, and so is
-// "drp" of a struct with a destructor that holds the borrow.
 int main() safe {
   int _a = 3;
-  int^ b = ^_a;
+  int^ b = ^_a; // expected-note {{mutable borrow of '_a' created here}}
   {
     const int^ c = ^const *b;
-    _a = 4;
-    drp c;
+    _a = 4; // expected-error {{cannot write to '_a' while it is mutably borrowed}}
+    drp c; // expected-note {{borrow later used here, through 'c'}}
   }
   drp b;
 }

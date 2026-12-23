@@ -16,8 +16,12 @@ void copies(std2::file f) safe {
   take(rel f);
 }
 
+void never_opened() safe {
+  std2::file f; // expected-note {{'f' declared here}}
+  take(rel f); // expected-error {{cannot use uninitialized object 'f' of type 'std2::file'}}
+}
+
 void from_nothing() safe {
-  std2::file f; // expected-error {{no matching constructor for initialization of 'std2::file'}}
   std2::file g{}; // expected-error {{no matching constructor for initialization of 'std2::file'}}
   std2::file h(nullptr); // expected-error {{calling a private constructor of class 'std2::file'}} // expected-error {{calling constructor 'file', which is not 'safe', is unsafe in a safe context}}
 }
