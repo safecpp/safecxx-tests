@@ -91,8 +91,11 @@ void map_key_needs_less() safe {
 // expected-note@std2/core.h:* 6 {{candidate constructor not viable: constraints not satisfied}}
 // expected-note@std2/core.h:* 6 {{candidate constructor not viable: requires 0 arguments, but 1 was provided}}
 // expected-note@std2/core.h:* 2 {{candidate template ignored: constraints not satisfied [with F =}}
-// expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::map<plain, int>::found' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::detail::key_before<plain, plain>' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::detail::key_after<plain, plain>' requested here}}
 // expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::map<plain, int>::lower_bound' requested here}}
-// expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::unordered_map<equal_only, int>::bucket_of' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::map<plain, int>::found<plain>' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::map<plain, int>::first_not_before<plain>' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::unordered_map<equal_only, int>::bucket_of<equal_only>' requested here}}
 // expected-note@std2/core.h:* 1 {{candidate function not viable: constraints not satisfied}}
 // expected-note@std2/core.h:* 1 {{because 'impl<equal_only, hashable>' evaluated to false}}

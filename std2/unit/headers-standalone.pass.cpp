@@ -9,6 +9,7 @@
 // RUN: %safecxx -std=c++20 -fsyntax-only -DPART_SYNC %s
 // RUN: %safecxx -std=c++20 -fsyntax-only -DPART_FORMAT %s
 // RUN: %safecxx -std=c++20 -fsyntax-only -DPART_INTEROP %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -DPART_FILESYSTEM %s
 // RUN: %safecxx -std=c++20 -fsyntax-only -DPART_ALL %s
 
 #feature on safety
@@ -67,6 +68,11 @@ int use() safe {
 #include <std2/interop.h>
 
 void use(const std::string^ s) safe { std2::println(s); }
+
+#elif defined(PART_FILESYSTEM)
+#include <std2/filesystem.h>
+
+bool use() safe { return std2::filesystem::exists("a"); }
 
 #else
 #include <std2.h>
