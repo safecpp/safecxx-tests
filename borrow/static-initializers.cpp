@@ -9,7 +9,7 @@
 #include <std2.h>
 
 auto same/(a)(const std2::string^/a s) safe -> const std2::string^/a { return s; }
-static const std2::string shared("s");
+static const std2::string shared{};
 
 const std2::string^/static const g1 = same(^const std2::string("x")); // expected-error {{cannot drop a temporary while it is borrowed}}
 const std2::string_view/static g2 = std2::string("x").str(); // expected-error {{cannot drop a temporary while it is borrowed}}
@@ -22,8 +22,8 @@ void in_function() safe {
   static const std2::string^/static const s = same(^const std2::string("x")); // expected-error {{cannot drop a temporary while it is borrowed}}
   std2::string local("l");
   static const std2::string^/static const l = ^const local; // expected-error@+4 {{'local'}}
-  (void)*variable<std2::string>;
-  (void)*C<std2::string>::m;
+  unsafe { (void)*variable<std2::string>; }
+  unsafe { (void)*C<std2::string>::m; }
   int unset;
 }
 

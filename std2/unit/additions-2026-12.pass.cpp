@@ -18,7 +18,7 @@ using sv = std2::string_view;
 // Constant-initialized const objects that are written through shared
 // borrows.
 const std2::atomic<int> hits(0);
-const std2::cell<int> last_value(7);
+thread_local const std2::cell<int> last_value(7);
 
 void interior() safe {
   hits.fetch_add(1);

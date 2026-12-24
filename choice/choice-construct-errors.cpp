@@ -38,8 +38,11 @@ void reference(int i) {
   Ref r = Ref::r(i); // expected-error {{binding a mutable reference of type 'int &' to an lvalue requires 'mut' or '&'}}
 }
 
-// Constant evaluation of a choice isn't supported (nor in Circle).
-constexpr C k = C::b(1); // expected-error {{constexpr variable 'k' must be initialized by a constant expression}}
+// A choice is a constant when its payload is; see choice-constant.cpp.
+int run_time(); // expected-note {{declared here}}
+constexpr C k = C::b(1);
+constexpr C not_constant = C::b(run_time()); // expected-error {{constexpr variable 'not_constant' must be initialized by a constant expression}} \
+  // expected-note {{non-constexpr function 'run_time' cannot be used in a constant expression}}
 
 template<class T> choice Opt { default none, some(T) };
 // The payload of a '.a(args)' in a template is checked on instantiation.

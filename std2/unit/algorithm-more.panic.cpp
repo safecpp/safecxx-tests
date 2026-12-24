@@ -75,7 +75,7 @@ int main() safe {
   if (mode == "making") again();
   if (mode == "destroyed")
     std2::thread([]() safe {
-      at_end.used.set(true);
+      unsafe { at_end.used.set(true); }
       text.with([](const std2::string^ s) safe { std2::println(s->str()); });
     }).join();
   return 0;
