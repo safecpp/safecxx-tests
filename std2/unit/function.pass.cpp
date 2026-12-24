@@ -109,9 +109,45 @@ void threads() safe {
   CHECK_EQ(*total->lock(), 10);
 }
 
+// Captures may borrow what outlives the function.
+auto steps_over/(a)(vector<int>^/a log, const int^/a by) safe -> vector<function<int(int)>/a> {
+  vector<function<int(int)>/a> steps{};
+  mut steps.push_back([log](int x) mutable safe { mut log->push_back(x); return x; });
+  mut steps.push_back([by](int x) safe { return x + *by; });
+  return rel steps;
+}
+
+struct button/(a) {
+  function<void()>/a on_click;
+};
+
+void borrows() safe {
+  int n = 3;
+  function<int() const> f = [&n]() safe { return n; };
+  CHECK_EQ(f(), 3);
+  f = [p = ^const n]() safe { return *p + 1; };
+  CHECK_EQ(f(), 4);
+  vector<int> log{};
+  {
+    vector<function<int(int)>> steps = steps_over(^log, n);
+    int x = 1;
+    for (function<int(int)>^ step : ^steps) x = mut (*step)(x);
+    CHECK_EQ(x, 4);
+  }
+  CHECK_EQ(log.size(), 1);
+  int clicks = 0;
+  {
+    button b{[c = ^clicks]() mutable safe { ++*c; }};
+    mut b.on_click();
+    mut b.on_click();
+  }
+  CHECK_EQ(clicks, 2);
+}
+
 int main() {
   calls();
   arguments();
   ownership();
   threads();
+  borrows();
 }

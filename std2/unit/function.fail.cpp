@@ -1,4 +1,4 @@
-// What std2::function rejects: a callable that borrows a local variable, one
+// What std2::function rejects: a callable that outlives what it borrows, one
 // that keeps a borrowed argument, one that isn't safe to call, one that
 // changes its captures for a const signature, one that isn't send for a
 // send_function, copying it, and signatures it has no form for.
@@ -15,15 +15,20 @@ using std2::string_view;
 using std2::vector;
 
 void borrows_local() safe {
-  int n = 0;
-  function<int() const> f = [p = ^const n]() safe { return *p; };
+  function<int() const> f = []() safe { return 1; };
+  {
+    int n = 0;
+    f = [p = ^const n]() safe { return *p; };
+  } // expected-error {{'n' goes out of scope while it is still borrowed}}
   int q = f();
-} // expected-error {{'n' goes out of scope while it is still borrowed}}
+}
 
 void borrows_local_mut() safe {
   vector<int> v{};
   function<void()> f = [p = ^v]() mutable safe { mut p->push_back(1); };
-} // expected-error {{cannot drop 'v' while it is mutably borrowed}}
+  int n = v[0]; // expected-error {{cannot borrow 'v' while it is mutably borrowed}}
+  mut f();
+}
 
 function<int()> borrows_parameter/(a)(const int^/a n) safe {
   return function<int()>([n]() safe { return *n; }); // expected-error {{lifetime may not live long enough: /a must outlive /static}}
@@ -46,7 +51,6 @@ struct keeper {
 
 void keeps_argument_in_class() safe {
   function<void(const string^)> f(keeper<const string^>{vector<const string^>{}});
-  // expected-error@std2/core.h:* {{the lifetime of 'args' must outlive /static}}
   // expected-error@std2/core.h:* {{the lifetime of 'args' must outlive the lifetime of 'f'}}
 }
 
@@ -84,3 +88,31 @@ void result_borrows() safe {
   function<const string^(const string^) const> f = // expected-error@std2/core.h:* {{whose result doesn't borrow}}
       [](const string^ s) safe -> const string^ { return s; };
 }
+
+// Where no lifetime is written, a member and a return type hold a callable
+// that borrows only what is static.
+struct button { function<void()> on_click; };
+
+void borrows_into_member() safe {
+  int n = 0;
+  button b{[p = ^n]() mutable safe { ++*p; }};
+} // expected-error {{'n' goes out of scope while it is still borrowed}}
+
+function<int()> returns_borrow(const int^ n) safe {
+  return [n]() safe { return *n; }; // expected-error {{must outlive /static}}
+}
+
+void outlives_vector() safe {
+  vector<function<int() const>> all{};
+  {
+    int n = 1;
+    mut all.push_back([p = ^const n]() safe { return *p; });
+  } // expected-error {{'n' goes out of scope while it is still borrowed}}
+  (void)all.size();
+}
+
+void to_thread() safe {
+  int n = 1;
+  std2::thread t(send_function<void()>([p = ^const n]() safe { (void)*p; }));
+  (rel t).join();
+} // expected-error {{'n' goes out of scope while it is still borrowed}}
