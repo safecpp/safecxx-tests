@@ -25,7 +25,7 @@ interface make_iter {
   typename iter_mut_type;
   typename into_iter_type;
 
-  iter_type      iter(const self^) safe;
+  iter_type      iter(const self^) safe; // expected-note {{'make_iter::iter' declared here}}
   iter_mut_type  iter(self^) safe;
   into_iter_type iter(self) safe;
 };
@@ -64,7 +64,7 @@ impl C : std2::make_iter {
   using iter_type = Count;
   using iter_mut_type = Count;
   using into_iter_type = Count;
-  iter_type iter(const self^) override { return Count{0, 1}; }
+  iter_type iter(const self^) override { return Count{0, 1}; } // expected-error {{'impl<C, std2::make_iter>::iter' implements 'make_iter::iter', which is declared 'safe', so it must be declared 'safe' too}} expected-note {{declare it 'safe'}}
   iter_mut_type iter(self^) safe override { return Count{0, 1}; }
   into_iter_type iter(self) safe override { return Count{0, 1}; }
 };
