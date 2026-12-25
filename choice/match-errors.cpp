@@ -35,7 +35,7 @@ void patterns(C c, int i, char ch, F f) {
   (void)match(i) { ::n => 0; }; // expected-error {{a pattern that is not a literal must be parenthesized}}
   (void)match(c) { 0..5 => 0; }; // expected-error {{a range pattern cannot match a value of type 'C'; it must be an integer type}}
   (void)match(i) { {int}(x) => 0; }; // expected-error {{a type pattern for 'int' cannot match a value of type 'int', which is not a choice type}}
-  (void)match(i) { [x, y] => 0; }; // expected-error {{an aggregate pattern cannot match a value of type 'int'; it must be a tuple, an array of known bound or an aggregate class}}
+  (void)match(i) { [x, y] => 0; }; // expected-error {{an aggregate pattern cannot match a value of type 'int'; it must be a tuple, an array of known bound, a slice or an aggregate class}}
 }
 
 void bindings(C c, S s) {

@@ -140,7 +140,7 @@ void errors((int, int) t, int i, Derived d, Anon a, Private p) {
   (void)match(d) { [x, y] => 0; }; // expected-error {{an aggregate pattern cannot match 'Derived', which has a base class}}
   (void)match(a) { [x] => 0; }; // expected-error {{an aggregate pattern cannot match 'Anon', which has an anonymous struct or union member}}
   (void)match(p) { [x, y] => 0; }; // expected-error {{an aggregate pattern cannot match a value of type 'Private'}}
-  (void)match(t) { [x, ..] => 0; }; // expected-error {{rest patterns are not supported yet}}
+  (void)match(t) { [x, _, _, ..] => 0; _ => 1; }; // expected-error {{aggregate pattern needs at least 3 elements, but a value of type '(int, int)' has 2}}
   (void)match(t) { [x, x] => 0; }; // expected-error {{'x' is bound more than once in the same pattern}}
 }
 #endif
