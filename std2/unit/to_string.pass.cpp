@@ -70,8 +70,8 @@ void floats() safe {
 }
 
 void float_extremes() safe {
-  // The largest double is 309 digits, the smallest positive one has 324
-  // places.
+  // The largest double has 309 digits, zeros after the shortest ones that
+  // tell it from the others; the smallest positive one has 324 places.
   std2::string big = std2::to_string(DBL_MAX);
   CHECK_EQ(big.size(), 309u);
   CHECK(big.starts_with("17976931348623157"));
@@ -85,7 +85,7 @@ void float_extremes() safe {
   CHECK_EQ(tiny.size(), 326u);
   std2::string fbig = std2::to_string(FLT_MAX);
   CHECK_EQ(fbig.size(), 39u);
-  CHECK(fbig.starts_with("34028234"));
+  CHECK(fbig.starts_with("34028235"));
   // Every one of these parses back to the value it came from.
   CHECK_EQ(std2::parse<double>(big.str()).or_panic(), DBL_MAX);
   CHECK_EQ(std2::parse<double>(tiny.str()).or_panic(), DBL_TRUE_MIN);

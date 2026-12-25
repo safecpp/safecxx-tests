@@ -17,7 +17,7 @@ const std2::string^/static returned() safe {
 void kept() safe {
   std2::string start("start");
   text out = ^const start;
-  key.with([o = ^out](const std2::string^ s) mutable safe { *o = s; }); // expected-error {{lifetime may not live long enough: the lifetime of 's' must outlive /static}}
+  key.with([o = ^out](const std2::string^ s) mutable safe { *o = s; }); // expected-error {{lifetime may not live long enough: the lifetime of 's' must outlive the lifetime of 'o'}}
   std2::println(out->str());
 }
 

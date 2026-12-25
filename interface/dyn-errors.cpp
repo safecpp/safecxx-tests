@@ -106,6 +106,19 @@ void members(const dyn get^ p, const dyn get* q) {
   q->~A(); // expected-error {{the size of 'dyn get' isn't known}}
 }
 
+// A borrow of a class with virtual functions may refer to an object of a
+// derived class, and doesn't show what that holds.
+struct V { virtual ~V() safe {} };
+struct W final : V {};
+impl V : get { int value(const self^) safe override { return 1; } void set(self^, int v) safe override {} };
+impl W : get { int value(const self^) safe override { return 1; } void set(self^, int v) safe override {} };
+void derived_object(V^ v, const V^ cv, W^ w) safe {
+  dyn get^ a = ^*v;
+  dyn get + send^ b = v; // expected-error {{cannot initialize}}
+  const dyn get + sync^ c = cv; // expected-error {{cannot initialize}}
+  dyn get + send + sync^ d = w;
+}
+
 // 'dyn' is an ordinary name where no interface follows it, and a declaration
 // of that name hides the keyword.
 int dyn = 3;

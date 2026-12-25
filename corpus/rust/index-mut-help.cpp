@@ -27,3 +27,4 @@ int main() safe {
 
 // expected-note@*:* {{passing argument to parameter 'self' here}}
 // expected-note@*:* {{candidate function (the implicit copy assignment operator) not viable: 'this' argument has type 'const std2::string'}}
+// expected-note@*:* {{candidate function not viable: no known conversion from 'const std2::string' to 'std2::string ^' for object argument}}
