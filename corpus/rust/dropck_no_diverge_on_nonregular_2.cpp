@@ -30,10 +30,10 @@ choice FingerTree {
   Single(T),
   // Bug report said Digit before Box would infinite loop (versus
   // Digit after Box; see dropck_no_diverge_on_nonregular_1).
-  Deep(Digit<T>, std2::box<FingerTree<Node<T>>>) // expected-error {{recursive template instantiation exceeded maximum depth of 1024}} \
-        // expected-note 0+ {{in instantiation of template class}} \
-        // expected-note {{skipping}} \
-        // expected-note {{use -ftemplate-depth=N to increase recursive template instantiation depth}}
+  Deep(Digit<T>, std2::box<FingerTree<Node<T>>>) // expected-note 0+ {{in instantiation of template class}} \
+        // expected-note 0+ {{during template argument deduction for class template partial specialization}} \
+        // expected-note 0+ {{while checking constraint satisfaction}} \
+        // expected-note {{skipping}}
 };
 
 int main() safe {
@@ -42,3 +42,6 @@ int main() safe {
 }
 
 // expected-note@*:* 0+ {{in instantiation of template class}}
+// The limit is reached where FingerTree names box, or within box.
+// expected-error@*:* {{recursive template instantiation exceeded maximum depth of 1024}}
+// expected-note@*:* {{use -ftemplate-depth=N to increase recursive template instantiation depth}}

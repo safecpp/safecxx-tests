@@ -14,13 +14,12 @@
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
 #feature on safety
-// expected-no-diagnostics
 
 struct A/(a) {
   const int^/a x;
 
   template<class T>
-  static auto new_/(b)(const int^/a x, T y) safe -> A/a {
+  static auto new_/(b)(const int^/a x, T y) safe -> A/a { // expected-warning {{lifetime parameter 'b' of the function isn't used}}
     return A { x };
   }
 };

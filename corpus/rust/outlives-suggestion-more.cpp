@@ -33,7 +33,7 @@ auto foo2/(a, b, c)(const unsigned long^/a x, const unsigned long^/b y) safe
 
 // Should suggest: 'a and 'b are the same and use 'static instead of 'c
 // rustc's "one or more lifetime errors" summary has no counterpart here.
-auto foo3/(a, b, c, d, e)(
+auto foo3/(a, b, c, d, e)( // expected-warning {{lifetime parameter 'd' of the function isn't used}} expected-warning {{lifetime parameter 'e' of the function isn't used}}
     const unsigned long^/a x,
     const unsigned long^/b y,
     const unsigned long^/c z) safe

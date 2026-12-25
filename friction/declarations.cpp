@@ -124,5 +124,6 @@ void arrays() safe { [NoCopy<int>; 2] x{NoCopy<int>(1), NoCopy<int>(2)}; }
 // A constraint that a member function needs is named by the error.
 struct M/(a) {
   const int^/a x;
-  static M make/(b)(const int^/a x) safe { return M{x}; } // expected-error {{/a must outlive}}
+  static M make/(b)(const int^/a x) safe { return M{x}; } // expected-error {{/a must outlive}} \
+                                                           // expected-warning {{lifetime parameter 'b' of the function isn't used}}
 };

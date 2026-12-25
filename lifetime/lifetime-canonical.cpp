@@ -44,7 +44,7 @@ static_assert(__is_same(void/(a, b, c where a : b, b : c, a : c)
                             (int^/a, int^/b, int^/c)));
 
 // Unused lifetimes are dropped, but constraints through them are kept.
-static_assert(__is_same(void/(a, b)(int^/a), void/(a)(int^/a)));
+static_assert(__is_same(void/(a, b)(int^/a), void/(a)(int^/a))); // expected-warning {{lifetime parameter 'b' of the function isn't used}}
 static_assert(__is_same(void/(a, b, c where a : b, b : c)(int^/a, int^/c),
                         void/(a, c where a : c)(int^/a, int^/c)));
 static_assert(!__is_same(void/(a, b, c where a : b, b : c)(int^/a, int^/c),

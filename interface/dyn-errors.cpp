@@ -26,6 +26,7 @@ interface get {
 };
 interface other { void g(const self^) safe; };
 struct A { int x; };
+extern "C" int yn(int, double); // Close to 'dyn', which is not a misspelling of it.
 struct B { int x; };
 struct D : A {};
 impl A : get {
@@ -60,6 +61,10 @@ void conversions(A a, B b, D d, const A ca) safe {
 }
 
 // A mutating method needs a mutable borrow.
+void statement(A a) {
+  dyn get* q = &a;
+  dyn get + send* r = &a;
+}
 void constness(const dyn get^ p) safe {
   p->set(1); // expected-error {{cannot initialize a parameter of type 'dyn get ^' with an rvalue of type 'const dyn get ^'}}
 }
