@@ -92,6 +92,18 @@ void exempt(int x, int (&arr)[3]) {
     e = 1;
 }
 
+// A copy the compiler defines binds a reference member to what the old
+// object's refers to.
+struct ref_member { int& r; };
+void implicit_copies(int x) {
+  ref_member a{&x};
+  ref_member b = a;
+  ref_member c = static_cast<ref_member&&>(b);
+  auto l = [&x]() { return x; };
+  auto m = l;
+  auto n = static_cast<decltype(l)&&>(l);
+}
+
 // Outside the feature nothing changes.
 #feature off safety
 void legacy(int x, Obj obj) {
