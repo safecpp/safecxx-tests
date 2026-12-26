@@ -15,7 +15,18 @@ static_assert(impl<std2::basic_string_lines<char>, std2::iterator>);
 static_assert(impl<std2::basic_string_chars<char>, std2::iterator>);
 static_assert(impl<std2::unordered_map_iterator<int, int>, std2::iterator>);
 
+// `mut` in the range asks for the mutable iterator, as ^ does.
+void mut_range() safe {
+  std2::vector<int> v{1, 2, 3};
+  for (int^ x : mut v) *x += 1;
+  for (int^ x : ^v) *x += 1;
+  int sum = 0;
+  for (const int^ x : v) sum += *x;
+  CHECK_EQ(sum, 12);
+}
+
 int main() safe {
+  mut_range();
   std2::vector<std2::string> pieces{};
   for (sv p : sv("a,b,,c").split(sv(",")))
     mut pieces.push_back(std2::string(p));

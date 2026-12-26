@@ -87,6 +87,7 @@ void map_key_needs_less() safe {
 // expected-note@std2/core.h:* 1 {{because 'safe(mut g(k, v))' evaluated to false}}
 // expected-note@std2/core.h:* 1 {{because 'safe(mut g(k, v))' would be invalid: no matching function for call to object of type '}}
 // expected-note@std2/core.h:* 6 {{candidate constructor not viable: constraints not satisfied}}
+// expected-note@std2/core.h:* 5 {{candidate constructor not viable: no known conversion from}}
 // expected-note@std2/core.h:* 6 {{candidate constructor not viable: requires 0 arguments, but 1 was provided}}
 // expected-note@std2/core.h:* 2 {{candidate template ignored: constraints not satisfied [with F =}}
 // expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::map<plain, int>::first_not_before<plain>' requested here}}
