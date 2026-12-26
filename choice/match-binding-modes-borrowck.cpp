@@ -39,6 +39,6 @@ choice E {
 };
 
 int relocate_binding(E e) {
-  int i = match(e) { .some(rel s) => s.i; _ => 0; }; // expected-note {{'e' relocated here}}
+  int i = match(e) { .some(rel s) => s.i; _ => 0; }; // expected-note {{'e.some' relocated here}}
   return i + match(e) { .some(t) => t.i; _ => 0; }; // expected-error {{cannot use 'e' of type 'E' after it may have been relocated}}
 }

@@ -189,7 +189,7 @@ void threads() safe {
   for (int i = 0; i < 1000; ++i) mut v.push_back(0);
   {
     auto [low, high] = std2::split_at(mut v.slice(), 400);
-    std2::thread::scope([low]() safe { add(low, 1); }, [high]() safe { add(high, 2); });
+    std2::thread::scope([low]() mutable safe { add(low, 1); }, [high]() mutable safe { add(high, 2); });
   }
   CHECK_EQ(sum(v.slice()), 400 + 1200);
 }

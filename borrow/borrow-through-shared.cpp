@@ -16,7 +16,7 @@
 struct H/(a) { std2::vector<int>^/a v; };
 struct M/(a) {
   int^/a p;
-  void set_const() const safe { *p = 1; } // expected-error {{cannot write to a temporary: it is reached through a shared borrow}}
+  void set_const() const safe { *p = 1; } // expected-error {{cannot write to '*this->p': it is reached through a shared borrow}}
   void set_shared(const self^) safe { *self->p = 1; } // expected-error {{cannot write to '*self->p': it is reached through a shared borrow}}
   void set(self^) safe { *self->p = 1; }
 };

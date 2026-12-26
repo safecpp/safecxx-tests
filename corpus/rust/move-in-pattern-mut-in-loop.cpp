@@ -16,6 +16,6 @@ int main() safe {
   std2::optional<int^> opt = .some(^x);
   for (int i = 0; i < 5; ++i) {
     match(opt) { .some(rel _x) => void(); _ => void(); }; // expected-error {{cannot use 'opt' of type 'std2::optional<int ^>' after it may have been relocated}} \
-                                                          // expected-note {{'opt' relocated here}}
+                                                          // expected-note {{'opt.some' relocated here}}
   }
 }

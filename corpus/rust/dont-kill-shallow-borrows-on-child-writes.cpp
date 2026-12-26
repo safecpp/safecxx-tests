@@ -17,24 +17,19 @@
 #feature on safety
 #include <std2.h>
 
-// expected-no-diagnostics
-
 template<class T>
 bool done(const T^ _) safe { return true; }
 
 using Opt = std2::optional<const unsigned long^>;
 
-// DIFFERS from rustc: rustc rejects assigning p in the guard of a match on
-// (*p).0; this compiler accepts it, so the next arm may bind r from b,
-// whose .0 is empty.
 void test_match_guard() safe {
   const unsigned long forty_two = 42;
   (Opt, unsigned char) a = (Opt::some(^const forty_two), (unsigned char)0);
   (Opt, unsigned char) b = (Opt::none(), (unsigned char)0);
   (Opt, unsigned char)^ p = ^a;
-  match ((*p).0) {
-    .some(_) if done((*p).1 = 1) && done(p = ^b) && false => void(0); // rustc: ERROR cannot assign `p` in match guard
-    .some(r) => std2::println(*r);
+  match ((*p).0) { // expected-note {{shared borrow of 'p' created here}}
+    .some(_) if done((*p).1 = 1) && done(p = ^b) && false => void(0); // expected-error {{cannot write to 'p' while it is borrowed}}
+    .some(r) => std2::println(*r); // expected-note {{borrow later used here}}
     .none => void(0);
   };
 }

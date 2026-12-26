@@ -27,7 +27,7 @@ int main() safe {
     (std2::optional<std2::vector<int>>::some(std2::vector<int>{1}), (,));
 
   match(x3) {
-    [.some(rel y3), _] => void(); // expected-note {{'x3.0' relocated here}}
+    [.some(rel y3), _] => void(); // expected-note {{'x3.0.some' relocated here}}
     _ => void();
   };
   drp x3; // expected-error {{cannot use 'x3' of type '(std2::optional<std2::vector<int>>, ())' after it may have been relocated}}

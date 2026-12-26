@@ -18,8 +18,6 @@
 #feature on safety
 #include <std2.h>
 
-// expected-no-diagnostics
-
 template<class T>
 bool done(const T^ _) safe { return true; }
 
@@ -28,15 +26,13 @@ choice Enum/(a) {
   B(bool)
 };
 
-// DIFFERS from rustc: rustc rejects assigning x, and mutably borrowing x,
-// in a guard of a match on x; this compiler accepts both.
 int if_guard() safe {
   int n = 42;
   Enum x = Enum::A(^const n);
-  return match (x) -> int {
-    .A(_) if done(x = Enum::B(false)) && false => 1;      // rustc: ERROR cannot assign `x` in match guard
-    .A(_) if done(*(^x) = Enum::B(false)) && false => 1;  // rustc: ERROR cannot mutably borrow `x` in match guard
-    .A(p) => *p;
+  return match (x) -> int { // expected-note 2 {{shared borrow of 'x' created here}}
+    .A(_) if done(x = Enum::B(false)) && false => 1;      // expected-error {{cannot write to 'x' while it is borrowed}}
+    .A(_) if done(*(^x) = Enum::B(false)) && false => 1;  // expected-error {{cannot mutably borrow 'x' while it is borrowed}}
+    .A(p) => *p; // expected-note 2 {{borrow later used here}}
     .B(_) => 2;
   };
 }

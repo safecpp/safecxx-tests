@@ -16,7 +16,7 @@ int main() safe {
 
   for (;;) {
     match(maybe) {     // expected-error {{cannot use 'maybe' of type 'std2::optional<std2::vector<bool>>' after it may have been relocated}}
-      .some(rel thing) => void(); // expected-note {{'maybe' relocated here}}
+      .some(rel thing) => void(); // expected-note {{'maybe.some' relocated here}}
       _ => void();
     };
   }

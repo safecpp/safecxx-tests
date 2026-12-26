@@ -103,7 +103,7 @@ Shape make_none() {
 
 // Compiler, note: the const overload was chosen because the object isn't in
 // the mutable context.
-// FIXED: {{^}}  mut c.at() = 3;
+// FIXED: {{^}}  unsafe { mut c.at() = 3; }
 void const_overload(Counter c) {
   c.at() = 3;
 }

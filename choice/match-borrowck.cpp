@@ -160,7 +160,7 @@ S take(E e) {
 
 int use_after_take(E e) {
   S s = match(mut e) -> S {
-    .some(x) => rel x; // expected-note {{'e' relocated here}}
+    .some(x) => rel x; // expected-note {{'e.some' relocated here}}
     _ => S{0};
   };
   return match(e) { .some(y) => y.i; _ => 0; }; // expected-error {{cannot use 'e' of type 'E' after it may have been relocated}}

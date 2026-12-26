@@ -48,9 +48,9 @@ void reborrowed() safe {
 
 void longer() safe {
   int n = 0;
-  const int^ r = ^const n;
-  auto f = [r]() safe -> const int^/static { return r; }; // expected-error {{lifetime may not live long enough: the lifetime of 'r' must outlive /static}}
-}
+  const int^ r = ^const n; // expected-note {{shared borrow of 'n' created here}}
+  auto f = [r]() safe -> const int^/static { return r; };
+} // expected-error {{'n' goes out of scope while it is still borrowed}}
 
 auto longer_named/(a, b)(const int^/a x, const int^/b y) safe -> const int^/a {
   auto f = [y]() safe -> const int^/a { return y; }; // expected-error {{lifetime may not live long enough: /b must outlive /a}}
