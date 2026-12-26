@@ -48,7 +48,8 @@ interface Bad : Base { // expected-error {{an interface cannot have base classes
 };
 
 template<class T>
-interface Templ {}; // expected-error {{interface templates are not supported yet}}
+interface Templ {};
+impl Base : Templ<int> {};
 
 // A template impl is checked when it is instantiated.
 template<class T> struct Wrap {};

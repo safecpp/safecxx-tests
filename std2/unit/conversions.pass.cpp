@@ -1,4 +1,4 @@
-// Conversions: std2::from<T>::conv and std2::into. A type implements the
+// Conversions: std2::from<T> and std2::into. A type implements the
 // interface once per source type, a class template implements it for a
 // dependent source type, the arithmetic types convert only where no value is
 // lost, and generic code is constrained by the interface.
@@ -16,12 +16,12 @@ struct fahrenheit { double degrees; };
 struct celsius { double degrees; };
 struct kelvin { double degrees; };
 
-impl celsius : std2::from<fahrenheit>::conv {
+impl celsius : std2::from<fahrenheit> {
   static celsius from(fahrenheit f) safe override {
     return celsius{ (f.degrees - 32.0) * 5.0 / 9.0 };
   }
 };
-impl celsius : std2::from<kelvin>::conv {
+impl celsius : std2::from<kelvin> {
   static celsius from(kelvin k) safe override { return celsius{ k.degrees - 273.0 }; }
 };
 
@@ -29,30 +29,30 @@ template<class T>
 struct wrapper { T value; };
 
 template<class T>
-impl wrapper<T> : std2::from<T>::conv {
+impl wrapper<T> : std2::from<T> {
   static wrapper<T> from(T value) safe override { return wrapper<T>{ rel value }; }
 };
 
-static_assert(impl<celsius, std2::from<fahrenheit>::conv>);
-static_assert(impl<celsius, std2::from<kelvin>::conv>);
-static_assert(!impl<celsius, std2::from<int>::conv>);
-static_assert(!impl<fahrenheit, std2::from<celsius>::conv>);
-static_assert(impl<wrapper<int>, std2::from<int>::conv>);
-static_assert(!impl<wrapper<int>, std2::from<long>::conv>);
-static_assert(impl<long, std2::from<int>::conv>);
-static_assert(impl<long, std2::from<unsigned>::conv>);
-static_assert(impl<double, std2::from<int>::conv>);
-static_assert(impl<double, std2::from<float>::conv>);
-static_assert(!impl<int, std2::from<long>::conv>);
-static_assert(!impl<unsigned, std2::from<int>::conv>);
-static_assert(!impl<int, std2::from<unsigned>::conv>);
-static_assert(!impl<float, std2::from<int>::conv>);
-static_assert(!impl<int, std2::from<double>::conv>);
-static_assert(!impl<int, std2::from<int>::conv>);
-static_assert(!impl<bool, std2::from<char>::conv>);
-static_assert(impl<std2::string, std2::from<std2::string_view>::conv>);
-static_assert(impl<std2::optional<int>, std2::from<int>::conv>);
-static_assert(impl<std2::box<std2::string>, std2::from<std2::string>::conv>);
+static_assert(impl<celsius, std2::from<fahrenheit>>);
+static_assert(impl<celsius, std2::from<kelvin>>);
+static_assert(!impl<celsius, std2::from<int>>);
+static_assert(!impl<fahrenheit, std2::from<celsius>>);
+static_assert(impl<wrapper<int>, std2::from<int>>);
+static_assert(!impl<wrapper<int>, std2::from<long>>);
+static_assert(impl<long, std2::from<int>>);
+static_assert(impl<long, std2::from<unsigned>>);
+static_assert(impl<double, std2::from<int>>);
+static_assert(impl<double, std2::from<float>>);
+static_assert(!impl<int, std2::from<long>>);
+static_assert(!impl<unsigned, std2::from<int>>);
+static_assert(!impl<int, std2::from<unsigned>>);
+static_assert(!impl<float, std2::from<int>>);
+static_assert(!impl<int, std2::from<double>>);
+static_assert(!impl<int, std2::from<int>>);
+static_assert(!impl<bool, std2::from<char>>);
+static_assert(impl<std2::string, std2::from<std2::string_view>>);
+static_assert(impl<std2::optional<int>, std2::from<int>>);
+static_assert(impl<std2::box<std2::string>, std2::from<std2::string>>);
 
 template<class To, class From>
 constexpr bool can_into = requires(From x) { std2::into<To>(x); };
@@ -61,7 +61,7 @@ static_assert(can_into<celsius, kelvin> && !can_into<kelvin, celsius>);
 
 // Generic code that accepts anything convertible to a celsius.
 template<class T>
-requires(impl<celsius, std2::from<T>::template conv>)
+requires(impl<celsius, std2::from<T>>)
 bool freezing(T reading) safe {
   return std2::into<celsius>(rel reading).degrees <= 0.0;
 }
@@ -70,7 +70,7 @@ int main() safe {
   celsius c = std2::into<celsius>(fahrenheit{ 212.0 });
   CHECK(c.degrees == 100.0);
   CHECK(std2::into<celsius>(kelvin{ 273.0 }).degrees == 0.0);
-  CHECK(impl<celsius, std2::from<kelvin>::conv>::from(kelvin{ 300.0 }).degrees == 27.0);
+  CHECK(impl<celsius, std2::from<kelvin>>::from(kelvin{ 300.0 }).degrees == 27.0);
   CHECK(freezing(fahrenheit{ 14.0 }));
   CHECK(!freezing(kelvin{ 300.0 }));
 
