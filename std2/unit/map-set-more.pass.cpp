@@ -4,7 +4,7 @@
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
 
-#include "Inputs/check.h"
+#include "Inputs/ordered.h"
 
 #feature on safety
 
@@ -118,21 +118,21 @@ void string_sets() safe {
 
 void bounds() safe {
   std2::set<int> s = of<std2::set<int>>({10, 20, 30});
-  CHECK_EQ(s.lower_bound(20), 1u);
-  CHECK_EQ(s.upper_bound(20), 2u);
-  CHECK_EQ(s.lower_bound(21), 2u);
-  CHECK_EQ(s.lower_bound(31), 3u);
-  CHECK_EQ(s.upper_bound(0), 0u);
+  CHECK_EQ(unit::lower(s, 20), 1u);
+  CHECK_EQ(unit::upper(s, 20), 2u);
+  CHECK_EQ(unit::lower(s, 21), 2u);
+  CHECK_EQ(unit::lower(s, 31), 3u);
+  CHECK_EQ(unit::upper(s, 0), 0u);
   std2::set<string> t{};
   mut t.insert(string("b"));
   mut t.insert(string("d"));
-  CHECK_EQ(t.lower_bound("c"), 1u);
-  CHECK_EQ(t.upper_bound("d"), 2u);
+  CHECK_EQ(t.size() - unit::left(t.lower_bound("c")), 1u);
+  CHECK_EQ(t.size() - unit::left(t.upper_bound("d")), 2u);
   std2::map<string, int> m{};
   mut m.insert(string("b"), 1);
   mut m.insert(string("d"), 2);
-  CHECK_EQ(m.lower_bound("b"), 0u);
-  CHECK_EQ(m.upper_bound("b"), 1u);
+  CHECK_EQ(m.size() - unit::left(m.lower_bound("b")), 0u);
+  CHECK_EQ(m.size() - unit::left(m.upper_bound("b")), 1u);
 }
 
 // A key type of the program's own that can be looked up by its number.

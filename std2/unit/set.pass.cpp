@@ -1,10 +1,10 @@
-// std2::set: insert, contains, remove, size / empty, clear, slice and iter
+// std2::set: insert, contains, remove, size / empty, clear and iter
 // in key order, ==, copies, and that every key is dropped exactly once.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
 
-#include "Inputs/check.h"
+#include "Inputs/ordered.h"
 
 #feature on safety
 
@@ -24,7 +24,7 @@ void empty_set() safe {
   CHECK(s.empty());
   CHECK(!s.contains(k));
   CHECK(!mut s.remove(k));
-  CHECK_EQ((*s.slice())~length, 0u);
+  CHECK_EQ(unit::left(s.iter()), 0u);
   auto it = s.iter();
   CHECK(mut it.next().is_none());
   mut s.clear();
@@ -42,7 +42,7 @@ void insert() safe {
   std2::set<tagged> t{};
   CHECK(mut t.insert(tagged{1, 100}));
   CHECK(!mut t.insert(tagged{1, 200}));
-  CHECK_EQ(t.slice()[0].tag, 100);
+  CHECK_EQ(unit::nth(t, 0)->tag, 100);
 }
 
 void contains_and_remove() safe {
@@ -66,16 +66,14 @@ void contains_and_remove() safe {
   CHECK(!mut s.remove(below));
   CHECK_EQ(s.size(), 7u);
   CHECK(!s.contains(middle));
-  CHECK_EQ(s.slice()[0], 2);
-  CHECK_EQ(s.slice()[6], 16);
+  CHECK_EQ(*unit::nth(s, 0), 2);
+  CHECK_EQ(*unit::nth(s, 6), 16);
 }
 
 void in_order() safe {
   std2::set<int> s{};
   for (int i = 0; i < 50; ++i) mut s.insert((i * 37) % 50);
   CHECK_EQ(s.size(), 50u);
-  const [int; dyn]^ keys = s.slice();
-  for (std::size_t i = 0; i < 50; ++i) CHECK_EQ(keys[i], (int)i);
   int expected = 0;
   for (const int^ k : s.iter()) {
     CHECK_EQ(*k, expected);
@@ -112,7 +110,7 @@ void clear_and_copy() safe {
   CHECK(s.empty());
   CHECK_EQ(copy.size(), 3u);
   CHECK(mut s.insert(std2::string("z")));
-  CHECK(s.slice()[0] == std2::string_view("z"));
+  CHECK(*unit::nth(s, 0) == std2::string_view("z"));
 }
 
 void drops() safe {

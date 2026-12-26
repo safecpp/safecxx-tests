@@ -1,11 +1,11 @@
-// std2::map in key order: entries, iter, first, last, lower_bound,
+// std2::map in key order: iter, first, last, lower_bound,
 // upper_bound and for_each, whatever order the keys were inserted in, on
 // empty, one-entry and larger maps.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
 
-#include "Inputs/check.h"
+#include "Inputs/ordered.h"
 
 #feature on safety
 
@@ -22,12 +22,13 @@ void entries_are_sorted() safe {
   // A fixed scramble of 0..99.
   for (int i = 0; i < 100; ++i) mut m.insert((i * 37) % 100, i);
   CHECK_EQ(m.size(), 100u);
-  const [std2::map_entry<int, int>; dyn]^ e = m.entries();
-  CHECK_EQ((*e)~length, 100u);
-  for (std::size_t i = 0; i < 100; ++i) {
-    CHECK_EQ(e[i].key, (int)i);
-    CHECK_EQ((e[i].value * 37) % 100, (int)i);
+  int i = 0;
+  for (const std2::map_entry<int, int>^ e : m.iter()) {
+    CHECK_EQ(e->key, i);
+    CHECK_EQ((e->value * 37) % 100, i);
+    ++i;
   }
+  CHECK_EQ(i, 100);
 }
 
 void iter() safe {
@@ -68,20 +69,20 @@ void bounds() safe {
   std::size_t lower[7] { 0, 0, 1, 1, 2, 2, 3 };
   std::size_t upper[7] { 0, 1, 1, 2, 2, 3, 3 };
   for (int i = 0; i < 7; ++i) {
-    CHECK_EQ(m.lower_bound(keys[i]), lower[i]);
-    CHECK_EQ(m.upper_bound(keys[i]), upper[i]);
+    CHECK_EQ(unit::lower(m, keys[i]), lower[i]);
+    CHECK_EQ(unit::upper(m, keys[i]), upper[i]);
   }
   // The entries from one key up to another.
   int from = 15;
   int to = 30;
-  std::size_t b = m.lower_bound(from);
-  std::size_t e = m.upper_bound(to);
+  std::size_t b = unit::lower(m, from);
+  std::size_t e = unit::upper(m, to);
   CHECK_EQ(e - b, 2u);
-  CHECK_EQ(m.entries()[b].key, 20);
-  CHECK_EQ(m.entries()[e - 1].key, 30);
+  CHECK_EQ(unit::nth(m, b)->key, 20);
+  CHECK_EQ(unit::nth(m, e - 1)->key, 30);
   std2::map<int, int> empty{};
-  CHECK_EQ(empty.lower_bound(from), 0u);
-  CHECK_EQ(empty.upper_bound(from), 0u);
+  CHECK_EQ(unit::lower(empty, from), 0u);
+  CHECK_EQ(unit::upper(empty, from), 0u);
 }
 
 void for_each() safe {
@@ -93,9 +94,9 @@ void for_each() safe {
     *value += *key;
   });
   CHECK_EQ(order.get(), 102030);
-  CHECK_EQ(m.entries()[0].value, 11);
-  CHECK_EQ(m.entries()[1].value, 22);
-  CHECK_EQ(m.entries()[2].value, 33);
+  CHECK_EQ(unit::nth(m, 0)->value, 11);
+  CHECK_EQ(unit::nth(m, 1)->value, 22);
+  CHECK_EQ(unit::nth(m, 2)->value, 33);
   std2::map<int, int> empty{};
   mut empty.for_each([](const int^ key, int^ value) safe { std2::panic("called on an empty map"); });
 }
@@ -107,8 +108,8 @@ void for_each_strings() safe {
   mut m.for_each([](const std2::string^ key, std2::string^ value) safe {
     value.append(key.str());
   });
-  CHECK(m.entries()[0].value == std2::string_view("1a"));
-  CHECK(m.entries()[1].value == std2::string_view("2b"));
+  CHECK(unit::nth(m, 0)->value == std2::string_view("1a"));
+  CHECK(unit::nth(m, 1)->value == std2::string_view("2b"));
 }
 
 int main() safe {

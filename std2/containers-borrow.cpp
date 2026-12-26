@@ -39,7 +39,7 @@ void deque_changed_while_borrowed() safe {
 }
 
 void set_changed_while_borrowed() safe {
-  std2::set<int> s{};
+  std2::flat_set<int> s{};
   mut s.insert(1);
   const [int; dyn]^ keys = s.slice(); // expected-note {{shared borrow of 's' created here}}
   mut s.insert(2); // expected-error {{cannot mutably borrow 's' while it is borrowed}}

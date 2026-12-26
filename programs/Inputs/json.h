@@ -454,9 +454,9 @@ inline bool equal_arrays(const array_type^ a, const array_type^ b) safe {
 inline bool equal_objects(const object_type^ a, const object_type^ b) safe {
   if (a.size() != b.size()) return false;
   // Both are in key order.
-  for (std::size_t i = 0; i < a.size(); ++i) {
-    const std2::map_entry<std2::string, value>^ x = ^const a.entries()[i];
-    const std2::map_entry<std2::string, value>^ y = ^const b.entries()[i];
+  auto other = b.iter();
+  for (const std2::map_entry<std2::string, value>^ x : a.iter()) {
+    const std2::map_entry<std2::string, value>^ y = (mut other.next()).or_panic();
     if (!(x->key == y->key) || !equal(^const x->value, ^const y->value))
       return false;
   }

@@ -1,4 +1,4 @@
-// std2::set: the slice and the iterator it hands out keep the set borrowed,
+// std2::set: a key and an iterator it hands out keep the set borrowed,
 // so it can't be changed while they are in use.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
@@ -8,14 +8,14 @@
 
 int read(const int^ v) safe { return *v; }
 
-void slice(std2::set<int>^ s) safe {
-  const [int; dyn]^ keys = s.slice(); // expected-note {{shared borrow of '*s' created here}}
+void range(std2::set<int>^ s, int from, int to) safe {
+  auto keys = s.range(from, to); // expected-note {{shared borrow of '*s' created here}}
   mut s.insert(2); // expected-error {{cannot mutably borrow '*s' while it is borrowed}}
-  read(^const keys[0]); // expected-note {{borrow later used here, through 'keys'}}
+  mut keys.next(); // expected-note {{borrow later used here, through 'keys'}}
 }
 
-void key_from_slice(std2::set<int>^ s, int k) safe {
-  const int^ smallest = ^const s.slice()[0]; // expected-note {{shared borrow of '*s' created here}}
+void first_key(std2::set<int>^ s, int k) safe {
+  const int^ smallest = s.first().or_panic(); // expected-note {{shared borrow of '*s' created here}}
   mut s.remove(k); // expected-error {{cannot mutably borrow '*s' while it is borrowed}}
   read(smallest); // expected-note {{borrow later used here, through 'smallest'}}
 }
@@ -35,12 +35,12 @@ void loop(std2::set<int>^ s) safe {
 const int^ dangling(const int^ k) safe {
   std2::set<int> s{};
   mut s.insert(*k);
-  return ^const s.slice()[0]; // expected-error {{cannot drop 's' while it is borrowed}} expected-note {{shared borrow of 's' created here}}
+  return s.first().or_panic(); // expected-error {{cannot drop 's' while it is borrowed}} expected-note {{shared borrow of 's' created here}}
 }
 
 // None of this is an error.
 void fine(std2::set<int>^ s) safe {
-  int smallest = s.slice()[0];
+  int smallest = *s.first().or_panic();
   mut s.remove(smallest);
   int count = 0;
   for (const int^ k : s.iter()) count += *k;

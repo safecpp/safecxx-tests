@@ -104,7 +104,7 @@ int main(int argc, char** argv) safe {
   }
 
   // maps
-  std2::map<int, std2::string> m{};
+  std2::flat_map<int, std2::string> m{};
   unsafe { printf("map empty %d %d\n", m.first().is_none(), m.last().is_none()); }
   // CHECK: map empty 1 1
   for (int k = 10; k <= 50; k += 10) mut m.insert(k, std2::to_string(k));

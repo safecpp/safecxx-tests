@@ -1,6 +1,6 @@
 // std2::map: every borrow it hands out keeps the map borrowed. Changing the
-// map while a value, an entry, the entries, an iterator or the borrow that
-// for_each passes is still in use is a compile-time error, where std::map
+// map while a value, an entry, a range of entries, an iterator or the borrow
+// that for_each passes is still in use is a compile-time error, where std::map
 // leaves a dangling reference or iterator.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
@@ -43,10 +43,10 @@ void last(std2::map<int, int>^ m) safe {
   read(^const e->key); // expected-note {{borrow later used here, through 'e'}}
 }
 
-void entries(std2::map<int, int>^ m) safe {
-  const [entry; dyn]^ all = m.entries(); // expected-note {{shared borrow of '*m' created here}}
+void range(std2::map<int, int>^ m, int from) safe {
+  auto rest = m.lower_bound(from); // expected-note {{shared borrow of '*m' created here}}
   mut m.insert(9, 9); // expected-error {{cannot mutably borrow '*m' while it is borrowed}}
-  read(^const all[0].value); // expected-note {{borrow later used here, through 'all'}}
+  mut rest.next(); // expected-note {{borrow later used here, through 'rest'}}
 }
 
 void iter(std2::map<int, int>^ m) safe {

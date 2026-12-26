@@ -88,7 +88,7 @@ void wrong_inputs() safe {
 }
 
 // A container type that names its element type must match the items.
-// expected-error@std2/core.h:* {{to<C> makes a vector, deque, set or unordered_set of the items, a map or unordered_map from pairs, or a string from characters or string views; for a container of borrows, name only the template: to<std2::vector>(it)}}
+// expected-error@std2/core.h:* {{to<C> makes a vector, deque, set, flat_set or unordered_set of the items, a map, flat_map or unordered_map from pairs, or a string from characters or string views; for a container of borrows, name only the template: to<std2::vector>(it)}}
 void wrong_container() safe {
   std2::vector<int> v{1, 2};
   std2::vector<int> c = std2::to<std2::vector<int>>(v.iter());

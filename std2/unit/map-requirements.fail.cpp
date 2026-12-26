@@ -76,26 +76,23 @@ void unordered_key_needs_hash() safe {
 
 void map_key_needs_less() safe {
   std2::map<plain, int> m{};
-  mut m.insert(plain{1}, 1); // expected-note {{in instantiation of member function 'std2::map<plain, int>::insert' requested here}} expected-note {{in instantiation of member function 'std2::map<plain, int>::insert' requested here}}
+  mut m.insert(plain{1}, 1); // expected-note {{in instantiation of member function 'std2::map<plain, int>::insert' requested here}}
 }
 
 // Diagnostics reported inside the header, at any line of it.
 // expected-error@std2/core.h:* 1 {{no matching function for call to object of type 'hash<equal_only>'}}
 // expected-error@std2/core.h:* 1 {{invalid operands to binary expression ('const plain' and 'const plain')}}
-// expected-error@std2/core.h:* 1 {{no matching function for call to 'less_than'}}
 // expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::detail::less_than<plain>' requested here}}
-// expected-note@std2/core.h:* 1 {{candidate template ignored: substitution failure [with T = plain]}}
 // expected-note@std2/core.h:* 6 {{because 'is_clone_v<int ^>' evaluated to false}}
 // expected-note@std2/core.h:* 1 {{because 'safe(mut g(k, v))' evaluated to false}}
 // expected-note@std2/core.h:* 1 {{because 'safe(mut g(k, v))' would be invalid: no matching function for call to object of type '}}
 // expected-note@std2/core.h:* 6 {{candidate constructor not viable: constraints not satisfied}}
 // expected-note@std2/core.h:* 6 {{candidate constructor not viable: requires 0 arguments, but 1 was provided}}
 // expected-note@std2/core.h:* 2 {{candidate template ignored: constraints not satisfied [with F =}}
-// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::detail::key_before<plain, plain>' requested here}}
-// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::detail::key_after<plain, plain>' requested here}}
-// expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::map<plain, int>::lower_bound' requested here}}
-// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::map<plain, int>::found<plain>' requested here}}
 // expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::map<plain, int>::first_not_before<plain>' requested here}}
 // expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::unordered_map<equal_only, int>::bucket_of<equal_only>' requested here}}
 // expected-note@std2/core.h:* 1 {{candidate function not viable: constraints not satisfied}}
 // expected-note@std2/core.h:* 1 {{because 'impl<equal_only, hashable>' evaluated to false}}
+// expected-note@std2/core.h:* 1 {{in instantiation of function template specialization 'std2::detail::key_before<plain, plain, std2::less<plain>>' requested here}}
+// expected-note@std2/core.h:* 1 {{in instantiation of member function 'std2::less<plain>::operator()' requested here}}
+// expected-note@std2/core.h:* 4 {{explicit constructor is not a candidate}}

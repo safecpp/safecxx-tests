@@ -139,7 +139,7 @@ int main(int argc, char** argv) safe {
     std2::set<int> copy = cpy s;
     bool removed = mut s.remove(one);
     bool missing = mut s.remove(nine);
-    unsafe { printf("set remove %d %d %zu %d %d\n", removed, missing, s.size(), s.slice()[0], s == copy); }
+    unsafe { printf("set remove %d %d %zu %d %d\n", removed, missing, s.size(), *s.first().or_panic(), s == copy); }
     // CHECK: set remove 1 0 2 2 0
   }
 

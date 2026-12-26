@@ -48,8 +48,8 @@ void null_names() safe {
 
 // NaN has no place among the keys.
 void float_keys() safe {
-  std2::map<double, int> m{}; // expected-error@*:* {{static assertion failed due to requirement '!std::is_floating_point_v<double>'}}
-  std2::set<float> s{}; // expected-error@*:* {{static assertion failed due to requirement '!std::is_floating_point_v<float>'}}
+  std2::map<double, int> m{}; // expected-error@*:* {{static assertion failed due to requirement '!std::is_floating_point_v<double> || !__is_same(std2::less<double>, std2::less<double>)'}}
+  std2::set<float> s{}; // expected-error@*:* {{static assertion failed due to requirement '!std::is_floating_point_v<float> || !__is_same(std2::less<float>, std2::less<float>)'}}
 }
 
 struct moves_unsafely {

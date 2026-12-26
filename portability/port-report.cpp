@@ -35,7 +35,9 @@ struct Counter {
   static Counter make() safe { return Counter { 0 }; }
 };
 
-std2::vector<int> make_vec(std2::box<int> b, std2::optional<double> o, std2::map<int, std2::string> m) safe;
+// An order of its own, which Rust's map takes from the key type.
+struct by_size { bool operator()(const self^, const int^ a, const int^ b) safe; };
+std2::vector<int> make_vec(std2::box<int> b, std2::optional<double> o, std2::map<int, std2::string> m, std2::unordered_set<int> s, std2::map<int, int, by_size> n) safe;
 
 int over(int x) safe { return x; }
 int over(double x) safe { return 1; }
@@ -130,19 +132,21 @@ int caller(const Point^ p) safe {
 // CHECK-NEXT:     "passing": "move"
 // CHECK:          "rust": "Option<f64>",
 // CHECK:          "rust": "std::collections::BTreeMap<i32, String>",
+// CHECK:          "rust": "std::collections::HashSet<i32>",
+// CHECK:          "rust": "std2::map<i32, i32, by_size>",
 // CHECK:          "rust": "Vec<i32>"
 
 // CHECK:        "name": "over",
-// CHECK-NEXT:   "location": "{{.*}}port-report.cpp:40:5",
+// CHECK-NEXT:   "location": "{{.*}}port-report.cpp:42:5",
 // CHECK:        "portable": false,
 // CHECK-NEXT:   "reasons": [
 // CHECK-NEXT:     {
 // CHECK-NEXT:       "kind": "overload",
 // CHECK-NEXT:       "message": "an overloaded function",
-// CHECK-NEXT:       "location": "{{.*}}port-report.cpp:40:5"
+// CHECK-NEXT:       "location": "{{.*}}port-report.cpp:42:5"
 // CHECK:          "passing": "copy"
 // CHECK:        "name": "over",
-// CHECK-NEXT:   "location": "{{.*}}port-report.cpp:41:5",
+// CHECK-NEXT:   "location": "{{.*}}port-report.cpp:43:5",
 // CHECK:          "rust": "f64",
 
 // CHECK:        "name": "uses_ref",
@@ -161,7 +165,7 @@ int caller(const Point^ p) safe {
 // CHECK-NEXT:     },
 // CHECK-NEXT:     {
 // CHECK-NEXT:       "name": "over",
-// CHECK-NEXT:       "location": "{{.*}}port-report.cpp:40:5"
+// CHECK-NEXT:       "location": "{{.*}}port-report.cpp:42:5"
 // CHECK-NEXT:     }
 // CHECK-NEXT:   ]
 
@@ -201,7 +205,7 @@ int caller(const Point^ p) safe {
 // CHECK:      "globals": [
 // CHECK-NEXT:   {
 // CHECK-NEXT:     "name": "g_counter",
-// CHECK-NEXT:     "location": "{{.*}}port-report.cpp:43:5",
+// CHECK-NEXT:     "location": "{{.*}}port-report.cpp:45:5",
 // CHECK-NEXT:     "portable": false,
 // CHECK-NEXT:     "reasons": [
 // CHECK-NEXT:       {

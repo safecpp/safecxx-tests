@@ -4,11 +4,12 @@
 // the same terms.
 //
 // 16 of the file's 121 tests are translated, some of them in part as their
-// comments say: std2::map keeps its entries in one sorted vector, so the
+// comments say: std2::map keeps its entries in sorted chunks, not nodes, so the
 // assertions about tree height and the invariant checks (map.check()) have
-// nothing to apply to and are left out. The seven range tests read a range
-// as the entries between lower_bound / upper_bound positions. Not
-// translated:
+// nothing to apply to and are left out. The seven range tests read a range as
+// the entries from lower_bound or upper_bound on, up to its end, since
+// std2::map::range takes only an included start and an excluded end. Not
+// translated, though std2::map has some of what they use:
 //   - the structure of the tree's nodes: test_levels,
 //     test_insert_into_full_height_0, test_insert_into_full_height_1, and
 //     the tests driven by the test-only Governor / CrashTestDummy types
@@ -17,23 +18,21 @@
 //     test_range_finding_ill_order_in_range_ord, test_append_ord_chaos,
 //     test_merge_ord_chaos, test_insert_remove_intertwined_ord_chaos)
 //   - a range whose bounds are out of order panics in the original; the
-//     positions std2::map returns do not: test_range_equal_excluded, the
+//     ones std2::map returns are empty: test_range_equal_excluded, the
 //     four test_range_backwards_* tests, the three test_range_panic_* tests
 //   - a mutable range, a range looked up by a borrowed form of the key,
 //     cursors and the entry API: test_range_mut, test_range_borrowed_key,
 //     test_entry, test_occupied_entry_key, test_vacant_entry_key,
 //     test_vacant_entry_no_insert, test_first_last_entry, test_try_insert,
 //     the test_cursor* tests, cursor_peek_prev_agrees_with_cursor_mut
-//   - std2::map has no such function (==, keys / values, get_key_value,
-//     pop_first / pop_last, append, merge, split_off, extend, clone_from,
-//     from an array, id-based insertion): test_values_mut, test_borrow,
+//   - values_mut, get_key_value, append, merge, split_off, extend,
+//     clone_from, from an array, id-based insertion: test_values_mut, test_borrow,
 //     test_extend_ref, test_clone_from, test_ord_absence, test_pop_first_last,
 //     test_get_key_value, the two macro-generated append / merge test
 //     families, the seven test_split_off* tests, test_into_keys,
 //     test_into_values, from_array, test_id_based_insert,
 //     test_id_based_append, test_id_based_merge
-//   - reverse, mutable and double-ended iteration, iterator adaptors,
-//     retain, extract_if: test_iter_rev, test_iter_mut_mutation,
+//   - mutable iteration, extract_if and others: test_iter_rev, test_iter_mut_mutation,
 //     test_iter_entering_root_twice,
 //     test_iter_descending_to_same_node_twice, test_iter_mixed, test_retain,
 //     and the twenty-one extract_if tests (empty ... height_2_removing_all)
@@ -49,7 +48,7 @@
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
 
-#include "../unit/Inputs/check.h"
+#include "../unit/Inputs/ordered.h"
 
 #feature on safety
 
@@ -210,8 +209,7 @@ void test_clear() safe {
   }
 }
 
-// In part: `m.iter().count()` is the number of entries, read here from
-// entries().
+// `m.iter().count()` is the number of entries.
 void test_zst() safe {
   std2::map<unit_key, unit_value> m{};
   CHECK_EQ(m.size(), 0u);
@@ -221,7 +219,7 @@ void test_zst() safe {
 
   CHECK(mut m.insert(unit_key{}, unit_value{}).is_some());
   CHECK_EQ(m.size(), 1u);
-  CHECK_EQ((*m.entries())~length, 1u);
+  CHECK_EQ(unit::left(m.iter()), 1u);
 
   mut m.clear();
   CHECK_EQ(m.size(), 0u);
@@ -231,7 +229,7 @@ void test_zst() safe {
   }
 
   CHECK_EQ(m.size(), 1u);
-  CHECK_EQ((*m.entries())~length, 1u);
+  CHECK_EQ(unit::left(m.iter()), 1u);
 }
 
 // The original has no assertion but its closing invariant check; here the
@@ -250,8 +248,8 @@ void test_insert_remove_intertwined() safe {
 }
 
 // In part: the original runs the same loop over iter(), iter_mut() and
-// into_iter() and checks size_hint() at each step; std2::map has iter()
-// only, and its iterator has no size_hint.
+// into_iter() and checks size_hint() at each step; std2::map has no
+// iter_mut(), and its iterators have no size_hint.
 void test_iter() safe {
   const std::size_t size = 10000;
   std2::map<std::size_t, std::size_t> map{};
@@ -266,11 +264,18 @@ void test_iter() safe {
     CHECK_EQ(e->value, i);
   }
   CHECK(mut iter.next().is_none());
+
+  auto taken = (rel map).into_iter();
+  for (std::size_t i = 0; i < size; ++i) {
+    entry e = (mut taken.next()).or_panic();
+    CHECK_EQ(e.key, i);
+    CHECK_EQ(e.value, i);
+  }
+  CHECK((mut taken.next()).is_none());
 }
 
 // The original mutates through values_mut() and reads through values();
-// std2::map spells the first for_each and the second is read from
-// entries().
+// std2::map spells the first for_each.
 void test_values_mut_mutation() safe {
   std2::map<int, std2::string> a{};
   mut a.insert(1, std2::string("hello"));
@@ -281,8 +286,10 @@ void test_values_mut_mutation() safe {
   });
 
   CHECK_EQ(a.size(), 2u);
-  CHECK(a.entries()[0].value == std2::string("hello!"));
-  CHECK(a.entries()[1].value == std2::string("goodbye!"));
+  auto values = a.values();
+  CHECK(*(mut values.next()).or_panic() == std2::string("hello!"));
+  CHECK(*(mut values.next()).or_panic() == std2::string("goodbye!"));
+  CHECK((mut values.next()).is_none());
 }
 
 // In part: the smallest and largest entry of iter() are first() and last();
@@ -304,9 +311,11 @@ void test_iter_min_max() safe {
 bool same_entries(const std2::map<std::size_t, std::size_t>^ a,
                   const std2::map<std::size_t, std::size_t>^ b) safe {
   if (a.size() != b.size()) return false;
-  for (std::size_t i = 0; i < a.size(); ++i) {
-    if (a.entries()[i].key != b.entries()[i].key) return false;
-    if (a.entries()[i].value != b.entries()[i].value) return false;
+  auto other = b.iter();
+  for (const entry^ x : a.iter()) {
+    const entry^ y = (mut other.next()).or_panic();
+    if (x->key != y->key) return false;
+    if (x->value != y->value) return false;
   }
   return true;
 }
@@ -357,9 +366,8 @@ void test_clone() safe {
 }
 
 // The range tests. The original's `map.range((lo, hi))` is an iterator over
-// the entries between two bounds. std2::map has no range(); the same
-// entries are entries()[range_start(lo) .. range_end(hi)], with the two
-// positions taken from lower_bound and upper_bound.
+// the entries between two bounds, each of which can be included, excluded or
+// open.
 
 // One end of a key range, the original's std::ops::Bound.
 enum class bound_kind { included, excluded, unbounded };
@@ -378,28 +386,27 @@ template<class K>
 bound<K> Unbounded() safe { return bound<K>{bound_kind::unbounded, K()}; }
 
 template<class K>
-std::size_t range_start(const std2::map<K, K>^ map, bound<K> lo) safe {
+std2::map_iterator<K, K> range_start(const std2::map<K, K>^ map, bound<K> lo) safe {
   if (lo.kind == bound_kind::included) return map.lower_bound(lo.key);
   if (lo.kind == bound_kind::excluded) return map.upper_bound(lo.key);
-  return 0;
+  return map.iter();
 }
 
 template<class K>
-std::size_t range_end(const std2::map<K, K>^ map, bound<K> hi) safe {
-  if (hi.kind == bound_kind::included) return map.upper_bound(hi.key);
-  if (hi.kind == bound_kind::excluded) return map.lower_bound(hi.key);
-  return map.size();
+bool within(K key, bound<K> hi) safe {
+  if (hi.kind == bound_kind::included) return key <= hi.key;
+  if (hi.kind == bound_kind::excluded) return key < hi.key;
+  return true;
 }
 
-std2::vector<int> range_keys(const std2::map<int, int>^ map, bound<int> lo,
-                             bound<int> hi) safe {
-  std2::vector<int> keys{};
-  std::size_t end = range_end(map, hi);
-  for (std::size_t i = range_start(map, lo); i < end; ++i) {
-    CHECK_EQ(map.entries()[i].key, map.entries()[i].value);
-    mut keys.push_back(map.entries()[i].key);
+template<class K>
+std2::vector<K> range_keys(const std2::map<K, K>^ map, bound<K> lo, bound<K> hi) safe {
+  std2::vector<K> keys{};
+  for (const std2::map_entry<K, K>^ e : range_start(map, lo)) {
+    if (!within(e->key, hi)) break;
+    mut keys.push_back(e->key);
   }
-  return keys;
+  return rel keys;
 }
 
 // The body shared by test_range_small and test_range_large, which differ in
@@ -490,8 +497,7 @@ void test_range_small() safe {
 }
 
 // The original tests a tree with a root and 2 leaves around the single key
-// in the root node; std2::map has no nodes, and the same ranges are read
-// from its one vector.
+// in the root node; std2::map has no nodes.
 void test_range_height_1() safe {
   std2::map<int, int> map = identity_map(0, (int)MIN_INSERTS_HEIGHT_1);
   const int middle = (int)MIN_INSERTS_HEIGHT_1 / 2;
@@ -523,12 +529,9 @@ void test_range_inclusive_max_value() safe {
   const std::size_t max = ~(std::size_t)0;
   std2::map<std::size_t, std::size_t> map{};
   mut map.insert(max, 0);
-  std::size_t start = range_start(map, Included(max));
-  std::size_t end = range_end(map, Included(max));
-  CHECK_EQ(start, 0u);
-  CHECK_EQ(end, 1u);
-  CHECK_EQ(map.entries()[0].key, max);
-  CHECK_EQ(map.entries()[0].value, 0u);
+  std2::vector<std::size_t> keys = range_keys(map, Included(max), Included(max));
+  CHECK_EQ(keys.size(), 1u);
+  CHECK_EQ(keys[0], max);
 }
 
 void test_range_equal_empty_cases() safe {
@@ -539,14 +542,9 @@ void test_range_equal_empty_cases() safe {
 
 void check_whole_range(const std2::map<unsigned, unsigned>^ map, unsigned size,
                        bound<unsigned> min, bound<unsigned> max) safe {
-  std::size_t start = range_start(map, min);
-  std::size_t end = range_end(map, max);
-  CHECK_EQ(start, 0u);
-  CHECK_EQ(end, (std::size_t)size);
-  for (std::size_t i = start; i < end; ++i) {
-    CHECK_EQ(map.entries()[i].key, (unsigned)i);
-    CHECK_EQ(map.entries()[i].value, (unsigned)i);
-  }
+  std2::vector<unsigned> keys = range_keys(map, min, max);
+  CHECK_EQ(keys.size(), (std::size_t)size);
+  for (unsigned i = 0; i < size; ++i) CHECK_EQ(keys[i], i);
 }
 
 void test_range_1000() safe {
@@ -572,15 +570,13 @@ void test_range() safe {
 
   for (int i = 0; i < size; ++i) {
     for (int j = i; j < size; ++j) {
-      std::size_t start = range_start(map, Included(i));
-      std::size_t end = range_end(map, Included(j));
-      CHECK_EQ(end - start, (std::size_t)(j - i + 1));
       int expected = i;
-      for (std::size_t at = start; at < end; ++at) {
-        CHECK_EQ(map.entries()[at].key, expected);
-        CHECK_EQ(map.entries()[at].value, expected);
+      for (const std2::map_entry<int, int>^ e : map.range(i, j + 1)) {
+        CHECK_EQ(e->key, expected);
+        CHECK_EQ(e->value, expected);
         ++expected;
       }
+      CHECK_EQ(expected, j + 1);
     }
   }
 }

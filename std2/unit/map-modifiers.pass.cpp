@@ -6,7 +6,7 @@
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
 
-#include "Inputs/check.h"
+#include "Inputs/ordered.h"
 
 #feature on safety
 
@@ -43,7 +43,7 @@ void empty_map() safe {
   CHECK(m.get(k).is_none());
   CHECK(mut m.get_mut(k).is_none());
   CHECK(mut m.remove(k).is_none());
-  CHECK_EQ((*m.entries())~length, 0u);
+  CHECK_EQ(unit::left(m.iter()), 0u);
   mut m.clear();
   CHECK(m.empty());
 }
@@ -66,8 +66,8 @@ void insert_keeps_stored_key() safe {
   mut m.insert(tagged{1, 100}, 1);
   CHECK_EQ(mut m.insert(tagged{1, 200}, 2).or_panic(), 1);
   CHECK_EQ(m.size(), 1u);
-  CHECK_EQ(m.entries()[0].key.tag, 100);
-  CHECK_EQ(m.entries()[0].value, 2);
+  CHECK_EQ(unit::nth(m, 0)->key.tag, 100);
+  CHECK_EQ(unit::nth(m, 0)->value, 2);
 }
 
 void lookup() safe {
@@ -111,11 +111,11 @@ void remove() safe {
   CHECK_EQ(mut m.remove(first).or_panic(), 10);
   CHECK_EQ(mut m.remove(last).or_panic(), 50);
   CHECK_EQ(m.size(), 2u);
-  CHECK_EQ(m.entries()[0].key, 2);
-  CHECK_EQ(m.entries()[1].key, 4);
+  CHECK_EQ(unit::nth(m, 0)->key, 2);
+  CHECK_EQ(unit::nth(m, 1)->key, 4);
   // A removed key can be inserted again.
   CHECK(mut m.insert(3, 33).is_none());
-  CHECK_EQ(m.entries()[1].value, 33);
+  CHECK_EQ(unit::nth(m, 1)->value, 33);
 }
 
 void clear_and_reuse() safe {
@@ -152,8 +152,8 @@ void string_keys() safe {
   std2::string kiwi("kiwi");
   CHECK_EQ(value_or(m.get(fig), -1), 3);
   CHECK(!m.contains_key(kiwi));
-  CHECK(m.entries()[0].key == std2::string_view("apple"));
-  CHECK(m.entries()[2].key == std2::string_view("pear"));
+  CHECK(unit::nth(m, 0)->key == std2::string_view("apple"));
+  CHECK(unit::nth(m, 2)->key == std2::string_view("pear"));
 }
 
 void drops() safe {

@@ -130,9 +130,8 @@ struct table/(a) {
 };
 
 inline std2::optional<std::size_t> find(const table^ t, std2::string_view name) safe {
-  const [std2::map_entry<std::size_t, symbol>; dyn]^ entries = t->symbols.entries();
-  for (std::size_t i = 0; i < (*entries)~length; ++i)
-    if (entries[i].value.name.str() == name) return .some(entries[i].key);
+  for (const std2::map_entry<std::size_t, symbol>^ e : t->symbols.iter())
+    if (e->value.name.str() == name) return .some(e->key);
   return .none;
 }
 
@@ -312,9 +311,8 @@ inline void print_symbol(const table^ t, const symbol^ s) safe {
 // (name, id) pairs, which sort by name.
 inline void print_sorted(const table^ t) safe {
   std2::vector<std2::pair<std2::string, std::size_t>> order{};
-  const [std2::map_entry<std::size_t, symbol>; dyn]^ entries = t->symbols.entries();
-  for (std::size_t i = 0; i < (*entries)~length; ++i)
-    mut order.push_back(std2::pair<std2::string, std::size_t>(cpy entries[i].value.name, entries[i].key));
+  for (const std2::map_entry<std::size_t, symbol>^ e : t->symbols.iter())
+    mut order.push_back(std2::pair<std2::string, std::size_t>(cpy e->value.name, e->key));
   std2::sort(mut order.slice());
   for (std::size_t i = 0; i < order.size(); ++i) {
     match (t->symbols.get(order[i].second)) {

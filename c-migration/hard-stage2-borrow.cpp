@@ -16,9 +16,8 @@ void iterate_delete() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
   parse(^t, "a=1;b=2");
-  const [std2::map_entry<std::size_t, symbol>; dyn]^ entries = t.symbols.entries(); // expected-note {{shared borrow of 't.symbols' created here}}
-  for (std::size_t i = 0; i < (*entries)~length; ++i)
-    undefine(^t, entries[i].key); // expected-error {{cannot mutably borrow 't' while it is borrowed}} expected-note {{borrow later used here, through 'entries'}}
+  for (const std2::map_entry<std::size_t, symbol>^ e : t.symbols.iter()) // expected-note {{shared borrow of 't.symbols' created here}}
+    undefine(^t, e->key); // expected-error {{cannot mutably borrow 't' while it is borrowed}} expected-note {{borrow later used here, through 'e'}}
 }
 
 // Accepted: collect the ids, end the walk, then remove.
@@ -27,11 +26,8 @@ void collect_then_delete() safe {
   table t(count_defines, ^const seen);
   parse(^t, "a=1;b=2");
   std2::vector<std::size_t> ids{};
-  {
-    const [std2::map_entry<std::size_t, symbol>; dyn]^ entries = t.symbols.entries();
-    for (std::size_t i = 0; i < (*entries)~length; ++i)
-      mut ids.push_back(entries[i].key);
-  }
+  for (const std2::map_entry<std::size_t, symbol>^ e : t.symbols.iter())
+    mut ids.push_back(e->key);
   for (std::size_t i = 0; i < ids.size(); ++i)
     undefine(^t, ids[i]);
 }
