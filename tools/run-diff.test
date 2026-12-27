@@ -1,0 +1,11 @@
+# Runs generated programs that the compiler accepts, with and without
+# sanitizers, and compares what they print with the same programs in Rust; and
+# checks that programs with known faults are found.
+#
+# A wider run, with other seeds, is a direct call of the script:
+#   test/tools/run-diff.py --clang <clang> --minutes 10 --seed <n>
+#
+# REQUIRES: safecxx, rustc, asan, tsan, libstdc++
+# RUN: rm -rf %t
+# RUN: %python %S/run-diff.py --clang %safecxx --rustc %rustc --out %t --self-test
+# RUN: %python %S/run-diff.py --clang %safecxx --rustc %rustc --out %t --seed 1 --count 100 --jobs 1

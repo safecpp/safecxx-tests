@@ -11,6 +11,8 @@ Stages, in order (each can be left out with --skip, or chosen with --only):
                programs: the borrow checker against Polonius
   borrow-diff  borrow-diff.py for a fixed time on new seeds: the borrow
                checker against rustc
+  run-diff     run-diff.py for a fixed time on new seeds: generated programs
+               that the fork accepts, run under sanitizers and against Rust
   fuzz         fuzz-std2.sh: std2 against std under libFuzzer, ASan and UBSan
   parser-fuzz  parser-fuzz.py: mutated dialect files of the suite compiled
                with -fsyntax-only; any crash, assertion or hang fails the run
@@ -24,7 +26,7 @@ baseline: any disagreement or crash fails the run, because the long runs
 before this script was written ended with none (34,500 rustc programs, all
 Polonius checks of the suite).
 
-The generated programs of polonius and borrow-diff start at the seed after
+The generated programs of polonius, borrow-diff and run-diff start at the seed after
 the last one a run used (kept in build/cross-check/state.json; the first
 run starts at 200000, past the seeds the earlier long runs covered), so
 each run checks programs no run has checked before. --seed overrides it.
@@ -35,15 +37,16 @@ when every stage that ran passed, 1 otherwise.
 
 Usage:
   cross-check.py [--skip STAGE ...] [--only STAGE ...] [--quick]
-                 [--borrow-minutes N] [--polonius-programs N]
+                 [--borrow-minutes N] [--run-minutes N]
+                 [--polonius-programs N]
                  [--fuzz-seconds N] [--parser-fuzz-seconds N] [--jobs N]
                  [--seed N] [--update-baseline]
 
---quick is for a check after a change: 2 minutes of borrow-diff, 200
-Polonius programs, 15 seconds per fuzz driver, 60 seconds of parser-fuzz.
-The defaults (20 minutes, 2,000 programs, 120 seconds per driver, 600
-seconds of parser-fuzz) are for a nightly run; the whole run then takes
-about an hour and a quarter.
+--quick is for a check after a change: 2 minutes of borrow-diff,
+1 minute of run-diff, 200 Polonius programs, 15 seconds per fuzz driver, 60
+seconds of parser-fuzz. The defaults (20 minutes, 10 minutes, 2,000 programs,
+120 seconds per driver, 600 seconds of parser-fuzz) are for a nightly run; the
+whole run then takes about an hour and a half.
 """
 
 import argparse
@@ -63,8 +66,8 @@ TOOLS = os.path.join(ROOT, "test", "tools")
 STATE_DIR = os.path.join(ROOT, "build", "cross-check")
 FIRST_SEED = 200000
 
-STAGES = ["build", "suite", "clang", "tidy", "polonius", "borrow-diff", "fuzz",
-          "parser-fuzz"]
+STAGES = ["build", "suite", "clang", "tidy", "polonius", "borrow-diff",
+          "run-diff", "fuzz", "parser-fuzz"]
 LIT_STAGES = ("suite", "clang", "tidy")
 CLANG_DIRS = ["Parser", "Preprocessor", "Lexer", "SemaCXX", "AST", "PCH",
               "CodeGenCXX", "SemaTemplate", "Analysis", "APINotes", "Driver",
@@ -238,6 +241,24 @@ def borrow_diff_stage(args, run_dir, seed):
     return ok, secs, lines, {"next_seed": seed + max(programs, 1)}
 
 
+def run_diff_stage(args, run_dir, seed):
+    out = os.path.join(run_dir, "run-diff")
+    log = os.path.join(run_dir, "run-diff.log")
+    status, secs = run_logged(
+        [sys.executable, os.path.join(TOOLS, "run-diff.py"),
+         "--clang", CLANG + "++", "--out", out, "--seed", str(seed),
+         "--jobs", str(max(1, args.jobs // 4)),
+         "--minutes", str(args.run_minutes)], log)
+    text = open(log, errors="replace").read()
+    totals = re.findall(r"^\.\.\. (.*), next seed (\d+)", text, re.M)
+    ok = status == 0 and bool(totals)
+    lines = ["from seed %d: %s" % (seed, totals[-1][0] if totals else "no result")]
+    if not ok:
+        lines.append("see %s and the programs under %s" % (log, out))
+    return ok, secs, lines, {
+        "next_seed": int(totals[-1][1]) if totals else seed + 1}
+
+
 def fuzz_stage(args, run_dir):
     log = os.path.join(run_dir, "fuzz.log")
     status, secs = run_logged(
@@ -269,6 +290,7 @@ def main():
     ap.add_argument("--only", nargs="*", default=[], choices=STAGES)
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--borrow-minutes", type=float)
+    ap.add_argument("--run-minutes", type=float)
     ap.add_argument("--polonius-programs", type=int)
     ap.add_argument("--fuzz-seconds", type=int)
     ap.add_argument("--parser-fuzz-seconds", type=int)
@@ -277,6 +299,7 @@ def main():
     ap.add_argument("--update-baseline", action="store_true")
     args = ap.parse_args()
     for name, quick, full in (("borrow_minutes", 2, 20),
+                              ("run_minutes", 1, 10),
                               ("polonius_programs", 200, 2000),
                               ("fuzz_seconds", 15, 120),
                               ("parser_fuzz_seconds", 60, 600)):
@@ -341,6 +364,10 @@ def main():
             ok, secs, lines, extra = borrow_diff_stage(args, run_dir, seed)
             report(name, ok, secs, lines)
             next_seed = max(next_seed, extra.get("next_seed", seed))
+        elif name == "run-diff":
+            ok, secs, lines, extra = run_diff_stage(args, run_dir, seed)
+            report(name, ok, secs, lines)
+            next_seed = max(next_seed, extra["next_seed"])
         elif name == "fuzz":
             ok, secs, lines, extra = fuzz_stage(args, run_dir)
             report(name, ok, secs, lines)
