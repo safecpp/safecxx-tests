@@ -97,7 +97,30 @@ void data_and_advance(std2::initializer_list<int> list) safe {
   CHECK_EQ(mut list.next().or_panic(), 3);
 }
 
+// Assigning a list destroys the elements the old one has left, and relocates
+// the new list in.
+void assigned() safe {
+  {
+    std2::initializer_list<unit::counted> a = { unit::counted(1), unit::counted(2) };
+    std2::initializer_list<unit::counted> b = { unit::counted(3) };
+    CHECK_EQ(unit::live(), 3);
+    a = rel b;
+    CHECK_EQ(unit::live(), 1);
+    CHECK_EQ(a.size(), 1u);
+    CHECK_EQ(take(rel a, 1), 3);
+    CHECK_EQ(unit::live(), 0);
+  }
+  CHECK_EQ(unit::live(), 0);
+  std2::initializer_list<int> c = { 1, 2 };
+  std2::initializer_list<int> d = { 3, 4, 5 };
+  c = rel d;
+  CHECK_EQ(total(rel c), 12);
+  std2::initializer_list<int> e { };
+  CHECK_EQ((e = { 6, 7 }).size(), 2u);
+}
+
 int main() safe {
+  assigned();
   ints();
   default_constructed();
   elements_dropped_once();

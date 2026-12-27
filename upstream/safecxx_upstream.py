@@ -126,12 +126,11 @@ def _read(path):
         return ""
 
 
-def _cmake_unescape(s):
-    return re.sub(r"\\(.)", r"\1", s)
+def collect_tests(upstream, overrides, reasons):
+    """Map path-in-suite ("proposal/box.cxx") -> (kind, reasons, extra_sources).
 
-
-def collect_tests(upstream, overrides):
-    """Map path-in-suite ("proposal/box.cxx") -> (kind, message_regex, extra_sources)."""
+    reasons are the errors a "fail" test is rejected with: one regular
+    expression for each, all of which must match."""
     tests = {}
     if not os.path.isdir(upstream):
         return tests
@@ -148,54 +147,52 @@ def collect_tests(upstream, overrides):
     }
     for fname in sorted(os.listdir(os.path.join(upstream, "proposal"))):
         if fname.endswith(".cxx"):
-            tests["proposal/" + fname] = (registered.get(fname[:-4], "unclassified"), None, [])
+            tests["proposal/" + fname] = (registered.get(fname[:-4], "unclassified"), [], [])
 
     # libsafecxx/test/: every top-level .cxx is a runtime test.
     for fname in sorted(os.listdir(lib_test_dir)):
         if fname.endswith(".cxx"):
-            tests["libsafecxx/test/" + fname] = ("run", None, [])
+            tests["libsafecxx/test/" + fname] = ("run", [], [])
 
-    # compile-fail/: expected messages from safe_cxx_compile_fail_test calls.
+    # compile-fail/: kinds from the safe_cxx_compile_fail_test calls.
     lib_cmake = _read(os.path.join(lib_test_dir, "CMakeLists.txt"))
-    messages = {
-        name: _cmake_unescape(msg)
-        for name, msg in re.findall(
-            r'^\s*safe_cxx_compile_fail_test\((\w+)\s+"((?:[^"\\]|\\.)*)"\)', lib_cmake, re.M)
-    }
+    rejected = set(re.findall(r'^\s*safe_cxx_compile_fail_test\((\w+)\s', lib_cmake, re.M))
     cf_dir = os.path.join(lib_test_dir, "compile-fail")
     for fname in sorted(os.listdir(cf_dir)):
         stem, ext = os.path.splitext(fname)
         if ext != ".cxx" or fname == "abort_handler.cxx":
             continue
         rel = "libsafecxx/test/compile-fail/" + fname
-        tests[rel] = ("fail", messages[stem], []) if stem in messages else ("unclassified", None, [])
+        tests[rel] = ("fail" if stem in rejected else "unclassified", [], [])
     for fname in sorted(os.listdir(os.path.join(cf_dir, "unsafe"))):
         if fname.endswith(".cxx"):
-            tests["libsafecxx/test/compile-fail/unsafe/" + fname] = ("fail", None, [])
+            tests["libsafecxx/test/compile-fail/unsafe/" + fname] = ("fail", [], [])
     for fname in sorted(os.listdir(os.path.join(cf_dir, "panic"))):
         if fname.endswith(".cxx"):
-            tests["libsafecxx/test/compile-fail/panic/" + fname] = ("panic", None, [abort_handler])
+            tests["libsafecxx/test/compile-fail/panic/" + fname] = ("panic", [], [abort_handler])
 
     # Files that never enable safety are standard C++ demonstrations of the
     # bugs Safe C++ prevents; any compiler "passes" them.
-    for rel, (kind, msg, extra) in list(tests.items()):
+    for rel, (kind, _, extra) in list(tests.items()):
         if "#feature on safety" not in _read(os.path.join(upstream, rel)):
-            tests[rel] = ("legacy", msg, extra)
+            tests[rel] = ("legacy", [], extra)
 
     for rel, kind in overrides.items():
         if rel in tests:
-            _, msg, extra = tests[rel]
-            tests[rel] = (kind, msg, extra)
+            _, _, extra = tests[rel]
+            tests[rel] = (kind, [], extra)
+    for rel, (kind, _, extra) in list(tests.items()):
+        if kind == "fail":
+            tests[rel] = (kind, reasons.get(rel, []), extra)
     return tests
 
 
 class UpstreamFormat(lit.formats.base.TestFormat):
-    def __init__(self, tests, safecxx, extra_flags, strict, timeout, capabilities):
+    def __init__(self, tests, safecxx, extra_flags, timeout, capabilities):
         self.tests = tests
         self.capabilities = capabilities
         self.safecxx = safecxx
         self.extra_flags = extra_flags
-        self.strict = strict
         self.timeout = timeout
 
     def getTestsInDirectory(self, testSuite, path_in_suite, litConfig, localConfig):
@@ -213,7 +210,7 @@ class UpstreamFormat(lit.formats.base.TestFormat):
 
     def execute(self, test, litConfig):
         rel = "/".join(test.path_in_suite)
-        kind, message, extra = self.tests[rel]
+        kind, reasons, extra = self.tests[rel]
         if kind == "unclassified":
             return lit.Test.UNSUPPORTED, "not registered in the upstream CMake; classify it in OVERRIDES"
         if kind == "legacy":
@@ -245,8 +242,14 @@ class UpstreamFormat(lit.formats.base.TestFormat):
             # reason; that must not count as a pass.
             if "invalid preprocessing directive" in output:
                 return lit.Test.FAIL, report + "\nfailed only because #feature is not recognized"
-            if self.strict and message and not re.search(message, output):
-                return lit.Test.FAIL, report + "\nexpected output matching: %s" % message
+            # So does one that crashes, or that rejects something else.
+            if "PLEASE submit a bug report" in output:
+                return lit.Test.FAIL, report + "\nthe compiler crashed"
+            if not reasons:
+                return lit.Test.FAIL, report + "\nno expected error: add it to REASONS in lit.cfg.py"
+            for reason in reasons:
+                if not re.search(reason, output):
+                    return lit.Test.FAIL, report + "\nexpected an error matching: %s" % reason
             return lit.Test.PASS, report
 
         exe = tmp_base + ".exe"
