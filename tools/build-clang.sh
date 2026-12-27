@@ -19,4 +19,21 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BUILD_DIR=${BUILD_DIR:-$ROOT/build/llvm-clang}
 targets=("$@")
 [ ${#targets[@]} -eq 0 ] && targets=(clang diagtool clangd clang-tidy clang-format)
+
+# Stop the build when the machine has less than MIN_FREE_GB of memory left:
+# running out freezes the desktop. A stopped build goes on where it was when
+# this script is run again. exec below keeps this shell's process id, so $$ is
+# ninja while the guard runs.
+MIN_FREE_GB=${MIN_FREE_GB:-6}
+(
+  while kill -0 $$ 2>/dev/null; do
+    free_kb=$(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo)
+    if [ "$free_kb" -lt $((MIN_FREE_GB * 1024 * 1024)) ]; then
+      echo "build-clang.sh: under ${MIN_FREE_GB} GB of memory left, stopping the build" >&2
+      kill -TERM $$
+      exit
+    fi
+    sleep 1
+  done
+) > /dev/null &
 exec nice -n 19 ionice -c3 ninja -j16 -C "$BUILD_DIR" "${targets[@]}"
