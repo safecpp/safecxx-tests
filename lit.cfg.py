@@ -38,6 +38,8 @@ for var in ("PATH", "HOME", "TMPDIR", "LD_LIBRARY_PATH"):
     if var in os.environ:
         config.environment[var] = os.environ[var]
 
+config.substitutions.append(("%python", shlex.quote(sys.executable)))
+
 filecheck = lit_config.params.get("filecheck") or shutil.which("FileCheck")
 if not filecheck:
     lit_config.fatal("FileCheck not found; install LLVM tools or pass --param filecheck=PATH")
@@ -124,6 +126,25 @@ if safecxx:
     elif std2 != "header":
         lit_config.fatal("std2 must be header or module, not %s" % std2)
     config.available_features.add("std2-" + std2)
+    # --param check=behaviour ignores the wording of errors: test/tools/
+    # behaviour-compiler.py stands for the compiler and compares their lines.
+    check = lit_config.params.get("check", "wording")
+    if check == "behaviour":
+        compiler = dict(config.substitutions)["%safecxx"]
+        config.test_exec_root += "-behaviour"
+        os.makedirs(config.test_exec_root, exist_ok=True)
+        wrapper = os.path.join(config.test_exec_root, "clang")
+        with open(wrapper, "w") as f:
+            f.write("#!/bin/sh\nexec %s %s %s \"$@\"\n" % tuple(map(shlex.quote, (
+                sys.executable,
+                os.path.join(config.test_source_root, "tools", "behaviour-compiler.py"),
+                compiler))))
+        os.chmod(wrapper, 0o755)
+        config.substitutions = [
+            (key, wrapper if key == "%safecxx" else value)
+            for key, value in config.substitutions]
+    elif check != "wording":
+        lit_config.fatal("check must be wording or behaviour, not %s" % check)
     # std2.h ships with the compiler's resource headers, so tests include
     # <std2.h> with no include path.
     try:
