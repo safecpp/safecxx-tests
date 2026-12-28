@@ -72,6 +72,10 @@ if safecxx:
         lit_config.fatal("safecxx compiler is not executable: %s" % safecxx)
     config.available_features.add("safecxx")
     config.substitutions.append(("%safecxx", safecxx))
+    # The compiler can be built without ClangIR.
+    if subprocess.run([safecxx, "-fclangir", "-x", "c++", "-c", os.devnull, "-o", os.devnull],
+                      capture_output=True).returncode == 0:
+        config.available_features.add("clangir")
     # --param std=c++26 compiles every test that names C++20 at another
     # standard, to find what a later one changes. The upstream tests take it
     # through --param safecxx_flags=-std=c++26, which follows their own flag.
