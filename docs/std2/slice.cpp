@@ -78,6 +78,24 @@ void subslice_example() safe {
   assert((v == vector<int>{1, 0, 2, 3, 4}));
 }
 
+// example: checked_subslice
+void checked_subslice_example() safe {
+  vector<int> v = {0, 1, 2, 3, 4};
+  assert(checked_subslice(v.slice(), 1, 9).is_none());  // past the end
+  assert(checked_subslice(v.slice(), 3, 1).is_none());  // reversed
+  const [int; dyn]^ middle = checked_subslice(v.slice(), 1, 4).or_panic();
+  assert((*middle)~length == 3 && middle[0] == 1);
+}
+
+// example: checked_split_at
+void checked_split_at_example() safe {
+  vector<int> v = {1, 2, 3, 4};
+  assert(checked_split_at(v.slice(), 5).is_none());
+  auto [low, high] = checked_split_at(mut v.slice(), 2).or_panic();
+  low[0] = high[1];
+  assert(v[0] == 4);
+}
+
 // example: split_at
 void split_at_example() safe {
   vector<int> v = {1, 2, 3, 4};
@@ -357,6 +375,18 @@ void nth_element_example() safe {
   assert(v[2] == 3);  // the median
 }
 
+// example: try_partial_sort
+void try_partial_sort_example() safe {
+  vector<int> v = {5, 3, 1, 4, 2};
+  assert(!try_partial_sort(mut v.slice(), 6));  // only 5 elements
+  assert(!try_nth_element(mut v.slice(), 5));
+  assert((v == vector<int>{5, 3, 1, 4, 2}));    // unchanged
+  assert(try_partial_sort(mut v.slice(), 2));
+  assert(v[0] == 1 && v[1] == 2);
+  assert(try_nth_element(mut v.slice(), 2));
+  assert(v[2] == 3);
+}
+
 // example: is_sorted
 void is_sorted_example() safe {
   vector<int> v = {1, 2, 2};
@@ -387,6 +417,15 @@ void rotate_example() safe {
   assert((v == vector<int>{2, 3, 4, 1}));
 }
 
+// example: try_rotate
+void try_rotate_example() safe {
+  vector<int> v = {1, 2, 3, 4};
+  assert(!try_rotate(mut v.slice(), 5));
+  assert((v == vector<int>{1, 2, 3, 4}));  // unchanged
+  assert(try_rotate(mut v.slice(), 1));
+  assert((v == vector<int>{2, 3, 4, 1}));
+}
+
 // example: partition
 void partition_example() safe {
   vector<int> v = {1, 2, 3, 4};
@@ -413,6 +452,17 @@ void swap_ranges_example() safe {
   assert((a == vector<int>{3, 4}) && (b == vector<int>{1, 2}));
 }
 
+// example: try_swap_ranges
+void try_swap_ranges_example() safe {
+  vector<int> a = {1, 2};
+  vector<int> b = {3, 4};
+  vector<int> longer = {5, 6, 7};
+  assert(!try_swap_ranges(mut a.slice(), mut longer.slice()));
+  assert((a == vector<int>{1, 2}));  // unchanged
+  assert(try_swap_ranges(mut a.slice(), mut b.slice()));
+  assert((a == vector<int>{3, 4}) && (b == vector<int>{1, 2}));
+}
+
 // example: shuffle
 void shuffle_example() safe {
   vector<int> v = {1, 2, 3};
@@ -434,6 +484,16 @@ void copy_example() safe {
   vector<int> from = {1, 2};
   vector<int> to = {0, 0, 0};
   copy(from.slice(), subslice(mut to.slice(), 1, 3));
+  assert((to == vector<int>{0, 1, 2}));
+}
+
+// example: try_copy
+void try_copy_example() safe {
+  vector<int> from = {1, 2};
+  vector<int> to = {0, 0, 0};
+  assert(!try_copy(from.slice(), mut to.slice()));  // 2 elements into 3
+  assert((to == vector<int>{0, 0, 0}));             // unchanged
+  assert(try_copy(from.slice(), subslice(mut to.slice(), 1, 3)));
   assert((to == vector<int>{0, 1, 2}));
 }
 
@@ -557,6 +617,9 @@ void partition_point_example() safe {
 // end
 
 int main() {
+  checked_subslice_example(); checked_split_at_example();
+  try_partial_sort_example(); try_rotate_example(); try_swap_ranges_example();
+  try_copy_example();
   slice_type(); subscript(); unchecked_subscript(); slice_length();
   slice_pointer(); from_raw_parts(); subslice_example(); split_at_example();
   get_example(); first_example(); last_example(); chunks_example();

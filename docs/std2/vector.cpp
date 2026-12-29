@@ -169,6 +169,55 @@ void insert() safe {
   assert((v == vector<int>{1, 2, 3}));
 }
 
+// example: try_insert
+void try_insert() safe {
+  vector<string> v = {string("a"), string("c")};
+  assert((mut v.try_insert(1, string("b"))).is_ok());
+  assert(v.size() == 3 && v[1] == "b");
+  // Position 9 doesn't exist: the string comes back.
+  string back = (mut v.try_insert(9, string("z"))).err_or_panic();
+  assert(back == "z" && v.size() == 3);
+}
+
+// example: try_remove
+void try_remove() safe {
+  vector<int> v = {1, 2, 3, 4};
+  assert((mut v.try_remove(0)).or_panic() == 1);
+  assert((mut v.try_swap_remove(0)).or_panic() == 2);
+  assert((v == vector<int>{4, 3}));
+  assert((mut v.try_remove(2)).is_none());
+  assert((mut v.try_swap_remove(2)).is_none());
+  assert(v.size() == 2);
+}
+
+// example: try_erase
+void try_erase() safe {
+  vector<int> v = {1, 2, 3, 4};
+  assert(!mut v.try_erase(3, 5));  // past the end
+  assert(!mut v.try_erase(3, 1));  // reversed
+  assert(v.size() == 4);
+  assert(mut v.try_erase(1, 3));
+  assert((v == vector<int>{1, 4}));
+}
+
+// example: try_split_off
+void try_split_off() safe {
+  vector<int> v = {1, 2, 3, 4};
+  assert((mut v.try_split_off(5)).is_none());
+  vector<int> tail = (mut v.try_split_off(1)).or_panic();
+  assert(v.size() == 1);
+  assert((tail == vector<int>{2, 3, 4}));
+}
+
+// example: try_swap
+void try_swap() safe {
+  vector<int> v = {1, 2, 3};
+  assert(!mut v.try_swap(0, 3));
+  assert((v == vector<int>{1, 2, 3}));
+  assert(mut v.try_swap(0, 2));
+  assert((v == vector<int>{3, 2, 1}));
+}
+
 // example: append
 void append() safe {
   vector<int> v = {1, 2};
@@ -332,7 +381,8 @@ void into_iter() safe {
 int main() {
   construct(); with_capacity(); size(); capacity(); empty(); subscript();
   unchecked_subscript(); front(); back(); get_element(); get_mut();
-  first_last(); first_last_mut(); slice(); data(); contains();
+  first_last(); first_last_mut(); try_insert(); try_remove(); try_erase();
+  try_split_off(); try_swap(); slice(); data(); contains();
   equal_vectors(); less_than(); push_back(); insert(); append(); append_range();
   insert_range(); extend(); resize(); reserve(); pop_back(); remove();
   swap_remove(); erase(); split_off(); truncate(); clear(); retain(); retain_mut();

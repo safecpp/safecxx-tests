@@ -39,6 +39,22 @@ void stack_changed_while_peeked() safe {
   bool has = x.is_some(); // expected-note {{borrow later used here, through 'x'}}
 }
 
+void vector_changed_while_subslice_borrowed() safe {
+  std2::vector<int> v{};
+  mut v.push_back(1);
+  auto part = std2::checked_subslice(v.slice(), 0, 1); // expected-note {{shared borrow of 'v' created here}}
+  mut v.clear(); // expected-error {{cannot mutably borrow 'v' while it is borrowed}}
+  bool has = part.is_some(); // expected-note {{borrow later used here, through 'part'}}
+}
+
+void vector_changed_while_halves_borrowed() safe {
+  std2::vector<int> v{};
+  mut v.push_back(1);
+  auto halves = std2::checked_split_at(mut v.slice(), 1); // expected-note {{mutable borrow of 'v' created here}}
+  mut v.push_back(2); // expected-error {{cannot mutably borrow 'v' while it is mutably borrowed}}
+  bool has = halves.is_some(); // expected-note {{borrow later used here, through 'halves'}}
+}
+
 void string_changed_while_substr_borrowed() safe {
   std2::string s("abc");
   auto part = s.checked_substr(1); // expected-note {{shared borrow of 's' created here}}
