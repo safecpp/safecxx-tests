@@ -176,6 +176,17 @@ void try_push_back() safe {
   assert(format("{}", d) == "[1, 2]");
 }
 
+// example: try_resize
+void try_resize() safe {
+  deque<int> d;
+  if (mut d.try_resize(3, 7)) assert(format("{}", d) == "[7, 7, 7]");
+  match (d.try_clone()) {
+    .some(copy) => assert(copy == d);
+    .none       => assert(d.size() == 3);  // no memory: d is untouched
+  };
+  if (mut d.try_shrink_to_fit()) assert(d.capacity() == d.size());
+}
+
 // example: pop_front
 void pop_front() safe {
   deque<int> d;
@@ -304,7 +315,7 @@ void into_iter() safe {
 int main() {
   construct(); size(); capacity(); empty(); subscript(); get_element(); get_mut();
   first_last(); first_last_mut(); try_insert(); try_remove(); try_swap(); front();
-  try_reserve(); try_push_back();
+  try_reserve(); try_push_back(); try_resize();
   back(); equal_deques(); push_back(); push_front(); insert(); resize(); reserve();
   pop_front(); pop_back(); remove(); truncate(); clear(); retain(); retain_mut();
   shrink_to_fit(); swap_elements(); iter(); into_iter();

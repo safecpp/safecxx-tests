@@ -105,6 +105,29 @@ void set_try_insert() safe {
   assert(seen.size() == 1);
 }
 
+// example: unordered_map::try_get_or_insert
+void map_try_get_or_insert() safe {
+  unordered_map<char, int> counts;
+  if (mut counts.try_reserve(16)) assert(counts.bucket_count() >= 16);
+  for (char c : string_view("abca").slice()) {
+    match (mut counts.try_get_or_insert(c, 0)) -> void {
+      .ok(count)  => *count += 1;
+      .err(entry) => assert(entry.key == c);  // no memory: nothing was added
+    };
+  }
+  assert(counts['a'] == 2);
+  assert(counts.try_clone().or_panic() == counts);
+}
+
+// example: unordered_set::try_clone
+void set_try_clone() safe {
+  unordered_set<int> seen;
+  assert(mut seen.try_reserve(16));
+  mut seen.insert(7);
+  unordered_set<int> copy = seen.try_clone().or_panic();
+  assert(copy.contains(7) && copy.size() == 1);
+}
+
 // example: unordered_map::get_or_insert
 void map_get_or_insert() safe {
   unordered_map<char, int> counts;
@@ -409,7 +432,7 @@ void own_key() safe {
 // end
 
 int main() {
-  map_try_insert(); set_try_insert();
+  map_try_insert(); set_try_insert(); map_try_get_or_insert(); set_try_clone();
   make_map(); map_size(); map_empty(); map_contains_key(); map_get(); map_get_mut();
   map_subscript(); equal_maps(); map_insert(); map_get_or_insert(); map_reserve();
   map_remove(); map_clear(); map_retain(); map_iter(); map_keys(); map_values();

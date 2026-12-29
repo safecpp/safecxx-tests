@@ -88,6 +88,17 @@ void make_mut() safe {
   assert(*a == 2 && *b == 1);
 }
 
+// example: try_make_mut
+void try_make_mut() safe {
+  rc<int> a(1);
+  rc<int> b = cpy a;
+  match (mut a.try_make_mut()) -> void {
+    .some(value) => *value = 2;  // a has a value of its own now
+    .none        => { }          // no memory: a and b still share 1
+  };
+  assert(*b == 1);
+}
+
 // example: try_unwrap
 void try_unwrap() safe {
   rc<string> a(string("text"));
@@ -157,6 +168,6 @@ void rc_interfaces() safe {
 
 int main() {
   make_rc(); try_new(); rc_with_cell(); deref(); arrow(); strong_count(); weak_count();
-  ptr_eq(); get_mut(); make_mut(); try_unwrap(); downgrade(); copy_weak();
+  ptr_eq(); get_mut(); make_mut(); try_make_mut(); try_unwrap(); downgrade(); copy_weak();
   upgrade(); rc_of_interface(); rc_interfaces();
 }

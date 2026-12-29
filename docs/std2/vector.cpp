@@ -199,6 +199,22 @@ void try_clone() safe {
   };
 }
 
+// example: try_append
+void try_append() safe {
+  vector<int> v = vector<int>::try_with_capacity(8).or_panic();
+  assert(v.capacity() >= 8 && v.empty());
+  vector<int> more = {1, 2};
+  match (mut v.try_append(rel more)) {
+    .ok(_)     => assert(v.size() == 2);
+    .err(back) => assert(back.size() == 2 && v.empty());  // no memory
+  };
+  match (mut v.try_extend(views::iota(3, 6))) {
+    .ok(_)     => assert((v == vector<int>{1, 2, 3, 4, 5}));
+    .err(item) => assert(item >= 3);  // the item there was no room for
+  };
+  if (mut v.try_shrink_to_fit()) assert(v.capacity() == v.size());
+}
+
 // example: try_remove
 void try_remove() safe {
   vector<int> v = {1, 2, 3, 4};
@@ -424,7 +440,7 @@ int main() {
   unchecked_subscript(); front(); back(); get_element(); get_mut();
   first_last(); first_last_mut(); try_insert(); try_remove(); try_erase();
   try_split_off(); try_swap(); try_reserve(); try_push_back(); slice();
-  try_insert_range(); try_clone(); data(); contains();
+  try_insert_range(); try_clone(); try_append(); data(); contains();
   equal_vectors(); less_than(); push_back(); insert(); append(); append_range();
   insert_range(); extend(); resize(); reserve(); pop_back(); remove();
   swap_remove(); erase(); split_off(); truncate(); clear(); retain(); retain_mut();

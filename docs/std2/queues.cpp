@@ -219,6 +219,21 @@ void priority_queue_top() safe {
   assert(q.size() == 3);  // still there
 }
 
+// example: try_push
+void try_push() safe {
+  stack<string> s;
+  match (mut s.try_push(string("a"))) {
+    .ok(_)     => assert(s.size() == 1);
+    .err(back) => assert(back == "a" && s.empty());  // no memory
+  };
+  priority_queue<int> h;
+  assert((mut h.try_push(3)).is_ok() && (mut h.try_push(8)).is_ok());
+  assert(*h.top() == 8);
+  queue<int> q;
+  assert((mut q.try_push(1)).is_ok());
+  assert(q.try_clone().or_panic().size() == 1);
+}
+
 // example: priority_queue::peek
 void priority_queue_peek() safe {
   priority_queue<int> q;
@@ -275,5 +290,5 @@ int main() {
   ordered_priority_queue(); priority_queue_size(); priority_queue_empty();
   priority_queue_top(); priority_queue_push(); priority_queue_pop();
   priority_queue_clear(); heap(); stack_peek(); queue_peek();
-  priority_queue_peek();
+  priority_queue_peek(); try_push();
 }

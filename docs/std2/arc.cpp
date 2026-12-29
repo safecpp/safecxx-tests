@@ -50,6 +50,17 @@ void arc_make_mut() safe {
   assert(*a == 2 && *b == 1);
 }
 
+// example: arc::try_make_mut
+void arc_try_make_mut() safe {
+  arc<int> a(1);
+  arc<int> b = cpy a;
+  match (mut a.try_make_mut()) -> void {
+    .some(value) => *value = 2;  // 'a' has a value of its own now
+    .none        => { }          // no memory: both still share 1
+  };
+  assert(*b == 1);
+}
+
 // example: arc::try_unwrap
 void arc_try_unwrap() safe {
   arc<string> a(string("text"));
@@ -145,7 +156,7 @@ void arc_try_new() safe {
 // end
 
 int main() {
-  arc_try_new();
+  arc_try_new(); arc_try_make_mut();
   arc_construct(); arc_deref(); arc_arrow(); arc_get_mut(); arc_make_mut();
   arc_try_unwrap(); arc_ptr_eq(); arc_downgrade(); arc_strong_count();
   arc_weak_count(); weak_copy(); weak_upgrade(); arc_dyn();

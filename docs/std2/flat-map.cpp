@@ -175,6 +175,14 @@ void try_insert() safe {
   assert(squares.size() == 1 && squares[3] == 10);
 }
 
+// example: try_get_or_insert
+void try_get_or_insert() safe {
+  flat_map<int, int> squares;
+  *(mut squares.try_get_or_insert(3, 0)).or_panic() = 9;
+  assert(*(mut squares.try_get_or_insert(3, 0)).or_panic() == 9);  // already there
+  assert(squares.try_clone().or_panic() == squares);
+}
+
 // example: get_or_insert
 void get_or_insert() safe {
   flat_map<char, int> counts;
@@ -272,7 +280,7 @@ void into_iter() safe {
 // end
 
 int main() {
-  try_insert();
+  try_insert(); try_get_or_insert();
   construct(); ordered_map(); size(); empty(); contains_key(); get_value(); get_mut();
   subscript(); first(); last(); entries(); lower_bound(); upper_bound(); key_comp();
   equal_maps(); insert(); get_or_insert(); remove(); clear(); retain(); iter();

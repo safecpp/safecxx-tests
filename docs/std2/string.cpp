@@ -334,6 +334,25 @@ void try_insert() safe {
   assert(mut s.try_resize(4) && s == "abcd");
 }
 
+// example: try_assign
+void try_assign() safe {
+  string s("one two");
+  assert(!mut s.try_replace(9, 1, "x"));  // past the end
+  assert(mut s.try_replace(0, 3, "1") && s == "1 two");
+  if (mut s.try_assign("three"))
+    assert(s == "three");
+  else
+    assert(s == "1 two");  // no memory: unchanged
+  if (mut s.try_shrink_to_fit()) assert(s.capacity() == s.size());
+}
+
+// example: try_to_upper
+void try_to_upper() safe {
+  string s("Mixed");
+  assert(s.try_to_upper().or_panic() == "MIXED");
+  assert(s.try_to_lower().or_panic() == "mixed");
+}
+
 // example: try_clone
 void try_clone() safe {
   string s("text");
@@ -522,6 +541,7 @@ int main() {
   rfind(); contains_text(); starts_with_text(); ends_with_text();
   find_first_of(); find_last_of(); find_first_not_of(); find_last_not_of();
   try_reserve(); try_append(); try_insert(); try_clone(); number_try_to_string();
+  try_assign(); try_to_upper();
   is_ascii(); substr(); checked_substr(); trim(); trim_start(); trim_end(); append();
   plus_assign(); push(); push_back(); insert(); assign(); assign_operator();
   replace_text(); erase(); pop_back(); resize(); clear(); reserve();

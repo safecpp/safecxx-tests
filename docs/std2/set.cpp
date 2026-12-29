@@ -173,6 +173,17 @@ void try_insert() safe {
   assert(!(mut ids.try_insert(7)).or_panic());  // already there
 }
 
+// example: try_clone
+void try_clone() safe {
+  set<int> ids = {3, 1, 2};
+  match (ids.try_clone()) {
+    .some(copy) => assert(copy.size() == 3 && copy.contains(2));
+    .none       => assert(ids.size() == 3);  // no memory: ids is untouched
+  };
+  flat_set<int> flat = {3, 1, 2};
+  assert(flat.try_clone().or_panic().size() == 3);
+}
+
 // example: remove
 void remove() safe {
   set<string> names;
@@ -310,7 +321,7 @@ void into_iter() safe {
 // end
 
 int main() {
-  try_insert();
+  try_insert(); try_clone();
   construct(); ordered_set(); construct_flat(); size(); empty(); contains(); first();
   last(); key_comp(); set_lower_bound(); set_upper_bound(); set_range();
   flat_set_slice(); flat_set_lower_bound(); flat_set_upper_bound(); insert();
