@@ -215,6 +215,40 @@ void implement_display() safe {
   assert(format("size: {}", s) == "size: 640 x 480");
 }
 
+// example: display try_fmt setup
+struct size_in_points {
+  int width;
+  int height;
+};
+
+impl size_in_points : display {
+  void fmt(const self^, string^ out) safe override {
+    if (!impl<size_in_points, display>::try_fmt(self, out))
+      panic("memory allocation failed");
+  }
+  bool try_fmt(const self^, string^ out) safe override {
+    return impl<int, display>::try_fmt(^const self->width, ^*out) &&
+           out.try_append(" x ") &&
+           impl<int, display>::try_fmt(^const self->height, ^*out);
+  }
+};
+
+// example: display try_fmt
+void implement_try_fmt() safe {
+  size_in_points s{640, 480};
+  assert(format("size: {}", s) == "size: 640 x 480");
+  match (try_format("size: {}", s)) {
+    .some(text) => assert(text == "size: 640 x 480");
+    .none       => assert(s.width == 640);  // no memory: reported, not a panic
+  };
+}
+
+// example: try_display_string
+void use_try_display_string() safe {
+  vector<int> v = {1, 2};
+  assert(try_display_string(^const v).or_panic() == "[1, 2]");
+}
+
 // example: default_value
 void use_default_value() safe {
   assert((impl<int, default_value>::make() == 0));
@@ -299,6 +333,7 @@ int main() {
   calling(); generic(); class_template(); use_cloneable(); implement_cloneable();
   use_equal(); implement_equal(); use_ordered(); implement_ordered(); use_ordering();
   use_hashable(); implement_hashable(); use_display(); implement_display();
+  implement_try_fmt(); use_try_display_string();
   use_default_value(); implement_default_value(); use_error(); implement_error();
   use_clone(); use_compare(); use_display_string();
 }
