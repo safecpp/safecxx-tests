@@ -124,7 +124,17 @@ void receiver_next() safe {
 }
 // end
 
+// example: try_channel
+void try_channel_example() safe {
+  assert(try_channel<int>(0).is_none());
+  auto [tx, rx] = try_channel<int>(2).or_panic();
+  assert(tx.try_send(1).is_ok());
+  assert(rx.try_recv().or_panic() == 1);
+}
+// end
+
 int main() {
+  try_channel_example();
   channel_construct(); channel_with_capacity(); read_try_send_error();
   sender_copy(); sender_send(); sender_try_send(); receiver_recv();
   receiver_try_recv(); receiver_recv_for(); receiver_next();

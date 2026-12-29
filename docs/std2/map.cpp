@@ -178,6 +178,15 @@ void insert() safe {
   assert(ages.size() == 1 && ages["Ada"] == 37);
 }
 
+// example: try_insert
+void try_insert() safe {
+  map<string, int> ages;
+  match (mut ages.try_insert(string("Ada"), 36)) {
+    .ok(old)    => assert(old.is_none() && ages.size() == 1);
+    .err(entry) => assert(entry.key == "Ada" && ages.empty());  // no memory
+  };
+}
+
 // example: get_or_insert
 void get_or_insert() safe {
   map<char, int> counts;
@@ -324,6 +333,7 @@ void own_view() safe {
 // end
 
 int main() {
+  try_insert();
   entry(); construct(); ordered_map(); size(); empty(); contains_key(); get_value();
   get_mut(); subscript(); first(); last(); lower_bound(); upper_bound(); range();
   key_comp(); equal_maps(); insert(); get_or_insert(); remove(); pop_first();

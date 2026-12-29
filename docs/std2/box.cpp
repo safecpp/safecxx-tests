@@ -54,6 +54,15 @@ void try_new() safe {
   };
 }
 
+// example: try_clone
+void try_clone() safe {
+  box<int> b(1);
+  match (b.try_clone()) {
+    .some(copy) => assert(*copy == 1);
+    .none       => assert(*b == 1);  // no memory: b is untouched
+  };
+}
+
 // example: borrow
 void borrow() safe {
   box<int> b(1);
@@ -178,7 +187,7 @@ void make_unique_ptr() safe {
 // end
 
 int main() {
-  make_box(); recursive_box(); box_from_pointer(); make_default(); try_new(); borrow();
+  make_box(); recursive_box(); box_from_pointer(); make_default(); try_new(); try_clone(); borrow();
   deref(); arrow(); get_address(); into_inner(); leak(); box_of_base();
   box_of_interface(); box_interfaces(); make_unique_ptr();
 }

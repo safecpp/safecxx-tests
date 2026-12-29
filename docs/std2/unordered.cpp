@@ -88,6 +88,23 @@ void map_insert() safe {
   assert(ages.size() == 1 && ages["Ada"] == 37);
 }
 
+// example: unordered_map::try_insert
+void map_try_insert() safe {
+  unordered_map<string, int> ages;
+  match (mut ages.try_insert(string("Ada"), 36)) {
+    .ok(old)    => assert(old.is_none() && ages.size() == 1);
+    .err(entry) => assert(entry.key == "Ada" && ages.empty());  // no memory
+  };
+}
+
+// example: unordered_set::try_insert
+void set_try_insert() safe {
+  unordered_set<int> seen;
+  assert((mut seen.try_insert(7)).or_panic());
+  assert(!(mut seen.try_insert(7)).or_panic());  // already there
+  assert(seen.size() == 1);
+}
+
 // example: unordered_map::get_or_insert
 void map_get_or_insert() safe {
   unordered_map<char, int> counts;
@@ -392,6 +409,7 @@ void own_key() safe {
 // end
 
 int main() {
+  map_try_insert(); set_try_insert();
   make_map(); map_size(); map_empty(); map_contains_key(); map_get(); map_get_mut();
   map_subscript(); equal_maps(); map_insert(); map_get_or_insert(); map_reserve();
   map_remove(); map_clear(); map_retain(); map_iter(); map_keys(); map_values();

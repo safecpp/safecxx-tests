@@ -179,6 +179,26 @@ void try_insert() safe {
   assert(back == "z" && v.size() == 3);
 }
 
+// example: try_insert_range
+void try_insert_range() safe {
+  vector<int> v = {1, 4};
+  vector<int> middle = {2, 3};
+  assert(!mut v.try_insert_range(3, middle.slice()));  // past the end
+  assert(mut v.try_insert_range(1, middle.slice()));
+  assert(mut v.try_append_range(middle.slice()));
+  assert(mut v.try_resize(7, 0));
+  assert((v == vector<int>{1, 2, 3, 4, 2, 3, 0}));
+}
+
+// example: try_clone
+void try_clone() safe {
+  vector<int> v = {1, 2, 3};
+  match (v.try_clone()) {
+    .some(copy) => assert(copy == v);
+    .none       => assert(v.size() == 3);  // no memory: v is untouched
+  };
+}
+
 // example: try_remove
 void try_remove() safe {
   vector<int> v = {1, 2, 3, 4};
@@ -403,7 +423,8 @@ int main() {
   construct(); with_capacity(); size(); capacity(); empty(); subscript();
   unchecked_subscript(); front(); back(); get_element(); get_mut();
   first_last(); first_last_mut(); try_insert(); try_remove(); try_erase();
-  try_split_off(); try_swap(); try_reserve(); try_push_back(); slice(); data(); contains();
+  try_split_off(); try_swap(); try_reserve(); try_push_back(); slice();
+  try_insert_range(); try_clone(); data(); contains();
   equal_vectors(); less_than(); push_back(); insert(); append(); append_range();
   insert_range(); extend(); resize(); reserve(); pop_back(); remove();
   swap_remove(); erase(); split_off(); truncate(); clear(); retain(); retain_mut();

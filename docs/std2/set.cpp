@@ -161,6 +161,18 @@ void insert() safe {
   assert(names.size() == 1);
 }
 
+// example: try_insert
+void try_insert() safe {
+  set<string> names;
+  match (mut names.try_insert(string("Ada"))) {
+    .ok(added) => assert(added && names.size() == 1);
+    .err(name) => assert(name == "Ada" && names.empty());  // no memory
+  };
+  flat_set<int> ids;
+  assert((mut ids.try_insert(7)).or_panic());
+  assert(!(mut ids.try_insert(7)).or_panic());  // already there
+}
+
 // example: remove
 void remove() safe {
   set<string> names;
@@ -298,6 +310,7 @@ void into_iter() safe {
 // end
 
 int main() {
+  try_insert();
   construct(); ordered_set(); construct_flat(); size(); empty(); contains(); first();
   last(); key_comp(); set_lower_bound(); set_upper_bound(); set_range();
   flat_set_slice(); flat_set_lower_bound(); flat_set_upper_bound(); insert();

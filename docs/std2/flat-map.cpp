@@ -167,6 +167,14 @@ void insert() safe {
   assert(ages.size() == 1 && ages["Ada"] == 37);
 }
 
+// example: try_insert
+void try_insert() safe {
+  flat_map<int, int> squares;
+  assert((mut squares.try_insert(3, 9)).or_panic().is_none());
+  assert((mut squares.try_insert(3, 10)).or_panic().or_panic() == 9);  // the old value
+  assert(squares.size() == 1 && squares[3] == 10);
+}
+
 // example: get_or_insert
 void get_or_insert() safe {
   flat_map<char, int> counts;
@@ -264,6 +272,7 @@ void into_iter() safe {
 // end
 
 int main() {
+  try_insert();
   construct(); ordered_map(); size(); empty(); contains_key(); get_value(); get_mut();
   subscript(); first(); last(); entries(); lower_bound(); upper_bound(); key_comp();
   equal_maps(); insert(); get_or_insert(); remove(); clear(); retain(); iter();

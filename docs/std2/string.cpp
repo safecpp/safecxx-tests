@@ -322,6 +322,27 @@ void try_append() safe {
     assert(s == "ab");  // no memory: unchanged
 }
 
+// example: try_insert
+void try_insert() safe {
+  string s("ad");
+  assert(!mut s.try_insert(3, "x"));  // past the end
+  assert(mut s.try_insert(1, "bc"));
+  assert(mut s.try_push(U'é') && mut s.try_push_back('!'));
+  assert(!mut s.try_push(0xD800));    // not a character
+  assert(s == "abcdé!");
+  assert(!mut s.try_resize(5));       // would split é
+  assert(mut s.try_resize(4) && s == "abcd");
+}
+
+// example: try_clone
+void try_clone() safe {
+  string s("text");
+  match (s.try_clone()) {
+    .some(copy) => assert(copy == s);
+    .none       => assert(s == "text");  // no memory: s is untouched
+  };
+}
+
 // example: shrink_to_fit
 void shrink_to_fit() safe {
   string s("text");
@@ -490,7 +511,7 @@ int main() {
   empty(); equal_strings(); less_than(); compare_strings(); npos(); find_text();
   rfind(); contains_text(); starts_with_text(); ends_with_text();
   find_first_of(); find_last_of(); find_first_not_of(); find_last_not_of();
-  try_reserve(); try_append();
+  try_reserve(); try_append(); try_insert(); try_clone();
   is_ascii(); substr(); checked_substr(); trim(); trim_start(); trim_end(); append();
   plus_assign(); push(); push_back(); insert(); assign(); assign_operator();
   replace_text(); erase(); pop_back(); resize(); clear(); reserve();
