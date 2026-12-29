@@ -384,6 +384,16 @@ void number_to_string() safe {
   assert(to_string(true) == "true");
 }
 
+// example: try_to_string
+void number_try_to_string() safe {
+  match (try_to_string(-42)) {
+    .some(text) => assert(text == "-42");
+    .none       => assert(true);  // no memory
+  };
+  assert(try_to_string(0.1).or_panic() == "0.1");
+  assert(try_to_string(true).or_panic() == "true");
+}
+
 // example: parse
 void parse_number() safe {
   assert(parse<int>("-42").or_panic() == -42);
@@ -511,7 +521,7 @@ int main() {
   empty(); equal_strings(); less_than(); compare_strings(); npos(); find_text();
   rfind(); contains_text(); starts_with_text(); ends_with_text();
   find_first_of(); find_last_of(); find_first_not_of(); find_last_not_of();
-  try_reserve(); try_append(); try_insert(); try_clone();
+  try_reserve(); try_append(); try_insert(); try_clone(); number_try_to_string();
   is_ascii(); substr(); checked_substr(); trim(); trim_start(); trim_end(); append();
   plus_assign(); push(); push_back(); insert(); assign(); assign_operator();
   replace_text(); erase(); pop_back(); resize(); clear(); reserve();

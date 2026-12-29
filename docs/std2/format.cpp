@@ -123,7 +123,19 @@ void formatter_example() {
 // ERR: {{^}}50% 100%{{$}}
 // ERR-NEXT: {{^}}can't open a.txt{{$}}
 
+// example: try_format
+void try_format_example() safe {
+  string name("Ada");
+  match (try_format("{} is {}", name, 36)) {
+    .some(text) => assert(text == "Ada is 36");
+    .none       => assert(name == "Ada");  // no memory: nothing was made
+  };
+  assert(try_format("{:{}}", 7, -1).is_none());  // a negative width
+}
+// end
+
 int main() {
+  try_format_example();
   format_example(); width_example(); arguments_example(); own_type_example();
   print_example(); println_example(); eprint_example(); eprintln_example();
   format_string_example(); data_example(); size_example(); formatter_example();
