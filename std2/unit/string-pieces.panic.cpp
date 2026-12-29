@@ -35,8 +35,8 @@ int main() safe {
   sv mode = args[1];
   if (mode == "split") sv("a").split_once("");
   if (mode == "rsplit") sv("a").rsplit_once("");
-  if (mode == "replace") sv("a").replace_all("", "b");
-  if (mode == "parse") std2::parse<int>("1", 37);
+  if (mode == "replace") (void)sv("a").replace_all("", "b");
+  if (mode == "parse") (void)std2::parse<int>("1", 37);
   if (mode == "digit") std2::to_digit('1', 1);
   if (mode == "abs") std2::abs(-2147483647 - 1);
   if (mode == "iota")

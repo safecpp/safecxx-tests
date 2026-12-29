@@ -15,7 +15,7 @@
 void iterate_delete() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
-  parse(^t, "a=1;b=2");
+  (void)parse(^t, "a=1;b=2");
   for (const std2::map_entry<std::size_t, symbol>^ e : t.symbols.iter()) // expected-note {{shared borrow of 't.symbols' created here}}
     undefine(^t, e->key); // expected-error {{cannot mutably borrow 't' while it is borrowed}} expected-note {{borrow later used here, through 'e'}}
 }
@@ -24,7 +24,7 @@ void iterate_delete() safe {
 void collect_then_delete() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
-  parse(^t, "a=1;b=2");
+  (void)parse(^t, "a=1;b=2");
   std2::vector<std::size_t> ids{};
   for (const std2::map_entry<std::size_t, symbol>^ e : t.symbols.iter())
     mut ids.push_back(e->key);
@@ -55,7 +55,7 @@ std::size_t copied_name() safe {
 std::size_t use_after_undefine() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
-  parse(^t, "width=42");
+  (void)parse(^t, "width=42");
   std::size_t id = find(t, "width").or_panic();
   const symbol^ w = t.symbols.get(id).or_panic(); // expected-note {{shared borrow of 't.symbols' created here}}
   undefine(^t, id); // expected-error {{cannot mutably borrow 't' while it is borrowed}}
@@ -67,7 +67,7 @@ std::size_t use_after_undefine() safe {
 bool id_after_undefine() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen);
-  parse(^t, "width=42");
+  (void)parse(^t, "width=42");
   std::size_t id = find(t, "width").or_panic();
   undefine(^t, id);
   return t.symbols.contains_key(id);
@@ -80,7 +80,7 @@ void context_dropped() safe {
   std2::cell<int> seen(0);
   table t(count_defines, ^const seen); // expected-note {{shared borrow of 'seen' created here}}
   drp seen; // expected-error {{cannot drop 'seen' while it is borrowed}}
-  parse(^t, "a=1"); // expected-note {{borrow later used here, through 't'}}
+  (void)parse(^t, "a=1"); // expected-note {{borrow later used here, through 't'}}
 }
 
 // ...and a table can't be returned from the scope of its context.

@@ -53,7 +53,7 @@ int main(int argc, char** argv) safe {
     std2::file out = std2::file::open(path, "w").or_panic();
     std2::vector<unsigned char> bad{};
     mut bad.push_back(0xff);
-    mut out.write(bad.slice());
+    (void)mut out.write(bad.slice());
   }
   {
     std2::file in = std2::file::open(path, "r").or_panic();

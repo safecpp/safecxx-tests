@@ -38,7 +38,7 @@ void not_mutable(std2::file f, [unsigned char; dyn]^ buffer) safe {
   f.read_to_end(); // expected-error {{calling non-const member function 'read_to_end' requires the object in the mutable context; write 'mut' before the expression}}
   f.read_to_string(); // expected-error {{calling non-const member function 'read_to_string' requires the object in the mutable context; write 'mut' before the expression}}
   f.flush(); // expected-error {{calling non-const member function 'flush' requires the object in the mutable context; write 'mut' before the expression}}
-  mut f.flush();
+  (void)mut f.flush();
 }
 
 void through_shared_borrow(const std2::file^ f) safe {
@@ -51,5 +51,5 @@ void wrong_buffers(std2::file f, const [unsigned char; dyn]^ shared, [char; dyn]
   mut f.read(shared); // expected-error {{cannot initialize a parameter of type '[unsigned char; dyn] ^' with an lvalue of type 'const [unsigned char; dyn] ^'}}
   mut f.read(chars); // expected-error {{cannot initialize a parameter of type '[unsigned char; dyn] ^' with an lvalue of type '[char; dyn] ^'}}
   mut f.write(chars); // expected-error {{cannot initialize a parameter of type 'const [unsigned char; dyn] ^' with an lvalue of type '[char; dyn] ^'}}
-  mut f.write(shared);
+  (void)mut f.write(shared);
 }

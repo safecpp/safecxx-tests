@@ -2,6 +2,8 @@
 // [[nodiscard]]: every try_ and checked_ function, and empty(). A call that
 // drops the result is a warning, since the code after it then goes on as if
 // the call had succeeded, or `empty()` was written where `clear()` was meant.
+// So are the type expected, file::flush, the functions that return a lock
+// guard or a cell's borrow, and the string functions that return new text.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
@@ -56,6 +58,49 @@ void dropped() safe {
   mtx.try_lock();                // expected-warning {{ignoring return value}}
   ref_cell<int> cell(0);
   cell.try_borrow();             // expected-warning {{ignoring return value}}
+}
+
+// An expected is [[nodiscard]] as a type, so that an error can't be dropped
+// by accident whatever function returned it.
+expected<int, int> may_fail() safe;
+
+void dropped_errors(file^ out, string_view path) safe {
+  may_fail();                    // expected-warning {{ignoring return value of type 'expected<int, int>' declared with 'nodiscard' attribute}}
+  mut out.write_text("text");    // expected-warning {{ignoring return value}}
+  file::open(path, "r");         // expected-warning {{ignoring return value}}
+  mut out.flush();               // expected-warning {{ignoring return value}}
+  read_line();                   // expected-warning {{ignoring return value}}
+}
+
+// A guard that is dropped at once guards nothing.
+void dropped_guards(const mutex<int>^ m, const shared_mutex<int>^ sm,
+                    const ref_cell<int>^ cell) safe {
+  m.lock();                      // expected-warning {{ignoring return value}}
+  sm.lock();                     // expected-warning {{ignoring return value}}
+  sm.lock_shared();              // expected-warning {{ignoring return value}}
+  cell.borrow();                 // expected-warning {{ignoring return value}}
+  cell.borrow_mut();             // expected-warning {{ignoring return value}}
+}
+
+// These return new text; none of them changes the string it is called on.
+void dropped_text(string s) safe {
+  s.to_upper();                  // expected-warning {{ignoring return value}}
+  s.to_lower();                  // expected-warning {{ignoring return value}}
+  s.trim();                      // expected-warning {{ignoring return value}}
+  s.trim_start();                // expected-warning {{ignoring return value}}
+  s.trim_end();                  // expected-warning {{ignoring return value}}
+  s.substr(1);                   // expected-warning {{ignoring return value}}
+  s.replace_all("a", "b");       // expected-warning {{ignoring return value}}
+  s.str().trim();                // expected-warning {{ignoring return value}}
+  s.str().substr(1);             // expected-warning {{ignoring return value}}
+  s.str().replace_all("a", "b"); // expected-warning {{ignoring return value}}
+}
+
+// An optional is not: dropping what pop_back or insert returns is ordinary.
+void optional_is_not(vector<int>^ v, map<int, int>^ m) safe {
+  mut v.pop_back();
+  mut m.insert(1, 2);
+  mut m.remove(1);
 }
 
 // Using the result, in any way, is not a warning.

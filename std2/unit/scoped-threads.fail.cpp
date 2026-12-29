@@ -52,7 +52,7 @@ void receiver_shared() safe {
 void sender_shared() safe {
   auto ch = std2::channel<int>();
   std2::sender<int> tx = rel ch.0;
-  std2::thread::scope([s = ^const tx]() safe { s.send(1); }, [s = ^const tx]() safe { s.send(2); });
+  std2::thread::scope([s = ^const tx]() safe { (void)s.send(1); }, [s = ^const tx]() safe { (void)s.send(2); });
 }
 
 void once_lock_not_sync() safe {

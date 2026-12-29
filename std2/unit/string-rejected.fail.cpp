@@ -62,7 +62,7 @@ void not_numbers() safe {
   std2::parse<char>("c"); // expected-error {{no matching function for call to 'parse'}}
   std2::parse<std2::string>("text"); // expected-error {{no matching function for call to 'parse'}}
   std2::to_string(1);
-  std2::parse<int>("1");
+  (void)std2::parse<int>("1");
 }
 
 // A view of one character type isn't a view of another.
