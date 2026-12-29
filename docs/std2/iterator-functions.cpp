@@ -35,6 +35,16 @@ void product_example() safe {
   assert(product(views::iota(1, 6)) == 120);
 }
 
+// example: checked_sum
+void checked_sum_example() safe {
+  vector<int> v = {1, 2, 3};
+  assert(checked_sum(v.iter()).or_panic() == 6);
+  assert(checked_product(views::iota(1, 6)).or_panic() == 120);
+  vector<int> large = {2000000000, 2000000000};
+  assert(checked_sum(large.iter()).is_none());      // more than an int holds
+  assert(checked_product(large.iter()).is_none());
+}
+
 // example: any_of
 void any_of_example() safe {
   vector<int> v = {1, 2, 3};
@@ -128,6 +138,7 @@ void to_template_example() safe {
 
 int main() {
   fold_left_example(); count_example(); sum_example(); product_example();
+  checked_sum_example();
   any_of_example(); all_of_example(); none_of_example(); find_if_example();
   position_example(); min_example(); max_example(); min_by_key_example();
   max_by_key_example(); to_vector_example(); to_example(); to_template_example();

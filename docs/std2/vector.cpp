@@ -265,6 +265,27 @@ void reserve() safe {
   assert(v.capacity() >= 50 && v.empty());
 }
 
+// example: try_reserve
+void try_reserve() safe {
+  vector<int> v;
+  assert(!mut v.try_reserve(std::size_t(-1)));  // no such memory
+  assert(v.capacity() == 0);
+  if (mut v.try_reserve(50)) {
+    for (int i = 0; i < 50; ++i)
+      mut v.push_back(i);  // allocates nothing
+    assert(v.size() == 50);
+  }
+}
+
+// example: try_push_back
+void try_push_back() safe {
+  vector<string> v;
+  match (mut v.try_push_back(string("a"))) {
+    .ok(_)  => assert(v.size() == 1);
+    .err(s) => assert(s == "a" && v.empty());  // no memory: the string is back
+  };
+}
+
 // example: pop_back
 void pop_back() safe {
   vector<int> v = {1, 2};
@@ -382,7 +403,7 @@ int main() {
   construct(); with_capacity(); size(); capacity(); empty(); subscript();
   unchecked_subscript(); front(); back(); get_element(); get_mut();
   first_last(); first_last_mut(); try_insert(); try_remove(); try_erase();
-  try_split_off(); try_swap(); slice(); data(); contains();
+  try_split_off(); try_swap(); try_reserve(); try_push_back(); slice(); data(); contains();
   equal_vectors(); less_than(); push_back(); insert(); append(); append_range();
   insert_range(); extend(); resize(); reserve(); pop_back(); remove();
   swap_remove(); erase(); split_off(); truncate(); clear(); retain(); retain_mut();

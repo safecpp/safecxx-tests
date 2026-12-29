@@ -305,6 +305,23 @@ void reserve() safe {
   assert(s.empty() && s.capacity() >= 100);
 }
 
+// example: try_reserve
+void try_reserve() safe {
+  string s;
+  assert(!mut s.try_reserve(std::size_t(-1)));  // no such memory
+  assert(mut s.try_reserve(100));
+  assert(s.empty() && s.capacity() >= 100);
+}
+
+// example: try_append
+void try_append() safe {
+  string s("ab");
+  if (mut s.try_append("cd"))
+    assert(s == "abcd");
+  else
+    assert(s == "ab");  // no memory: unchanged
+}
+
 // example: shrink_to_fit
 void shrink_to_fit() safe {
   string s("text");
@@ -473,6 +490,7 @@ int main() {
   empty(); equal_strings(); less_than(); compare_strings(); npos(); find_text();
   rfind(); contains_text(); starts_with_text(); ends_with_text();
   find_first_of(); find_last_of(); find_first_not_of(); find_last_not_of();
+  try_reserve(); try_append();
   is_ascii(); substr(); checked_substr(); trim(); trim_start(); trim_end(); append();
   plus_assign(); push(); push_back(); insert(); assign(); assign_operator();
   replace_text(); erase(); pop_back(); resize(); clear(); reserve();

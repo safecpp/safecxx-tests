@@ -18,6 +18,14 @@ void make_rc() safe {
   assert(*b == "shared");
 }
 
+// example: try_new
+void try_new() safe {
+  match (rc<string>::try_new(string("shared"))) {
+    .ok(r)  => assert(*r == "shared" && r.strong_count() == 1);
+    .err(s) => assert(s == "shared");  // no memory: the string is back
+  };
+}
+
 // example: rc with a cell
 void rc_with_cell() safe {
   rc<cell<int>> a(cell<int>(1));
@@ -148,7 +156,7 @@ void rc_interfaces() safe {
 // end
 
 int main() {
-  make_rc(); rc_with_cell(); deref(); arrow(); strong_count(); weak_count();
+  make_rc(); try_new(); rc_with_cell(); deref(); arrow(); strong_count(); weak_count();
   ptr_eq(); get_mut(); make_mut(); try_unwrap(); downgrade(); copy_weak();
   upgrade(); rc_of_interface(); rc_interfaces();
 }

@@ -46,6 +46,14 @@ void make_default() safe {
   assert(*b == 0);
 }
 
+// example: try_new
+void try_new() safe {
+  match (box<string>::try_new(string("text"))) {
+    .ok(b)  => assert(*b == "text");
+    .err(s) => assert(s == "text");  // no memory: the string is back
+  };
+}
+
 // example: borrow
 void borrow() safe {
   box<int> b(1);
@@ -170,7 +178,7 @@ void make_unique_ptr() safe {
 // end
 
 int main() {
-  make_box(); recursive_box(); box_from_pointer(); make_default(); borrow();
+  make_box(); recursive_box(); box_from_pointer(); make_default(); try_new(); borrow();
   deref(); arrow(); get_address(); into_inner(); leak(); box_of_base();
   box_of_interface(); box_interfaces(); make_unique_ptr();
 }

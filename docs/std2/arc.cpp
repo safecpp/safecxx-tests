@@ -135,7 +135,17 @@ void arc_dyn() safe {
 }
 // end
 
+// example: try_new
+void arc_try_new() safe {
+  match (arc<string>::try_new(string("shared"))) {
+    .ok(a)  => assert(*a == "shared" && a.strong_count() == 1);
+    .err(s) => assert(s == "shared");  // no memory: the string is back
+  };
+}
+// end
+
 int main() {
+  arc_try_new();
   arc_construct(); arc_deref(); arc_arrow(); arc_get_mut(); arc_make_mut();
   arc_try_unwrap(); arc_ptr_eq(); arc_downgrade(); arc_strong_count();
   arc_weak_count(); weak_copy(); weak_upgrade(); arc_dyn();
