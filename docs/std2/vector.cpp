@@ -78,6 +78,45 @@ void back() safe {
   assert(*v.back() == 30);
 }
 
+// example: get
+void get_element() safe {
+  vector<int> v = {10, 20, 30};
+  assert(*v.get(1).or_panic() == 20);
+  assert(v.get(3).is_none());
+  int found = match (v.get(7)) {
+    .some(x) => *x;
+    .none    => -1;
+  };
+  assert(found == -1);
+}
+
+// example: get_mut
+void get_mut() safe {
+  vector<int> v = {10, 20, 30};
+  *(mut v.get_mut(1)).or_panic() += 1;
+  assert(v[1] == 21);
+  assert((mut v.get_mut(3)).is_none());
+}
+
+// example: first
+void first_last() safe {
+  vector<int> v = {10, 20, 30};
+  assert(*v.first().or_panic() == 10);
+  assert(*v.last().or_panic() == 30);
+  vector<int> none;
+  assert(none.first().is_none() && none.last().is_none());
+}
+
+// example: first_mut
+void first_last_mut() safe {
+  vector<int> v = {10, 20, 30};
+  *(mut v.first_mut()).or_panic() = 1;
+  *(mut v.last_mut()).or_panic() = 3;
+  assert((v == vector<int>{1, 20, 3}));
+  vector<int> none;
+  assert((mut none.last_mut()).is_none());
+}
+
 // example: slice
 void slice() safe {
   vector<int> v = {3, 1, 2};
@@ -292,7 +331,8 @@ void into_iter() safe {
 
 int main() {
   construct(); with_capacity(); size(); capacity(); empty(); subscript();
-  unchecked_subscript(); front(); back(); slice(); data(); contains();
+  unchecked_subscript(); front(); back(); get_element(); get_mut();
+  first_last(); first_last_mut(); slice(); data(); contains();
   equal_vectors(); less_than(); push_back(); insert(); append(); append_range();
   insert_range(); extend(); resize(); reserve(); pop_back(); remove();
   swap_remove(); erase(); split_off(); truncate(); clear(); retain(); retain_mut();

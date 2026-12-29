@@ -182,6 +182,13 @@ void substr() safe {
   assert(s.substr(0, 3) == "one");
 }
 
+// example: checked_substr
+void checked_substr() safe {
+  string s("one two");
+  assert(s.checked_substr(4).or_panic() == "two");
+  assert(s.checked_substr(8).is_none());  // past the end
+}
+
 // example: trim
 void trim() safe {
   string s("  a b \n");
@@ -466,7 +473,7 @@ int main() {
   empty(); equal_strings(); less_than(); compare_strings(); npos(); find_text();
   rfind(); contains_text(); starts_with_text(); ends_with_text();
   find_first_of(); find_last_of(); find_first_not_of(); find_last_not_of();
-  is_ascii(); substr(); trim(); trim_start(); trim_end(); append();
+  is_ascii(); substr(); checked_substr(); trim(); trim_start(); trim_end(); append();
   plus_assign(); push(); push_back(); insert(); assign(); assign_operator();
   replace_text(); erase(); pop_back(); resize(); clear(); reserve();
   shrink_to_fit(); plus(); to_upper(); to_lower(); replace_all();

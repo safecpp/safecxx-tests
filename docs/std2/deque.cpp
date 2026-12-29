@@ -67,6 +67,33 @@ void get_element() safe {
   assert(d.get(3).is_none());
 }
 
+// example: get_mut
+void get_mut() safe {
+  deque<int> d = to<deque<int>>(views::iota(1, 4));
+  *(mut d.get_mut(1)).or_panic() = 20;
+  assert(d[1] == 20);
+  assert((mut d.get_mut(3)).is_none());
+}
+
+// example: first
+void first_last() safe {
+  deque<int> d = to<deque<int>>(views::iota(1, 4));
+  assert(*d.first().or_panic() == 1);
+  assert(*d.last().or_panic() == 3);
+  deque<int> none;
+  assert(none.first().is_none() && none.last().is_none());
+}
+
+// example: first_mut
+void first_last_mut() safe {
+  deque<int> d = to<deque<int>>(views::iota(1, 4));
+  *(mut d.first_mut()).or_panic() = 10;
+  *(mut d.last_mut()).or_panic() = 30;
+  assert(d[0] == 10 && d[2] == 30);
+  deque<int> none;
+  assert((mut none.first_mut()).is_none());
+}
+
 // example: front
 void front() safe {
   deque<int> d = to<deque<int>>(views::iota(1, 4));
@@ -233,7 +260,8 @@ void into_iter() safe {
 // end
 
 int main() {
-  construct(); size(); capacity(); empty(); subscript(); get_element(); front();
+  construct(); size(); capacity(); empty(); subscript(); get_element(); get_mut();
+  first_last(); first_last_mut(); front();
   back(); equal_deques(); push_back(); push_front(); insert(); resize(); reserve();
   pop_front(); pop_back(); remove(); truncate(); clear(); retain(); retain_mut();
   shrink_to_fit(); swap_elements(); iter(); into_iter();

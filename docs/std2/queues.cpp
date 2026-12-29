@@ -45,6 +45,17 @@ void stack_top() safe {
   assert(*s.top() == 20 && s.size() == 2);
 }
 
+// example: stack::peek
+void stack_peek() safe {
+  stack<int> s;
+  assert(s.peek().is_none());
+  mut s.push(1);
+  mut s.push(2);
+  assert(*s.peek().or_panic() == 2);
+  *(mut s.peek_mut()).or_panic() = 20;
+  assert(*s.top() == 20 && s.size() == 2);
+}
+
 // example: stack::push
 void stack_push() safe {
   stack<string> s;
@@ -112,6 +123,17 @@ void queue_back() safe {
   mut q.push(1);
   mut q.push(2);
   assert(*q.back() == 2);
+}
+
+// example: queue::peek
+void queue_peek() safe {
+  queue<int> q;
+  assert(q.peek().is_none() && q.peek_back().is_none());
+  mut q.push(1);
+  mut q.push(2);
+  assert(*q.peek().or_panic() == 1);
+  assert(*q.peek_back().or_panic() == 2);
+  assert(q.size() == 2);  // still there
 }
 
 // example: queue::push
@@ -197,6 +219,15 @@ void priority_queue_top() safe {
   assert(q.size() == 3);  // still there
 }
 
+// example: priority_queue::peek
+void priority_queue_peek() safe {
+  priority_queue<int> q;
+  assert(q.peek().is_none());
+  mut q.push(3);
+  mut q.push(8);
+  assert(*q.peek().or_panic() == 8);
+}
+
 // example: priority_queue::push
 void priority_queue_push() safe {
   priority_queue<int> q;
@@ -243,5 +274,6 @@ int main() {
   queue_back(); queue_push(); queue_pop(); queue_clear(); make_priority_queue();
   ordered_priority_queue(); priority_queue_size(); priority_queue_empty();
   priority_queue_top(); priority_queue_push(); priority_queue_pop();
-  priority_queue_clear(); heap();
+  priority_queue_clear(); heap(); stack_peek(); queue_peek();
+  priority_queue_peek();
 }

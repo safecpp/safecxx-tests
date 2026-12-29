@@ -170,6 +170,17 @@ void substr() safe {
   assert(v.substr(4, 100) == "two");  // stops at the end
 }
 
+// example: checked_substr
+void checked_substr() safe {
+  string_view v = "one two";
+  assert(v.checked_substr(4).or_panic() == "two");
+  assert(v.checked_substr(7).or_panic().empty());
+  assert(v.checked_substr(8).is_none());     // past the end
+  string_view accented = "é!";               // é is two code units
+  assert(accented.checked_substr(1).is_none());
+  assert(accented.checked_substr(2).or_panic() == "!");
+}
+
 // example: trim
 void trim() safe {
   assert(string_view("  a b \n").trim() == "a b");
@@ -324,7 +335,7 @@ int main() {
   data(); is_char_boundary(); is_ascii(); equal_views(); less_than();
   compare_views(); npos(); find_text(); rfind(); contains_text();
   starts_with_text(); ends_with_text(); find_first_of(); find_last_of();
-  find_first_not_of(); find_last_not_of(); substr(); trim(); trim_start();
+  find_first_not_of(); find_last_not_of(); substr(); checked_substr(); trim(); trim_start();
   trim_end(); strip_prefix(); strip_suffix(); split_once(); rsplit_once();
   remove_prefix(); remove_suffix(); replace_all(); split_text();
   split_whitespace(); lines(); chars(); next_piece(); char_position();

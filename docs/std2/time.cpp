@@ -101,6 +101,17 @@ void duration_divide() safe {
   assert(chrono::nanoseconds(7) / 2 == chrono::nanoseconds(3));
 }
 
+// example: duration::checked_add
+void duration_checked() safe {
+  chrono::duration longest(INT64_MAX);
+  assert(chrono::seconds(1).checked_add(chrono::seconds(2)).or_panic() == chrono::seconds(3));
+  assert(longest.checked_add(chrono::nanoseconds(1)).is_none());
+  assert(chrono::duration().checked_sub(longest).is_some());
+  assert(longest.checked_mul(2).is_none());
+  assert(chrono::seconds(3).checked_div(2).or_panic() == chrono::milliseconds(1500));
+  assert(chrono::seconds(3).checked_div(0).is_none());
+}
+
 // example: duration::operator==
 void duration_equal() safe {
   assert(chrono::seconds(1) == chrono::milliseconds(1000));
@@ -189,7 +200,8 @@ int main() {
   make_milliseconds(); make_seconds(); make_minutes(); make_hours();
   duration_count(); duration_to_microseconds(); duration_to_milliseconds();
   duration_to_seconds(); duration_to_seconds_double(); duration_plus();
-  duration_minus(); duration_times(); duration_divide(); duration_equal();
+  duration_minus(); duration_times(); duration_divide(); duration_checked();
+  duration_equal();
   duration_less(); duration_display(); time_point_construct();
   time_point_since_epoch(); time_point_minus(); time_point_plus();
   time_point_equal(); time_point_less(); steady_now(); system_now();
