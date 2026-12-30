@@ -212,6 +212,13 @@ config.substitutions.append(
         repo_root, "llvm-project", "clang", "utils", "safecxx-progress",
         "safecxx_progress.py")))
 
+# The script in the fork that runs every automatic migration fix over a code
+# base (%migrate_tool).
+config.substitutions.append(
+    ("%migrate_tool", shlex.quote(sys.executable) + " " + os.path.join(
+        repo_root, "llvm-project", "clang", "utils", "safecxx-migrate",
+        "safecxx_migrate.py")))
+
 # The check that clang-format keeps the meaning of dialect code
 # (%format_check).
 config.substitutions.append(
