@@ -5,7 +5,7 @@
 // RUN: %safecxx -std=c++20 -x c++-header -Xclang -emit-pch %s -o %t/mp.pch
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Wno-c++26-extensions \
 // RUN:   -Xclang -include-pch -Xclang %t/mp.pch %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -o - -Wno-c++26-extensions \
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -o - -Wno-c++26-extensions \
 // RUN:   -Xclang -include-pch -Xclang %t/mp.pch %s | FileCheck %s
 
 #ifndef HEADER

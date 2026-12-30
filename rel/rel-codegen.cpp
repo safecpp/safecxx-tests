@@ -7,7 +7,7 @@
 // own (`<name>.<member>.owned`), and its variable is then destroyed member by
 // member.
 // REQUIRES: safecxx
-// RUN: %safecxx -std=c++20 -S -emit-llvm -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -o - %s | FileCheck %s
 
 #feature on safety
 

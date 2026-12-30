@@ -3,7 +3,7 @@
 // "match guard") and the arm's expression, joining at the match. A failed
 // test or guard goes to the next arm's test. The static analyzer stops at a
 // match's tests rather than modeling them.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, static-analyzer
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -analyze \
 // RUN:   -Xclang -analyzer-checker=debug.DumpCFG,core %s 2>&1 | FileCheck %s
 

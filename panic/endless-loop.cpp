@@ -4,8 +4,8 @@
 // subscript that follows. In a function that isn't safe the C++ rule stays, as
 // it does with -ffinite-loops.
 // REQUIRES: safecxx
-// RUN: %safecxx -std=c++20 -fno-exceptions -O2 -S -emit-llvm -o - %s | FileCheck %s
-// RUN: %safecxx -std=c++20 -fno-exceptions -O2 -ffinite-loops -S -emit-llvm -o - %s | FileCheck %s --check-prefix=FINITE
+// RUN: %safecxx -std=c++20 -fno-exceptions -O2 -S -emit-llvm -fno-discard-value-names -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -fno-exceptions -O2 -ffinite-loops -S -emit-llvm -fno-discard-value-names -o - %s | FileCheck %s --check-prefix=FINITE
 
 #feature on safety
 

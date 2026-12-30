@@ -7,7 +7,7 @@
 // RUN: %safecxx -std=c++20 -x c++-header -Xclang -emit-pch %s -o %t/feature.pch
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify \
 // RUN:   -Xclang -include-pch -Xclang %t/feature.pch %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -o - -DCODEGEN \
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -o - -DCODEGEN \
 // RUN:   -Xclang -include-pch -Xclang %t/feature.pch %s | FileCheck %s
 
 #ifndef HEADER

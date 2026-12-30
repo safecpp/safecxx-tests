@@ -7,7 +7,7 @@
 // RUN: %t.exe
 // RUN: %safecxx -std=c++20 -fno-exceptions -O2 -g %s -o %t.opt.exe
 // RUN: %t.opt.exe
-// RUN: %safecxx -std=c++20 -fno-exceptions -S -emit-llvm -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -fno-exceptions -S -emit-llvm -fno-discard-value-names -o - %s | FileCheck %s
 
 #feature on safety
 

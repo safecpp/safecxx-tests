@@ -5,10 +5,10 @@
 // In a constant expression overflow is still an error.
 // REQUIRES: safecxx
 // RUN: split-file %s %t
-// RUN: %safecxx -std=c++20 -fno-exceptions -S -emit-llvm -o - %t/a.cpp | FileCheck %t/a.h
+// RUN: %safecxx -std=c++20 -fno-exceptions -S -emit-llvm -fno-discard-value-names -o - %t/a.cpp | FileCheck %t/a.h
 // RUN: %safecxx -std=c++20 -fno-exceptions -xc++-header %t/a.h -o %t/a.h.pch
-// RUN: %safecxx -std=c++20 -fno-exceptions -include-pch %t/a.h.pch -S -emit-llvm -o - %t/use.cpp | FileCheck %t/a.h
-// RUN: %safecxx -std=c++20 -fno-exceptions -ftrapv -S -emit-llvm -o - %t/a.cpp | FileCheck %t/a.cpp --check-prefix=TRAPV
+// RUN: %safecxx -std=c++20 -fno-exceptions -include-pch %t/a.h.pch -S -emit-llvm -fno-discard-value-names -o - %t/use.cpp | FileCheck %t/a.h
+// RUN: %safecxx -std=c++20 -fno-exceptions -ftrapv -S -emit-llvm -fno-discard-value-names -o - %t/a.cpp | FileCheck %t/a.cpp --check-prefix=TRAPV
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %t/constant.cpp
 
 //--- a.h

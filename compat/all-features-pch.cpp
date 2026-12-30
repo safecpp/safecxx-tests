@@ -4,9 +4,9 @@
 // header. Debug info is emitted too.
 // REQUIRES: safecxx
 // RUN: rm -rf %t && mkdir -p %t
-// RUN: %safecxx -std=c++20 -S -emit-llvm -g -I %S/Inputs %s -o %t/direct.ll
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -g -I %S/Inputs %s -o %t/direct.ll
 // RUN: %safecxx -std=c++20 -x c++-header %S/Inputs/all-features.h -o %t/all-features.pch
-// RUN: %safecxx -std=c++20 -S -emit-llvm -g -DPCH -include-pch %t/all-features.pch %s -o %t/pch.ll
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -g -DPCH -include-pch %t/all-features.pch %s -o %t/pch.ll
 // RUN: grep -v -e '^!' -e '^source_filename' -e '^; ModuleID' %t/direct.ll | sed -e 's/,* !dbg ![0-9]*//g' -e 's/#dbg_.*//' > %t/direct.stripped
 // RUN: grep -v -e '^!' -e '^source_filename' -e '^; ModuleID' %t/pch.ll | sed -e 's/,* !dbg ![0-9]*//g' -e 's/#dbg_.*//' > %t/pch.stripped
 // RUN: diff %t/direct.stripped %t/pch.stripped

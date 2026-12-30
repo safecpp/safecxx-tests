@@ -4,8 +4,8 @@
 // phi of their values; the path where nothing matches is unreachable. A
 // throw arm contributes no value. An lvalue match is a phi of addresses.
 // REQUIRES: safecxx
-// RUN: %safecxx -std=c++20 -S -emit-llvm -O0 -o - %s | FileCheck %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -O2 -g -o /dev/null %s
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -O0 -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -O2 -g -o /dev/null %s
 
 #feature on safety
 

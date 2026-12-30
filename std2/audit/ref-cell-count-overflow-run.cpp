@@ -6,7 +6,7 @@
 // build may turn into anything; the test is built with the overflow check
 // of UndefinedBehaviorSanitizer, which would stop at it. See
 // UNSAFE_AUDIT.md, B8.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, ubsan
 // RUN: %safecxx -std=c++20 -O1 -fsanitize=signed-integer-overflow -fno-sanitize-recover=all %s -lstdc++ -o %t
 // RUN: not --crash %t > %t.out 2>&1
 // RUN: FileCheck %s < %t.out

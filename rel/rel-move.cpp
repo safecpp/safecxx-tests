@@ -5,7 +5,7 @@
 // with such a member or base. The source's destructor doesn't run (its drop
 // flag is cleared).
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -o - %s | FileCheck %s
 // expected-no-diagnostics
 
 #feature on safety

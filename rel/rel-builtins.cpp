@@ -5,7 +5,7 @@
 // accepts a pointer to const; __rel_write needs a mutable pointer.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -o - -DCODEGEN %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -o - -DCODEGEN %s | FileCheck %s
 
 #feature on safety
 

@@ -9,7 +9,7 @@
 // RUN: %safecxx -std=c++20 --precompile %S/Inputs/mod-b.cppm -o %t/b.pcm
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify \
 // RUN:   -fmodule-file=a=%t/a.pcm -fmodule-file=b=%t/b.pcm %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -g -o - \
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -g -o - \
 // RUN:   -fmodule-file=a=%t/a.pcm -fmodule-file=b=%t/b.pcm %s | FileCheck %s
 // expected-no-diagnostics
 

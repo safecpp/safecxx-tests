@@ -6,7 +6,7 @@
 // RUN: %safecxx -std=c++20 -x c++-header -Xclang -emit-pch %s -o %t/modes.pch
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -include-pch -Xclang %t/modes.pch \
 // RUN:   -Xclang -ast-print %s | FileCheck %s --check-prefix=PRINT
-// RUN: %safecxx -std=c++20 -S -emit-llvm -o - -Xclang -include-pch -Xclang %t/modes.pch %s \
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -o - -Xclang -include-pch -Xclang %t/modes.pch %s \
 // RUN:   | FileCheck %s --check-prefix=IR
 
 #ifndef HEADER

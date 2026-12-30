@@ -4,7 +4,7 @@
 // the active payload. Assignment destroys the target and constructs the
 // source in its place, unless both are the same object.
 // REQUIRES: safecxx
-// RUN: %safecxx -std=c++20 -S -emit-llvm -O0 -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -O0 -o - %s | FileCheck %s
 
 #feature on safety
 

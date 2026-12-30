@@ -5,8 +5,8 @@
 // the location, the function and the problem. 'a[i; unsafe]' and
 // -fsafecxx-no-panic omit the checks.
 // REQUIRES: safecxx
-// RUN: %safecxx -std=c++20 -fno-exceptions -S -emit-llvm -o - %s | FileCheck %s
-// RUN: %safecxx -std=c++20 -fno-exceptions -fsafecxx-no-panic -S -emit-llvm -o - %s | FileCheck %s --check-prefix=NOPANIC
+// RUN: %safecxx -std=c++20 -fno-exceptions -S -emit-llvm -fno-discard-value-names -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -fno-exceptions -fsafecxx-no-panic -S -emit-llvm -fno-discard-value-names -o - %s | FileCheck %s --check-prefix=NOPANIC
 
 // NOPANIC-NOT: safecxx.panic
 // NOPANIC-NOT: __safecxx_panic

@@ -3,7 +3,7 @@
 // union; a reference payload stores the address. The default constructor
 // stores the 'default' alternative's index.
 // REQUIRES: safecxx
-// RUN: %safecxx -std=c++20 -S -emit-llvm -O0 -o - %s | FileCheck %s
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -O0 -o - %s | FileCheck %s
 
 #feature on safety
 

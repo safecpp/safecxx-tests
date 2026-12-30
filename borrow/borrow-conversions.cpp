@@ -3,8 +3,8 @@
 // borrow types.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -DVALID -o - %s | FileCheck %s --check-prefix=CODEGEN
-// RUN: %safecxx -std=c++20 -S -emit-llvm -DVALID --target=x86_64-windows-msvc -o - %s | FileCheck %s --check-prefix=MSVC
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -DVALID -o - %s | FileCheck %s --check-prefix=CODEGEN
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -DVALID --target=x86_64-windows-msvc -o - %s | FileCheck %s --check-prefix=MSVC
 
 #feature on safety
 

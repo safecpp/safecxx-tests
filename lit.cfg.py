@@ -76,6 +76,10 @@ if safecxx:
     if subprocess.run([safecxx, "-fclangir", "-x", "c++", "-c", os.devnull, "-o", os.devnull],
                       capture_output=True).returncode == 0:
         config.available_features.add("clangir")
+    # The compiler can be built without the static analyzer.
+    if subprocess.run([safecxx, "-cc1", "-analyze", "-analyzer-checker=core", "-x", "c++", os.devnull],
+                      capture_output=True).returncode == 0:
+        config.available_features.add("static-analyzer")
     # --param std=c++26 compiles every test that names C++20 at another
     # standard, to find what a later one changes. The upstream tests take it
     # through --param safecxx_flags=-std=c++26, which follows their own flag.
@@ -176,6 +180,10 @@ if safecxx:
     # runtime (compiler-rt built with LLVM_ENABLE_RUNTIMES=compiler-rt).
     if resource_dir and glob.glob(os.path.join(resource_dir, "lib", "*", "libclang_rt.asan.a")):
         config.available_features.add("asan")
+    # Feature ubsan: the UndefinedBehaviorSanitizer runtime, which compiler-rt
+    # builds with the others.
+    if resource_dir and glob.glob(os.path.join(resource_dir, "lib", "*", "libclang_rt.ubsan_standalone.a")):
+        config.available_features.add("ubsan")
     # Feature tsan: the ThreadSanitizer runtime (COMPILER_RT_SANITIZERS_TO_BUILD
     # includes tsan).
     if resource_dir and glob.glob(os.path.join(resource_dir, "lib", "*", "libclang_rt.tsan.a")):

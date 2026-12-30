@@ -8,7 +8,7 @@
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -Xclang -include-pch -Xclang %t/choice.pch %s
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -include-pch -Xclang %t/choice.pch \
 // RUN:   -Xclang -ast-dump-all %s | FileCheck %s
-// RUN: %safecxx -std=c++20 -S -emit-llvm -o - -Xclang -include-pch -Xclang %t/choice.pch %s \
+// RUN: %safecxx -std=c++20 -S -emit-llvm -fno-discard-value-names -o - -Xclang -include-pch -Xclang %t/choice.pch %s \
 // RUN:   | FileCheck %s --check-prefix=IR
 
 #ifndef HEADER

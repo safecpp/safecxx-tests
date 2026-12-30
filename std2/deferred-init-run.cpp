@@ -1,7 +1,7 @@
 // A local variable of a class without a default constructor may be declared
 // without a value. It is destroyed only on the paths that gave it one, and
 // the first assignment doesn't destroy anything.
-// REQUIRES: safecxx-borrowck, safecxx-std2
+// REQUIRES: safecxx-borrowck, safecxx-std2, asan, ubsan
 // RUN: %safecxx -std=c++20 %s -lstdc++ -o %t && %t | FileCheck %s
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t.asan && %t.asan | FileCheck %s
 // RUN: %safecxx -std=c++20 -O2 %s -lstdc++ -o %t.O2 && %t.O2 | FileCheck %s
