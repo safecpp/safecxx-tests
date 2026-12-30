@@ -205,6 +205,13 @@ for var in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
     if var in os.environ:
         config.environment[var] = os.environ[var]
 
+# The script in the fork that adds up how much of a code base is safe
+# (%progress_tool).
+config.substitutions.append(
+    ("%progress_tool", shlex.quote(sys.executable) + " " + os.path.join(
+        repo_root, "llvm-project", "clang", "utils", "safecxx-progress",
+        "safecxx_progress.py")))
+
 # The check that clang-format keeps the meaning of dialect code
 # (%format_check).
 config.substitutions.append(
