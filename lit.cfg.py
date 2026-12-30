@@ -218,6 +218,13 @@ config.substitutions.append(
     ("%migrate_tool", shlex.quote(sys.executable) + " " + os.path.join(
         repo_root, "llvm-project", "clang", "utils", "safecxx-migrate",
         "safecxx_migrate.py")))
+# Feature pyyaml: the Python module the script needs to run clang-tidy
+# processes side by side.
+try:
+    import yaml  # noqa: F401
+    config.available_features.add("pyyaml")
+except ImportError:
+    pass
 
 # The check that clang-format keeps the meaning of dialect code
 # (%format_check).
