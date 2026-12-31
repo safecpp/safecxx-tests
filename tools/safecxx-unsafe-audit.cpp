@@ -7,7 +7,7 @@
 // pointers, legacy references, calls of functions that aren't safe (of the
 // project, which is the code under --root, or from outside it), or nothing.
 // A region in a template isn't searched.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, safecxx-scripts
 // RUN: %safecxx -std=c++20 -fsyntax-only -Wno-unused-unsafe -Xclang -fsafecxx-port-report=%t.json %s
 // RUN: FileCheck %s --check-prefix=REPORT < %t.json
 // RUN: %audit_tool --reports %t.json --root %S --json %t.out.json --markdown %t.md > %t.txt

@@ -5,7 +5,7 @@
 // pattern, and Rust's "ref mut a" binding becomes the binding mode "^a".
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-anon-fields-struct.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-choice, safecxx-mut

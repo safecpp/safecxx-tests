@@ -2,7 +2,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE416_Use_After_Free/CWE416_Use_After_Free__new_delete_struct_01.cpp
-// (see third_party/corpus/README.md). new/delete becomes std2::box and drp;
+// (see THIRD_PARTY.md). new/delete becomes std2::box and drp;
 // the uninitialized new becomes box::make_default(), whose fields are then
 // assigned as in the source, and printStructLine becomes a formatted
 // println. twoIntsStruct is redefined as in std_testcase.h. The Juliet bad()

@@ -3,7 +3,7 @@
 // Rust's immutable binding becomes a const parameter.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/immutable-arg.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-safe

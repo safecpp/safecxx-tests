@@ -4,7 +4,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE457_Use_of_Uninitialized_Variable/s01/CWE457_Use_of_Uninitialized_Variable__twointsclass_array_declare_partial_init_01.cpp
-// (see third_party/corpus/README.md). The local array becomes
+// (see THIRD_PARTY.md). The local array becomes
 // [TwoIntsClass; 10] and the pointer to it a mutable slice borrow; the
 // initialization analysis rejects borrowing the uninitialized array.
 // TwoIntsClass is redefined as in std_testcase.h. The Juliet bad() must be

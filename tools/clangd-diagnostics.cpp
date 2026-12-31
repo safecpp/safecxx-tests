@@ -1,16 +1,18 @@
 // clangd built with the fork reports Safe C++ errors, after a preamble that
 // holds the '#feature' directive. The borrow checker skips a file with other
 // errors, as the compiler does, so each part is checked on its own. clangd
-// --check exits non-zero when it finds errors.
+// --check exits non-zero when it finds errors. Configuration files are off,
+// so that a .clangd above the output directory or the user's own can't hide
+// the errors.
 // REQUIRES: safecxx, clangd
 // RUN: rm -rf %t && mkdir -p %t/unsafe %t/borrow
 // RUN: cp %s %t/unsafe/input.cpp
 // RUN: echo '-std=c++20' > %t/unsafe/compile_flags.txt
 // RUN: echo '-DUNSAFE' >> %t/unsafe/compile_flags.txt
-// RUN: not %clangd --check=%t/unsafe/input.cpp 2>&1 | FileCheck %s --check-prefix=UNSAFE
+// RUN: not %clangd --enable-config=0 --check=%t/unsafe/input.cpp 2>&1 | FileCheck %s --check-prefix=UNSAFE
 // RUN: cp %s %t/borrow/input.cpp
 // RUN: echo '-std=c++20' > %t/borrow/compile_flags.txt
-// RUN: not %clangd --check=%t/borrow/input.cpp 2>&1 | FileCheck %s --check-prefix=BORROW
+// RUN: not %clangd --enable-config=0 --check=%t/borrow/input.cpp 2>&1 | FileCheck %s --check-prefix=BORROW
 
 #feature on safety
 #include <cstddef>

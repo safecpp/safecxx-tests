@@ -7,7 +7,7 @@
 // destructor so that, like the Rust struct, it is not copyable.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/deref-field-pattern-ref-suggestion-issue-146995.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-choice, safecxx-rel, safecxx-std2

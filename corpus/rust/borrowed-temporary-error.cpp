@@ -7,7 +7,7 @@
 // ends as in Rust.
 //
 // Translated from rust-lang/rust tests/ui/nll/borrowed-temporary-error.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-std2

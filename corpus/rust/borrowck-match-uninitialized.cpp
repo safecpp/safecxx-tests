@@ -1,7 +1,7 @@
 // Reading a variable in the match arm that doesn't assign it is rejected.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-match-uninitialized.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-choice, safecxx-std2

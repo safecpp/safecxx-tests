@@ -1,0 +1,6 @@
+# Written by running the tests.
+/Output/
+/Output-*/
+__pycache__/
+*.pyc
+.lit_test_times.txt

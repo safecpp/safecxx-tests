@@ -7,7 +7,7 @@
 // borrows a temporary; here the 1 is a named local.
 //
 // Translated from rust-lang/rust tests/ui/nll/polonius/polonius-smoke-test.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-lifetime

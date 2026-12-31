@@ -3,7 +3,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE562_Return_of_Stack_Variable_Address/CWE562_Return_of_Stack_Variable_Address__return_local_class_member_01.cpp
-// (see third_party/corpus/README.md). The returned const int* becomes a
+// (see THIRD_PARTY.md). The returned const int* becomes a
 // shared slice borrow of the member array; the helpers take no borrow
 // parameters, so their result is a /static borrow, as Rust would need. The
 // source's function-local static HelperClass is never modified, so it

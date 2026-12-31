@@ -4,7 +4,7 @@
 // Rust's "nop(&[a, b, c])" is a call with the borrows as arguments.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-slice-pattern-element-loan-slice-no-overlap.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-slice

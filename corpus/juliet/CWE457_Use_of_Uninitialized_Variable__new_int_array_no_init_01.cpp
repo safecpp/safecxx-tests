@@ -3,7 +3,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE457_Use_of_Uninitialized_Variable/s01/CWE457_Use_of_Uninitialized_Variable__new_int_array_no_init_01.cpp
-// (see third_party/corpus/README.md). The dialect cannot express an
+// (see THIRD_PARTY.md). The dialect cannot express an
 // allocated but uninitialized array: std2::box and std2::vector hold only
 // initialized values. new int[10] therefore becomes the closest equivalent,
 // an uninitialized local array [int; 10], and delete[] goes with it. The

@@ -1,0 +1,174 @@
+# Runs the tests against a released Safe C++ compiler package.
+#
+# It runs only when started by hand: Actions -> Test a release -> Run
+# workflow, with the version of a release of safecpp/llvm-project. The tests
+# on a branch follow the compiler's development, so the newest tests can fail
+# with an older release; choose the branch or tag of the tests to match.
+#
+# The package is downloaded from the release, checked against its checksum
+# and used as it is. The whole output of the run is kept as an artifact, and
+# the totals are on the run's summary page.
+#
+# Linux is expected to pass. The Windows job reports what it finds and does
+# not fail the run: the compiler is far less tested there, and many tests
+# were written with only Linux in mind.
+
+name: Test a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Compiler release to test, for example 0.1.1'
+        required: true
+        type: string
+      platforms:
+        description: 'Platforms to test'
+        type: choice
+        options:
+          - linux
+          - linux and windows
+          - windows
+        default: linux
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+  RELEASES: https://github.com/safecpp/llvm-project/releases/download
+
+jobs:
+  linux:
+    name: Linux x86-64
+    if: contains(inputs.platforms, 'linux')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PACKAGE: safecxx-clang-${{ inputs.version }}-linux-x86_64
+    steps:
+      - name: Check out the tests
+        uses: actions/checkout@v4
+        with:
+          path: tests
+
+      - name: Check the version
+        run: |
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::'$VERSION' is not a version such as 0.1.1"
+            exit 1
+          fi
+
+      # Clang uses the newest GCC it finds, so that one's C++ library must
+      # be installed whole. std2 needs one that has <format>.
+      - name: Install the C++ library and lit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libstdc++-14-dev python3-venv
+          python3 -m venv venv
+          venv/bin/pip install lit pyyaml
+
+      - name: Fetch the compiler
+        run: |
+          curl -fsSL -O "$RELEASES/safecxx-v$VERSION/$PACKAGE.tar.xz"
+          curl -fsSL -O "$RELEASES/safecxx-v$VERSION/$PACKAGE.tar.xz.sha256"
+          sha256sum -c "$PACKAGE.tar.xz.sha256"
+          tar -xf "$PACKAGE.tar.xz"
+          "$PACKAGE/bin/clang++" --version
+
+      # Releases up to 0.1.1 have no FileCheck or split-file; the
+      # distribution's are used for those.
+      - name: Install FileCheck when the package has none
+        run: |
+          if [ ! -x "$PACKAGE/bin/FileCheck" ]; then
+            sudo apt-get install -y llvm-18 llvm-18-tools
+            echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          fi
+
+      - name: Run the tests
+        run: |
+          set +e
+          venv/bin/lit -v -j "$(nproc)" \
+            --param safecxx="$PWD/$PACKAGE/bin/clang" \
+            --param output="$PWD/output" \
+            tests > suite.txt 2>&1
+          status=$?
+          {
+            echo "### Safe C++ $VERSION on Linux"
+            echo '```'
+            sed -n '/^Total Discovered Tests/,$p' suite.txt
+            grep -E '^(FAIL|XPASS|UNRESOLVED|TIMEOUT): ' suite.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 40 suite.txt
+          exit $status
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-linux-${{ inputs.version }}
+          path: suite.txt
+
+  windows:
+    name: Windows x86-64
+    if: contains(inputs.platforms, 'windows')
+    runs-on: windows-2022
+    timeout-minutes: 90
+    # Reported, not required: see the top of this file.
+    continue-on-error: true
+    env:
+      PACKAGE: safecxx-clang-${{ inputs.version }}-windows-x86_64
+    steps:
+      - name: Check out the tests
+        uses: actions/checkout@v4
+        with:
+          path: tests
+
+      - name: Install lit
+        run: python -m pip install lit pyyaml
+
+      - name: Fetch the compiler
+        shell: bash
+        run: |
+          curl -fsSL -O "$RELEASES/safecxx-v$VERSION/$PACKAGE.zip"
+          curl -fsSL -O "$RELEASES/safecxx-v$VERSION/$PACKAGE.zip.sha256"
+          sha256sum -c "$PACKAGE.zip.sha256"
+          7z x -bso0 "$PACKAGE.zip"
+          "$PACKAGE/bin/clang++" --version
+          if [ ! -x "$PACKAGE/bin/FileCheck.exe" ]; then
+            echo "::error::release $VERSION has no FileCheck; the tests need 0.1.2 or later on Windows"
+            exit 1
+          fi
+
+      # The compiler uses Microsoft's standard library and linker, which
+      # vcvars64.bat puts in the environment. The tests' commands (sed, grep,
+      # cp and the like) are the ones that come with Git.
+      - name: Run the tests
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do set "VSROOT=%%i"
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          set "PATH=%PATH%;%ProgramFiles%\Git\usr\bin"
+          python -m lit -v -j %NUMBER_OF_PROCESSORS% --param safecxx="%CD%\%PACKAGE%\bin\clang.exe" --param output="%CD%\output" tests > suite.txt 2>&1
+          set STATUS=%ERRORLEVEL%
+          exit /b %STATUS%
+
+      - name: Summarise
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Safe C++ $VERSION on Windows"
+            echo '```'
+            sed -n '/^Total Discovered Tests/,$p' suite.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 60 suite.txt
+
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-windows-${{ inputs.version }}
+          path: suite.txt

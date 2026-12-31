@@ -1,10 +1,12 @@
-# lit suite for the cppalliance/safe-cpp examples and std2 tests in
-# third_party/safe-cpp, run against the Safe C++ compiler (%safecxx).
+# lit suite for the cppalliance/safe-cpp examples and std2 tests, run against
+# the Safe C++ compiler (%safecxx). The checkout is third_party/safe-cpp in
+# the project, or --param safe_cpp=DIR; without one the suite is empty.
 # The test format and the rules for each file's expected outcome are in
 # safecxx_upstream.py.
 #
 # Parameters:
 #   --param safecxx_flags="..."   extra compiler flags
+#   --param safe_cpp=DIR          the safe-cpp checkout
 
 import os
 import shlex
@@ -20,11 +22,14 @@ import safecxx_upstream  # noqa: E402
 lit_config.load_config(config, os.path.join(os.path.dirname(here), "lit.cfg.py"))
 
 repo_root = os.path.dirname(os.path.dirname(here))
-upstream = os.path.join(repo_root, "third_party", "safe-cpp")
+upstream = os.path.abspath(
+    lit_config.params.get("safe_cpp")
+    or os.path.join(repo_root, "third_party", "safe-cpp"))
 
 config.name = "SafeCxx-upstream"
 config.test_source_root = upstream
-config.test_exec_root = os.path.join(repo_root, "build", "test", "upstream")
+# Under the parent suite's output directory.
+config.test_exec_root = os.path.join(config.test_exec_root, "upstream")
 os.makedirs(config.test_exec_root, exist_ok=True)  # lit saves test timings here
 config.excludes = ["docs", ".github", "lifetimes", "broken", "single-header", "src", "cmake"]
 
@@ -135,7 +140,7 @@ REASONS = {
 
 tests = safecxx_upstream.collect_tests(upstream, OVERRIDES, REASONS)
 if not tests:
-    lit_config.note("third_party/safe-cpp not found; upstream suite is empty")
+    lit_config.note("no safe-cpp checkout at %s; upstream suite is empty" % upstream)
 
 # Resolved by the parent config loaded above ($SAFECXX, --param safecxx, or
 # the fork's build directory).

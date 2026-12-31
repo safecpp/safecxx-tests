@@ -1,17 +1,29 @@
 # lit configuration for the Safe C++ conformance tests.
 #
-# Substitutions:
-#   %circle   - Circle compiler (third_party/circle/circle, or $CIRCLE).
-#   %safecxx  - the Safe C++ Clang fork under development ($SAFECXX,
-#               --param safecxx=PATH, or build/llvm-clang/bin/clang when it has
-#               been built). Tests that use it declare "REQUIRES: safecxx"
-#               and report UNSUPPORTED until one of these exists.
+# The tests run in two layouts:
+#   - in the project, where this directory is test/ beside the compiler fork
+#     (llvm-project/), third_party/, apps/ and build/. The compiler, the
+#     migration scripts and the headers come from the fork and its build.
+#   - on their own, as a clone of the tests' repository. The compiler is named
+#     with --param safecxx=PATH or $SAFECXX (a release package's bin/clang),
+#     and the scripts and headers come from that package.
 #
-# Run from the repository root:  lit -v test
+# Substitutions:
+#   %circle   - Circle compiler ($CIRCLE, --param circle=PATH, or
+#               third_party/circle/circle in the project).
+#   %safecxx  - the Safe C++ compiler ($SAFECXX, --param safecxx=PATH, or
+#               build/llvm-clang/bin/clang in the project when it has been
+#               built). Tests that use it declare "REQUIRES: safecxx" and
+#               report UNSUPPORTED until one of these exists.
+#
+# Other parameters: output=DIR (where tests write, see below), apps=DIR (the
+# ported libraries), filecheck=PATH, and std, stdlib, std2, check and
+# safecxx_flags, which are described where they are read.
+#
+# Run from the directory above this one:  lit -v test
 
 import glob
 import os
-import resource
 import shlex
 import shutil
 import subprocess
@@ -21,52 +33,95 @@ import lit.formats
 
 # No core files: an assertion failure in the development compiler would
 # otherwise dump a multi-gigabyte core per crashing test. Child processes
-# inherit the limit from the lit process.
-resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+# inherit the limit from the lit process. Windows has no such limit to set.
+try:
+    import resource
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+except ImportError:
+    pass
 
 config.name = "SafeCxx"
 config.test_format = lit.formats.ShTest(execute_external=False)
 config.suffixes = [".cpp", ".test"]
 config.excludes = ["Inputs"]
 
-repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 config.test_source_root = os.path.dirname(os.path.abspath(__file__))
-config.test_exec_root = os.path.join(repo_root, "build", "test")
+repo_root = os.path.dirname(config.test_source_root)
+# The fork's checkout beside this directory tells the two layouts apart.
+fork_root = os.path.join(repo_root, "llvm-project")
+in_project = os.path.isdir(os.path.join(fork_root, "clang"))
+# Where tests write, and where the things built for them are (libc++, the
+# Polonius checker): build/ in the project, Output/ in a clone on its own, or
+# --param output=DIR.
+build_root = lit_config.params.get("output")
+if build_root:
+    build_root = os.path.abspath(build_root)
+    config.test_exec_root = build_root
+elif in_project:
+    build_root = os.path.join(repo_root, "build")
+    config.test_exec_root = os.path.join(build_root, "test")
+else:
+    build_root = os.path.join(config.test_source_root, "Output")
+    config.test_exec_root = build_root
 
-# Forward the environment variables the tools need.
-for var in ("PATH", "HOME", "TMPDIR", "LD_LIBRARY_PATH"):
+# Forward the environment variables the tools need. The second group is what
+# the compiler and the programs it builds need on Windows, where Microsoft's
+# headers, libraries and linker are found through the environment.
+for var in ("PATH", "HOME", "TMPDIR", "LD_LIBRARY_PATH",
+            "SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP", "USERPROFILE",
+            "INCLUDE", "LIB", "LIBPATH", "VCINSTALLDIR", "VCToolsInstallDir",
+            "WindowsSdkDir", "WindowsSDKVersion", "UniversalCRTSdkDir",
+            "UCRTVersion"):
     if var in os.environ:
         config.environment[var] = os.environ[var]
 
 config.substitutions.append(("%python", shlex.quote(sys.executable)))
 
-filecheck = lit_config.params.get("filecheck") or shutil.which("FileCheck")
-if not filecheck:
-    lit_config.fatal("FileCheck not found; install LLVM tools or pass --param filecheck=PATH")
-# Tests run in their own directories, so a relative path would not resolve.
-filecheck = os.path.abspath(filecheck)
-config.substitutions.append(("FileCheck", filecheck))
-
-circle = (
-    lit_config.params.get("circle")
-    or os.environ.get("CIRCLE")
-    or os.path.join(repo_root, "third_party", "circle", "circle")
-)
-if os.access(circle, os.X_OK):
-    config.available_features.add("circle")
-    config.substitutions.append(("%circle", circle))
-else:
-    lit_config.note("Circle not found at %s; circle tests will be UNSUPPORTED" % circle)
-
 safecxx = lit_config.params.get("safecxx") or os.environ.get("SAFECXX")
-if not safecxx:
+if not safecxx and in_project:
     # The fork's build directory, when it has been built.
-    built = os.path.join(repo_root, "build", "llvm-clang", "bin", "clang")
+    built = os.path.join(build_root, "llvm-clang", "bin", "clang")
     if os.access(built, os.X_OK):
         safecxx = built
 if safecxx:
     safecxx = os.path.abspath(safecxx)
+    if not os.access(safecxx, os.X_OK) and shutil.which(safecxx + ".exe"):
+        safecxx += ".exe"
 config.safecxx = safecxx
+
+
+def find_tool(name):
+    """An LLVM tool: beside the compiler, where a release package and a build
+    of the fork have it, or else on PATH."""
+    if safecxx:
+        path = shutil.which(os.path.join(os.path.dirname(safecxx), name))
+        if path:
+            return path
+    return shutil.which(name)
+
+
+filecheck = lit_config.params.get("filecheck") or find_tool("FileCheck")
+if not filecheck:
+    lit_config.fatal("FileCheck not found beside the compiler or on PATH; "
+                     "install LLVM's tools or pass --param filecheck=PATH")
+# Tests run in their own directories, so a relative path would not resolve.
+filecheck = os.path.abspath(filecheck)
+config.substitutions.append(("FileCheck", filecheck))
+# Feature split-file: LLVM's tool that cuts one test file into several.
+split_file = find_tool("split-file")
+if split_file:
+    config.available_features.add("split-file")
+    config.substitutions.append(("split-file", split_file))
+
+circle = lit_config.params.get("circle") or os.environ.get("CIRCLE")
+if not circle and in_project:
+    circle = os.path.join(repo_root, "third_party", "circle", "circle")
+if circle and os.access(circle, os.X_OK):
+    config.available_features.add("circle")
+    config.substitutions.append(("%circle", circle))
+else:
+    lit_config.note("Circle not found; circle tests will be UNSUPPORTED")
+
 if safecxx:
     if not os.access(safecxx, os.X_OK):
         lit_config.fatal("safecxx compiler is not executable: %s" % safecxx)
@@ -91,12 +146,12 @@ if safecxx:
     # to its own directory, so that both kinds of run can go on at once.
     stdlib = lit_config.params.get("stdlib", "libstdc++")
     if stdlib == "libc++":
-        libcxx = os.path.join(repo_root, "build", "libcxx")
+        libcxx = os.path.join(build_root, "libcxx")
         if not glob.glob(os.path.join(libcxx, "lib", "libc++.so*")):
             lit_config.fatal("libc++ not found in %s; run test/tools/build-libcxx.sh" % libcxx)
         config.substitutions.append(("-lstdc\\+\\+", "-L{0} -Wl,-rpath,{0} -lc++ -lc++abi".format(
             os.path.join(libcxx, "lib"))))
-        config.test_exec_root = os.path.join(repo_root, "build", "test-libcxx")
+        config.test_exec_root = config.test_exec_root.rstrip(os.sep) + "-libcxx"
         # A script stands for the compiler with its options, because some
         # tests pass %safecxx to a tool as the path of the compiler.
         os.makedirs(config.test_exec_root, exist_ok=True)
@@ -163,17 +218,26 @@ if safecxx:
     #   %std2_module, the source of the std2 module that ships with them.
     config.substitutions.append(
         ("%std2_module", os.path.join(resource_dir, "include", "std2", "std2.cppm")))
+    #   %std2_headers, the directory of the std2 headers: the fork's sources
+    #   in the project, the compiler's own copy otherwise.
+    #   %compat_headers, the directory of safecxx_compat.h, for tests that
+    #   compile with other compilers. Not named %safecxx_..., because lit
+    #   would substitute the %safecxx prefix first.
+    headers = (os.path.join(fork_root, "clang", "lib", "Headers") if in_project
+               else os.path.join(resource_dir, "include"))
+    config.substitutions.append(("%std2_headers", os.path.join(headers, "std2")))
+    config.substitutions.append(("%compat_headers", headers))
     # The migration tools built with the fork, next to it:
     #   %clang_tidy (feature clang-tidy), %clangd (feature clangd) and
     #   %clang_format (feature clang-format).
     for tool in ("clang-tidy", "clangd", "clang-format"):
-        path = os.path.join(os.path.dirname(safecxx), tool)
-        if os.access(path, os.X_OK):
+        path = shutil.which(os.path.join(os.path.dirname(safecxx), tool))
+        if path:
             config.available_features.add(tool)
             config.substitutions.append(("%" + tool.replace("-", "_"), path))
     #   %llvm_ar, the archiver built with the fork.
-    llvm_ar = os.path.join(os.path.dirname(safecxx), "llvm-ar")
-    if os.access(llvm_ar, os.X_OK):
+    llvm_ar = shutil.which(os.path.join(os.path.dirname(safecxx), "llvm-ar"))
+    if llvm_ar:
         config.available_features.add("llvm-ar")
         config.substitutions.append(("%llvm_ar", llvm_ar))
     # Feature asan: the fork's resource directory has the AddressSanitizer
@@ -191,12 +255,33 @@ if safecxx:
 else:
     lit_config.note("SAFECXX not set; Safe C++ compiler tests will be UNSUPPORTED")
 
-# The adapter kit generator in the fork (%adapter_kit), and cargo (feature
-# cargo) for building the Rust crate it writes.
-config.substitutions.append(
-    ("%adapter_kit", shlex.quote(sys.executable) + " " + os.path.join(
-        repo_root, "llvm-project", "clang", "utils", "safecxx-adapter-kit",
-        "safecxx_adapter_kit.py")))
+# The Python scripts that come with the compiler: in the fork's sources in the
+# project, in share/safecxx/ of a release package otherwise. Each is a
+# substitution; feature safecxx-scripts says that they were found.
+#   %adapter_kit   - writes the C++ adapter kit and its Rust crate
+#   %progress_tool - adds up how much of a code base is safe
+#   %migrate_tool  - runs every automatic migration fix over a code base
+#   %audit_tool    - lists a code base's unsafe regions for review
+if in_project:
+    scripts_dir = os.path.join(fork_root, "clang", "utils")
+elif safecxx:
+    scripts_dir = os.path.join(os.path.dirname(os.path.dirname(safecxx)), "share", "safecxx")
+else:
+    scripts_dir = None
+scripts = (
+    ("%adapter_kit", "safecxx-adapter-kit", "safecxx_adapter_kit.py"),
+    ("%progress_tool", "safecxx-progress", "safecxx_progress.py"),
+    ("%migrate_tool", "safecxx-migrate", "safecxx_migrate.py"),
+    ("%audit_tool", "safecxx-unsafe-audit", "safecxx_unsafe_audit.py"),
+)
+if scripts_dir and all(os.path.isfile(os.path.join(scripts_dir, d, f)) for _, d, f in scripts):
+    config.available_features.add("safecxx-scripts")
+    for subst, directory, script in scripts:
+        config.substitutions.append(
+            (subst, shlex.quote(sys.executable) + " " + os.path.join(scripts_dir, directory, script)))
+else:
+    lit_config.note("the compiler's scripts were not found; their tests will be UNSUPPORTED")
+# cargo (feature cargo), for building the Rust crate the adapter kit writes.
 cargo = shutil.which("cargo", path=config.environment.get("PATH"))
 if cargo:
     config.available_features.add("cargo")
@@ -205,26 +290,7 @@ for var in ("CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
     if var in os.environ:
         config.environment[var] = os.environ[var]
 
-# The script in the fork that adds up how much of a code base is safe
-# (%progress_tool).
-config.substitutions.append(
-    ("%progress_tool", shlex.quote(sys.executable) + " " + os.path.join(
-        repo_root, "llvm-project", "clang", "utils", "safecxx-progress",
-        "safecxx_progress.py")))
-
-# The script in the fork that runs every automatic migration fix over a code
-# base (%migrate_tool).
-config.substitutions.append(
-    ("%migrate_tool", shlex.quote(sys.executable) + " " + os.path.join(
-        repo_root, "llvm-project", "clang", "utils", "safecxx-migrate",
-        "safecxx_migrate.py")))
-# The script in the fork that lists a code base's unsafe regions for review
-# (%audit_tool).
-config.substitutions.append(
-    ("%audit_tool", shlex.quote(sys.executable) + " " + os.path.join(
-        repo_root, "llvm-project", "clang", "utils", "safecxx-unsafe-audit",
-        "safecxx_unsafe_audit.py")))
-# Feature pyyaml: the Python module the script needs to run clang-tidy
+# Feature pyyaml: the Python module %migrate_tool needs to run clang-tidy
 # processes side by side.
 try:
     import yaml  # noqa: F401
@@ -240,12 +306,12 @@ config.substitutions.append(
 
 # The cross-check of the borrow checker against Polonius (%polonius_diff),
 # and the Polonius checker it runs (%polonius_check, feature polonius) once it
-# is built: CARGO_TARGET_DIR=build/polonius-check cargo build --release in
-# test/tools/polonius-check.
+# is built: CARGO_TARGET_DIR=<build_root>/polonius-check cargo build --release
+# in tools/polonius-check.
 config.substitutions.append(
     ("%polonius_diff", shlex.quote(sys.executable) + " " + os.path.join(
         config.test_source_root, "tools", "polonius-diff.py")))
-polonius_check = os.path.join(repo_root, "build", "polonius-check", "release",
+polonius_check = os.path.join(build_root, "polonius-check", "release",
                               "polonius-check")
 if os.access(polonius_check, os.X_OK):
     config.available_features.add("polonius")
@@ -275,12 +341,6 @@ for cap in config.safecxx_capabilities:
     config.available_features.add("safecxx-" + cap)
 if safecxx:
     lit_config.note("Safe C++ capabilities: %s" % (", ".join(sorted(config.safecxx_capabilities)) or "none"))
-
-# The fork's resource headers in the source tree (safecxx_compat.h), for
-# tests that compile with other compilers. Not named %safecxx_..., because
-# lit would substitute the %safecxx prefix first.
-config.substitutions.append(
-    ("%compat_headers", os.path.join(repo_root, "llvm-project", "clang", "lib", "Headers")))
 
 # System compilers, for checking that code using the compatibility macros
 # builds without the fork. Real binaries are preferred over ccache wrappers.
@@ -312,11 +372,17 @@ for env_var, name, feature, subst in (
     else:
         lit_config.note("%s not found; %s tests will be UNSUPPORTED" % (name, feature))
 
-# The applications under apps/ are separate checkouts that this repository
-# does not track. A test of one requires the feature app-<directory name>,
-# and is UNSUPPORTED when the checkout is absent.
-apps_dir = os.path.join(os.path.dirname(config.test_source_root), "apps")
-if os.path.isdir(apps_dir):
+# The ported libraries are separate checkouts that this repository does not
+# track: apps/ in the project, or --param apps=DIR. A test of one requires
+# the feature app-<directory name>, and is UNSUPPORTED when the checkout is
+# absent. %apps is the directory.
+apps_dir = lit_config.params.get("apps")
+if apps_dir:
+    apps_dir = os.path.abspath(apps_dir)
+elif in_project:
+    apps_dir = os.path.join(repo_root, "apps")
+if apps_dir and os.path.isdir(apps_dir):
+    config.substitutions.append(("%apps", apps_dir))
     for app in sorted(os.listdir(apps_dir)):
         if os.path.isdir(os.path.join(apps_dir, app)):
             config.available_features.add("app-" + app)

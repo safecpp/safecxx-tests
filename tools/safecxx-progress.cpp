@@ -2,7 +2,7 @@
 // safe, those in code with the feature that aren't, those in code without
 // it, and the unsafe blocks. A lambda is part of its function, a nested
 // unsafe block part of the outer one, and a declaration isn't counted.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, safecxx-scripts
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -fsafecxx-port-report=%t.json %s
 // RUN: FileCheck %s --check-prefix=REPORT < %t.json
 // RUN: %progress_tool --reports %t.json --root %S --by-dir 0 --json %t.out.json > %t.txt

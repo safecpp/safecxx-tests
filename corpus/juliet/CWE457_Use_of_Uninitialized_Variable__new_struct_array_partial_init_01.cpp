@@ -3,7 +3,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE457_Use_of_Uninitialized_Variable/s01/CWE457_Use_of_Uninitialized_Variable__new_struct_array_partial_init_01.cpp
-// (see third_party/corpus/README.md). The dialect cannot express an
+// (see THIRD_PARTY.md). The dialect cannot express an
 // allocated but uninitialized array: std2::box and std2::vector hold only
 // initialized values. new twoIntsStruct[10] therefore becomes the closest
 // equivalent, an uninitialized local array [twoIntsStruct; 10], and

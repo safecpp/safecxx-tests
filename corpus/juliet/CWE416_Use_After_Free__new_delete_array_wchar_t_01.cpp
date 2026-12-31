@@ -2,7 +2,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE416_Use_After_Free/CWE416_Use_After_Free__new_delete_array_wchar_t_01.cpp
-// (see third_party/corpus/README.md). new[]/delete[] becomes a std2::box of
+// (see THIRD_PARTY.md). new[]/delete[] becomes a std2::box of
 // an array ([wchar_t; 100]) and drp; the uninitialized new[] becomes
 // box::make_default(), and wmemset becomes a loop. std2::println has no
 // wide-string overload, so printWLine(data) becomes a print of the first

@@ -3,7 +3,7 @@
 // that two files include is applied once. The result is what the run without
 // -j gives, where the files are done in turn. In both, a pass leaves out the
 // files that nothing has changed for since the check last ran on them.
-// REQUIRES: safecxx, clang-tidy, pyyaml
+// REQUIRES: safecxx, safecxx-scripts, clang-tidy, pyyaml
 // RUN: rm -rf %t && mkdir -p %t/turn %t/jobs
 // RUN: cp %S/Inputs/migrate-shared/* %t/turn
 // RUN: cp %S/Inputs/migrate-shared/* %t/jobs

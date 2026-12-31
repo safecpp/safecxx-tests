@@ -2,7 +2,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE416_Use_After_Free/CWE416_Use_After_Free__new_delete_wchar_t_01.cpp
-// (see third_party/corpus/README.md). new/delete becomes std2::box and drp,
+// (see THIRD_PARTY.md). new/delete becomes std2::box and drp,
 // and printWcharLine becomes a print of the character's value.
 // The Juliet bad() must be rejected; goodG2B() and goodB2G() must compile.
 //

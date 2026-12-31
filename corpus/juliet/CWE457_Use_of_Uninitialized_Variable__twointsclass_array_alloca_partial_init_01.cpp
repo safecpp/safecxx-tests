@@ -3,7 +3,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE457_Use_of_Uninitialized_Variable/s01/CWE457_Use_of_Uninitialized_Variable__twointsclass_array_alloca_partial_init_01.cpp
-// (see third_party/corpus/README.md). The dialect cannot express allocated
+// (see THIRD_PARTY.md). The dialect cannot express allocated
 // but uninitialized storage: std2::box and std2::vector hold only
 // initialized values, and ALLOCA is a raw allocation. The ALLOCA'd array
 // therefore becomes the closest equivalent, an uninitialized local array

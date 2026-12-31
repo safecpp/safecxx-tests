@@ -9,7 +9,7 @@
 // main instantiates it.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/wrong-loop-explain-borrow-error-issue-164169.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-choice, safecxx-lifetime, safecxx-mut, safecxx-slice, safecxx-std2

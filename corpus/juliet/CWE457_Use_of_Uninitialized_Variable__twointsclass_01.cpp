@@ -3,7 +3,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE457_Use_of_Uninitialized_Variable/s01/CWE457_Use_of_Uninitialized_Variable__twointsclass_01.cpp
-// (see third_party/corpus/README.md). The local stays a default-initialized
+// (see THIRD_PARTY.md). The local stays a default-initialized
 // local, and the initialization analysis tracks each field. TwoIntsClass is
 // redefined as in std_testcase.h. The Juliet bad() must be rejected;
 // goodG2B() and goodB2G() must compile.

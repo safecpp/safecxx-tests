@@ -8,7 +8,7 @@
 // when it is instantiated, so each function is instantiated for int.
 //
 // Translated from rust-lang/rust tests/ui/nll/issue-62007-assign-differing-fields.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-choice, safecxx-lifetime, safecxx-mut, safecxx-rel, safecxx-std2

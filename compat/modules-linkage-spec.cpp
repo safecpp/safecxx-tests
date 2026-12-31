@@ -3,7 +3,7 @@
 // implementations of interfaces, the tuple and array types they use are the
 // importer's, and their templates still see the module's global module
 // fragment and its other declarations when the importer instantiates them.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, split-file
 // RUN: rm -rf %t && mkdir -p %t && split-file %s %t
 // RUN: %safecxx -std=c++20 --precompile %t/m.cppm -o %t/m.pcm
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -fmodule-file=m=%t/m.pcm %t/use.cpp

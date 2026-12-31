@@ -3,7 +3,7 @@
 // shift counts and fptosi; after it none of these is left, in safe functions
 // and in others, also in a template and read back from a precompiled header.
 // In a constant expression overflow is still an error.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, split-file
 // RUN: split-file %s %t
 // RUN: %safecxx -std=c++20 -fno-exceptions -S -emit-llvm -fno-discard-value-names -o - %t/a.cpp | FileCheck %t/a.h
 // RUN: %safecxx -std=c++20 -fno-exceptions -xc++-header %t/a.h -o %t/a.h.pch

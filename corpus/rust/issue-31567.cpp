@@ -5,7 +5,7 @@
 // a &Box<u32> coerced to &u32, becomes ^const *s_inner->_0.
 //
 // Translated from rust-lang/rust tests/ui/nll/issue-31567.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-lifetime, safecxx-rel, safecxx-std2

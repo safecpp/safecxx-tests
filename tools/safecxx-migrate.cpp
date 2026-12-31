@@ -3,7 +3,7 @@
 // compiler's fix-its. With --add-feature it starts from plain C++. A file
 // that has no '#feature on safety' is left as it is, and what no fix covers
 // is listed at the end.
-// REQUIRES: safecxx, clang-tidy
+// REQUIRES: safecxx, safecxx-scripts, clang-tidy
 // RUN: rm -rf %t && mkdir -p %t
 // RUN: cp %s %t/input.cpp
 // RUN: cp %S/Inputs/migrate-plain.cpp %t/plain.cpp

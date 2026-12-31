@@ -7,7 +7,7 @@
 // the 5 is a named constant.
 //
 // Translated from rust-lang/rust tests/ui/nll/promoted-bounds.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-lifetime, safecxx-std2

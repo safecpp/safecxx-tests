@@ -4,9 +4,9 @@
 // and deep template recursion, none of which Safe C++ may disturb in a file
 // that does not turn the feature on.
 // REQUIRES: safecxx, app-ctre
-// RUN: %safecxx -std=c++20 -fsyntax-only -I %S/../../apps/ctre/include %S/../../apps/ctre/tests/parsing.cpp
-// RUN: %safecxx -std=c++20 -fsyntax-only -I %S/../../apps/ctre/include %S/../../apps/ctre/tests/_unicode.cpp
-// RUN: %safecxx -std=c++20 -fsyntax-only -I %S/../../apps/ctre/include %S/../../apps/ctre/tests/__utf8.cpp
-// RUN: %safecxx -std=c++20 -fsyntax-only -I %S/../../apps/ctre/include %S/../../apps/ctre/tests/_fixed-string.cpp
-// RUN: %safecxx -std=c++20 -fsyntax-only -I %S/../../apps/ctre/include %S/../../apps/ctre/tests/string.cpp
-// RUN: %safecxx -std=c++20 -fsyntax-only -I %S/../../apps/ctre/include %S/../../apps/ctre/tests/wide-pattern.cpp
+// RUN: %safecxx -std=c++20 -fsyntax-only -I %apps/ctre/include %apps/ctre/tests/parsing.cpp
+// RUN: %safecxx -std=c++20 -fsyntax-only -I %apps/ctre/include %apps/ctre/tests/_unicode.cpp
+// RUN: %safecxx -std=c++20 -fsyntax-only -I %apps/ctre/include %apps/ctre/tests/__utf8.cpp
+// RUN: %safecxx -std=c++20 -fsyntax-only -I %apps/ctre/include %apps/ctre/tests/_fixed-string.cpp
+// RUN: %safecxx -std=c++20 -fsyntax-only -I %apps/ctre/include %apps/ctre/tests/string.cpp
+// RUN: %safecxx -std=c++20 -fsyntax-only -I %apps/ctre/include %apps/ctre/tests/wide-pattern.cpp

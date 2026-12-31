@@ -5,7 +5,7 @@
 // with four functions ported correctly and one ported wrongly. Last, a C++
 // caller of the ported functions links against the Rust port.
 // The crate it writes links libstdc++.
-// REQUIRES: safecxx, cargo, llvm-ar, libstdc++
+// REQUIRES: safecxx, safecxx-scripts, cargo, llvm-ar, libstdc++
 // RUN: rm -rf %t && mkdir -p %t
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -fsafecxx-port-report=%t/report.json %S/Inputs/adapter-kit/shapes.cpp
 // RUN: %adapter_kit %t/report.json -I shapes.h --scratch Scratch -o %t/kit | FileCheck %s --check-prefix=SUMMARY

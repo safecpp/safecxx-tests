@@ -1,7 +1,7 @@
 // A pointer to a slice is two words. Inline asm can't take one in a register,
 // and blocks, OpenMP regions and captured statements can't capture a reference
 // to a slice; a pointer to it and its parts work.
-// REQUIRES: safecxx
+// REQUIRES: safecxx, split-file
 // RUN: split-file %s %t
 // RUN: %safecxx -std=c++20 -fblocks -fopenmp -S -o /dev/null -Xclang -verify -I %t %t/captures.cpp
 // RUN: %safecxx -std=c++20 -fblocks -fopenmp -O1 -S -o /dev/null -DOK -Xclang -verify=ok -I %t %t/captures.cpp

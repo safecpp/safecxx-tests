@@ -3,7 +3,7 @@
 // are, its patterns still match at compile time, and its functions are not
 // 'safe', so safe code reaches them only through an unsafe block.
 // REQUIRES: safecxx, app-ctre
-// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -I %S/../../apps/ctre/include %s
+// RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify -I %apps/ctre/include %s
 
 #include <ctre.hpp>
 #include <string_view>

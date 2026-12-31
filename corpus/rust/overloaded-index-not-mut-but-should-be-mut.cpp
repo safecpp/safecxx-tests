@@ -5,7 +5,7 @@
 // get(0).or_panic(), which yields a const borrow. push_str becomes append.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/suggestions/overloaded-index-not-mut-but-should-be-mut.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // The errors name std2::string, which the std2 module prints as

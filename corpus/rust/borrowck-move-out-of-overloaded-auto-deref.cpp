@@ -5,7 +5,7 @@
 // by-value overload of iter() is selected explicitly with "rel".
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-move-out-of-overloaded-auto-deref.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-rel, safecxx-std2

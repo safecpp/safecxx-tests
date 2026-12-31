@@ -2,7 +2,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE416_Use_After_Free/CWE416_Use_After_Free__new_delete_array_struct_01.cpp
-// (see third_party/corpus/README.md). new[]/delete[] becomes a std2::box of
+// (see THIRD_PARTY.md). new[]/delete[] becomes a std2::box of
 // an array ([twoIntsStruct; 100]) and drp; the uninitialized new[] becomes
 // box::make_default(), and printStructLine becomes a formatted println.
 // twoIntsStruct is redefined as in std_testcase.h. The Juliet bad() must be

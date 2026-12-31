@@ -7,7 +7,7 @@
 // print!("r1 = {}", ...) is std2::println of the value.
 //
 // Translated from rust-lang/rust tests/ui/nll/sugg-mut-for-binding-issue-137486.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-std2

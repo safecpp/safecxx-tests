@@ -6,7 +6,7 @@
 // Y(usize, usize) holds a tuple, matched with an aggregate pattern.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-anon-fields-variant.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-choice, safecxx-mut, safecxx-std2

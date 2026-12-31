@@ -5,7 +5,7 @@
 // range is "rel bad_letters". Rust's char is a code point; char32_t.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrow-of-moved-value-in-for-loop-61108.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-rel, safecxx-std2

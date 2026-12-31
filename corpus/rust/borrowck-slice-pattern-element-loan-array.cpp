@@ -8,7 +8,7 @@
 // Names Rust shadows in const_index_mixed get a "_b" suffix.
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-slice-pattern-element-loan-array.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-borrowck, safecxx-slice, safecxx-std2

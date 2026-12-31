@@ -5,7 +5,7 @@
 // that import it and files that include the header link into one program and
 // pass std2 types to each other. In one file, std2's own headers go before the
 // import, and standard headers on either side of it.
-// REQUIRES: safecxx, safecxx-std2, std2-header
+// REQUIRES: safecxx, split-file, safecxx-std2, std2-header
 // RUN: rm -rf %t && mkdir -p %t && split-file %s %t
 // RUN: %safecxx -std=c++20 -Werror --precompile %std2_module -o %t/std2.pcm
 // RUN: %safecxx -std=c++20 -c %t/std2.pcm -o %t/std2.o

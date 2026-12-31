@@ -2,7 +2,7 @@
 //
 // Translated from the NIST Juliet C/C++ 1.3 test case
 // CWE415_Double_Free/s02/CWE415_Double_Free__new_delete_char_01.cpp
-// (see third_party/corpus/README.md). new/delete becomes std2::box and drp;
+// (see THIRD_PARTY.md). new/delete becomes std2::box and drp;
 // the uninitialized new becomes box::make_default(). The Juliet bad() must
 // be rejected; goodG2B() and goodB2G() must compile.
 //

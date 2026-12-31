@@ -4,7 +4,7 @@
 // Rust's implicit move "let bad = v[0];" is written rel v[0].
 //
 // Translated from rust-lang/rust tests/ui/borrowck/borrowck-overloaded-index-move-from-vec.rs
-// (MIT/Apache-2.0, see third_party/corpus/README.md). Each Rust
+// (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust
 // "//~ ERROR" marker becomes an expected error diagnostic.
 //
 // REQUIRES: safecxx-rel, safecxx-std2

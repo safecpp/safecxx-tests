@@ -3,11 +3,11 @@
 // wraps it. This file drives the core directly in safe code; the second
 // program is json11's own test, which uses the legacy API.
 // REQUIRES: safecxx, app-json11
-// RUN: %safecxx -std=c++20 -O -I %S/../../apps/json11 %s %S/../../apps/json11/core.cpp -lstdc++ -lm -fno-exceptions -o %t
+// RUN: %safecxx -std=c++20 -O -I %apps/json11 %s %apps/json11/core.cpp -lstdc++ -lm -fno-exceptions -o %t
 // RUN: %t | FileCheck %s
-// RUN: %safecxx -std=c++20 -O -Wno-unqualified-std-cast-call %S/../../apps/json11/json11.cpp %S/../../apps/json11/core.cpp %S/../../apps/json11/test.cpp -lstdc++ -lm -fno-rtti -fno-exceptions -o %t.legacy
+// RUN: %safecxx -std=c++20 -O -Wno-unqualified-std-cast-call %apps/json11/json11.cpp %apps/json11/core.cpp %apps/json11/test.cpp -lstdc++ -lm -fno-rtti -fno-exceptions -o %t.legacy
 // RUN: %t.legacy | FileCheck --check-prefix=LEGACY %s
-// RUN: %safecxx -std=c++20 -Xclang -fsafecxx-port-report=%t.json -fsyntax-only %S/../../apps/json11/core.cpp
+// RUN: %safecxx -std=c++20 -Xclang -fsafecxx-port-report=%t.json -fsyntax-only %apps/json11/core.cpp
 // RUN: FileCheck --check-prefix=REPORT %s < %t.json
 
 #feature on safety
