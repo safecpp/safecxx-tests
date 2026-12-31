@@ -70,3 +70,16 @@ int none(int* p) safe {
   unsafe { do { ++sum; } while (*p > sum); }
   return sum;
 }
+
+// 'mut', 'cpy' and 'rel' before an expression are not part of it for the
+// compiler, and 'unsafe' goes before them.
+struct Counter {
+  int n = 0;
+  void bump();
+  bool positive();
+};
+void keywords(Counter c) safe {
+  unsafe { mut c.bump(); }
+  if (unsafe mut c.positive())
+    unsafe { mut c.bump(); }
+}

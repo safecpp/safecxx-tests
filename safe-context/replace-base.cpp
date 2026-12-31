@@ -18,7 +18,9 @@ void through_borrow(Base^ b) safe {
 }
 void returned(Holder^ h, std2::vector<Base>^ v) safe {
   *mut h->borrowed() = Base{}; // expected-error {{replacing an object}} expected-note {{'unsafe' block}}
-  mut v[0] = Base{};           // expected-error {{replacing an object}} expected-note {{'unsafe' block}}
+  // No unsafe-block is offered here: the range of a subscript 'v[0]' begins
+  // at its ']', which is not where the statement is written to begin.
+  mut v[0] = Base{};           // expected-error {{replacing an object}}
 }
 void library(Base^ x, Base^ y) safe {
   std2::swap(x, y);                // expected-error {{calling 'swap<Base>', which is not 'safe'}} expected-note {{'unsafe' block}}

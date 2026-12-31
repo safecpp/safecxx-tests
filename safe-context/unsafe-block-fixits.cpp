@@ -118,3 +118,34 @@ int none(int* p) safe {
   do { ++sum; } while (*p > sum); // expected-error {{dereferencing a pointer is unsafe in a safe context}}
   return sum;
 }
+
+// No fix-it where an error has left the compiler with a part of what is
+// written: the cast to an unknown type is dropped, so the condition it knows
+// begins at '*p', where 'unsafe' can't go.
+int broken(int* p) safe {
+  if (static_cast<undeclared_t>(*p) == 1) // expected-error {{unknown type name 'undeclared_t'}} \
+                                          // expected-error {{dereferencing a pointer is unsafe in a safe context}}
+    return 1;
+  return 0;
+}
+
+// 'mut', 'cpy' and 'rel' before an expression are not part of it for the
+// compiler, and 'unsafe' goes before them.
+struct Counter {
+  int n = 0;
+  void bump(); // expected-note 2 {{'bump' is declared here without 'safe'}}
+  bool positive(); // expected-note {{'positive' is declared here without 'safe'}}
+};
+void keywords(Counter c) safe {
+  mut c.bump(); // expected-error {{calling 'bump', which is not 'safe', is unsafe in a safe context}} \
+                // expected-note {{wrap the statement in an 'unsafe' block}}
+  if (mut c.positive()) // expected-error {{calling 'positive', which is not 'safe', is unsafe in a safe context}} \
+                        // expected-note {{put 'unsafe' before the condition}}
+    mut c.bump(); // expected-error {{calling 'bump', which is not 'safe', is unsafe in a safe context}} \
+                  // expected-note {{wrap the statement in an 'unsafe' block}}
+}
+// CHECK: fix-it:"{{.*}}":{140:3-140:3}:"unsafe { "
+// CHECK: fix-it:"{{.*}}":{140:16-140:16}:" }"
+// CHECK: fix-it:"{{.*}}":{142:7-142:7}:"unsafe "
+// CHECK: fix-it:"{{.*}}":{144:5-144:5}:"unsafe { "
+// CHECK: fix-it:"{{.*}}":{144:18-144:18}:" }"
