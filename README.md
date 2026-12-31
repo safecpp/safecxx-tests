@@ -45,7 +45,7 @@ leave out.
 
 | Compiler | Platform | Tests | Passed | Failed | Unsupported |
 |---|---|---|---|---|---|
-| Release 0.1.1 | Linux x86-64 | 977 | 788 | 0 | 189 |
+| Release 0.1.1 | Linux x86-64 | 988 | 799 | 0 | 189 |
 
 Of the unsupported ones about 175 need a sanitizer runtime, 9 a ported
 library and 3 the Circle compiler; the rest need a tool only a build of the
