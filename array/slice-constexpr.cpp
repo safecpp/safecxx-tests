@@ -2,7 +2,7 @@
 // array or from a pointer and a count, passed to functions, kept in locals,
 // indexed, written through and asked for its length. An index outside the
 // slice, and a slice of more elements than exist, are not constant
-// expressions. A borrow of a slice can't be the result of one.
+// expressions. A borrow of a slice can be a constant itself.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -fsyntax-only -Xclang -verify %s
 
@@ -77,4 +77,18 @@ constexpr int bad_count = from_pointer(text, 9); // expected-error {{must be ini
                                                 // expected-note@*:* {{cannot refer to element 9 of array of 5 elements in a constant expression}} \
                                                 // expected-note@23 {{in call to 'slice_from_raw_parts<char>(&text[0], 9)'}}
 
-constexpr const [char; dyn]^ kept = ^const digits; // expected-error {{must be initialized by a constant expression}}
+// A borrow of a slice as a constant: at namespace scope, in a class, and
+// made from part of an array. One of a local is not a constant, as a pointer
+// to a local isn't.
+constexpr const [char; dyn]^ kept = ^const digits;
+constexpr const [char; dyn]^ part = std2::slice_from_raw_parts(text + 1, 2);
+static_assert((*kept)~length == 3 && kept[1] == '2' && part[0] == '5');
+static_assert(sum(kept) == 6 && sum(part) == 11);
+struct holder { const [char; dyn]^/static s; int tag; };
+constexpr holder held{^const digits, 7};
+static_assert(sum(held.s) == 6 && held.tag == 7);
+void locals() {
+  [char; 2] local{'1', '2'};
+  constexpr const [char; dyn]^ bad = ^const local; // expected-error {{must be initialized by a constant expression}} expected-note {{pointer to subobject of 'local' is not a constant expression}}
+  // expected-note@-2 {{declared here}}
+}
