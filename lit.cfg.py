@@ -218,6 +218,12 @@ config.substitutions.append(
     ("%migrate_tool", shlex.quote(sys.executable) + " " + os.path.join(
         repo_root, "llvm-project", "clang", "utils", "safecxx-migrate",
         "safecxx_migrate.py")))
+# The script in the fork that lists a code base's unsafe regions for review
+# (%audit_tool).
+config.substitutions.append(
+    ("%audit_tool", shlex.quote(sys.executable) + " " + os.path.join(
+        repo_root, "llvm-project", "clang", "utils", "safecxx-unsafe-audit",
+        "safecxx_unsafe_audit.py")))
 # Feature pyyaml: the Python module the script needs to run clang-tidy
 # processes side by side.
 try:
