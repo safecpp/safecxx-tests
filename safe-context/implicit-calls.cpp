@@ -88,7 +88,7 @@ void range_over_legacy(LegacyRange r) safe {
 
 template <bool B> int discarded(int *p) safe {
   if constexpr (B)
-    return *p; // expected-error {{dereferencing a pointer is unsafe in a safe context}}
+    return *p; // expected-error {{dereferencing a pointer is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
   else
     return 0;
 }

@@ -13,6 +13,8 @@
 // RUN: FileCheck %s --check-prefix=TURN < %t/turn.txt
 // RUN: FileCheck %s --check-prefix=JOBS < %t/jobs.txt
 // RUN: FileCheck %s --check-prefix=HEADER < %t/jobs/shared.h
+// RUN: FileCheck %s --check-prefix=LOOP < %t/jobs/a.cpp
+// RUN: %safecxx -std=c++20 -fsyntax-only %t/jobs/a.cpp
 // RUN: %safecxx -std=c++20 -fsyntax-only %t/jobs/b.cpp
 
 // In turn, b.cpp sees the header as a.cpp left it. The second pass runs one
@@ -24,14 +26,11 @@
 // JOBS: 1. parameters to borrows, pass 1: {{[1-9][0-9]*}} fixes applied (2 files run)
 // JOBS: 2. mark functions safe: {{[1-9][0-9]*}} fixes applied (2 files run)
 
-// What no fix covers is counted: 'p[i]' in a.cpp, an argument in a loop body
-// without braces.
-// TURN: left for a person: 1 errors in 1 files
-// TURN-NEXT: 1 pointer arithmetic is unsafe in a safe context
-// TURN: 1 a.cpp
-// JOBS: left for a person: 1 errors in 1 files
-// JOBS-NEXT: 1 pointer arithmetic is unsafe in a safe context
-// JOBS: 1 a.cpp
+// TURN: every file compiles
+// JOBS: every file compiles
+
+// A statement that is a loop body without braces gets its unsafe-block.
+// LOOP: unsafe { mut t.add(p[i]); }
 
 // HEADER: void add(const int^ x) safe { sum += *x; }
 // HEADER: inline int twice(const int^ x) safe { return *x + *x; }

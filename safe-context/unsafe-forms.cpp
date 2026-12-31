@@ -13,13 +13,13 @@ struct Foo {
 };
 
 struct Bar {
-  Bar() safe : b(legacy()) { }   // expected-error-re {{{{.*}}unsafe{{.*}}}}
+  Bar() safe : b(legacy()) { }   // expected-error-re {{{{.*}}unsafe{{.*}}}} expected-note {{put 'unsafe' before the mem-initializer}}
   bool b;
 };
 
 void conditions() safe {
   if (unsafe legacy()) { }
-  if (legacy()) { }              // expected-error-re {{{{.*}}unsafe{{.*}}}}
+  if (legacy()) { }              // expected-error-re {{{{.*}}unsafe{{.*}}}} expected-note {{put 'unsafe' before the condition}}
   while (unsafe legacy()) { }
 }
 

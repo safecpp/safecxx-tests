@@ -23,7 +23,7 @@ int allowed(int x, double d, unsigned u) safe {
 int not_allowed(unsigned u) safe {
   int z = __builtin_clz(u); // expected-error {{calling '__builtin_clz', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
   if (u == 7)
-    __builtin_unreachable(); // expected-error {{calling '__builtin_unreachable', which is not 'safe', is unsafe in a safe context}}
+    __builtin_unreachable(); // expected-error {{calling '__builtin_unreachable', which is not 'safe', is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
   unsafe { z += __builtin_clz(u); }
   return z;
 }

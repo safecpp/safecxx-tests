@@ -51,7 +51,7 @@ int legacy(bool b) {
 
 template<class T>
 T in_template(T x) safe {
-  if (x == T()) throw x; // expected-error {{throwing an exception is unsafe in a safe context}}
+  if (x == T()) throw x; // expected-error {{throwing an exception is unsafe in a safe context}} expected-note {{wrap the statement in an 'unsafe' block}}
   return x;
 }
 int use_template() safe { return in_template(1); } // expected-note {{in instantiation of function template specialization 'in_template<int>' requested here}}

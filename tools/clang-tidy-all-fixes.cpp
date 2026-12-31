@@ -23,15 +23,11 @@
 // so that a pattern can't match its own comment.
 // RUN: sed '/^ *\/\/ /d' %t/input.cpp > %t/fixed.cpp
 // RUN: FileCheck %s --check-prefix=FIXED --input-file=%t/fixed.cpp
-// What is left needs a fix-it the compiler doesn't have yet: 'unsafe' before
-// a mem-initializer.
-// RUN: not %safecxx -std=c++20 -fsyntax-only %t/fixed.cpp 2>&1 | FileCheck %s --check-prefix=LEFT
+// Nothing is left for a person: the fixed file compiles.
+// RUN: %safecxx -std=c++20 -fsyntax-only %t/fixed.cpp
 
 // NOCONFLICT-NOT: conflict
 // STABLE-NOT: applied
-// LEFT: fixed.cpp:[[#]]:30: error: using a legacy reference is unsafe in a safe context
-// LEFT-NOT: error:
-// LEFT: 1 error generated.
 
 #feature on safety
 
@@ -48,7 +44,7 @@ struct Counter {
 struct Big {
   int v = 0;
   Big() = default;
-  // FIXED: {{^}}  Big(const Big& o) safe : v(o.v) {}
+  // FIXED: {{^}}  Big(const Big& o) safe : unsafe v(o.v) {}
   Big(const Big& o) : v(o.v) {}
 };
 
