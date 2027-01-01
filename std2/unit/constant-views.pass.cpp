@@ -114,8 +114,78 @@ constexpr void over_slices() safe {
   CHECK_EQ(total, 54321);
   CHECK_EQ(std2::count(views::filter(std2::slice_iterator<const int>(s),
                                      [](const int^ const^ x) safe { return **x > 2; })), 3u);
+  // sum and product take the numbers through borrows of them too.
+  CHECK_EQ(std2::sum(std2::slice_iterator<const int>(s)), 15);
+  CHECK_EQ(std2::product(std2::slice_iterator<const int>(s)), 120);
+  CHECK_EQ(std2::checked_sum(std2::slice_iterator<const int>(s)).unwrap_or(0), 15);
+  {
+    [int; dyn]^ m = ^a;
+    CHECK_EQ(std2::sum(std2::slice_iterator<int>(m)), 15);
+  }
+  CHECK_EQ(digits(views::concat(views::single(1), views::single(2), views::single(3),
+                                views::single(4))), 1234);
 }
 
+// How many items an iterator gives through a shared borrow of it and then
+// through a mutable one, which each start from a copy.
+template<class I>
+constexpr std::size_t counted_twice(I it) safe {
+  std::size_t n = 0;
+  for (auto x : ^const it) ++n;
+  for (auto x : ^it) ++n;
+  return n;
+}
+
+constexpr void borrowed() safe {
+  CHECK_EQ(counted_twice(views::iota(0, 3)), 6u);
+  CHECK_EQ(counted_twice(views::take(views::iota(5), 2)), 4u);
+  CHECK_EQ(counted_twice(views::repeat(1, 4)), 8u);
+  CHECK_EQ(counted_twice(views::single(1)), 2u);
+  CHECK_EQ(counted_twice(views::concat(views::iota(0, 2), views::iota(5, 6))), 6u);
+  CHECK_EQ(counted_twice(views::drop(views::iota(0, 5), 2)), 6u);
+  CHECK_EQ(counted_twice(views::drop_while(views::iota(0, 5), small)), 4u);
+  CHECK_EQ(counted_twice(views::take_while(views::iota(0, 5), small)), 6u);
+  CHECK_EQ(counted_twice(views::filter(views::iota(0, 6), even)), 6u);
+  CHECK_EQ(counted_twice(views::transform(views::iota(0, 3), twice)), 6u);
+  CHECK_EQ(counted_twice(views::enumerate(views::iota(0, 3))), 6u);
+  CHECK_EQ(counted_twice(views::reverse(views::iota(0, 3))), 6u);
+  CHECK_EQ(counted_twice(views::stride(views::iota(0, 7), 3)), 6u);
+  CHECK_EQ(counted_twice(views::zip(views::iota(0, 3), views::iota(9))), 6u);
+  CHECK_EQ(counted_twice(views::zip(views::iota(0, 2), views::iota(9), views::repeat(1))), 4u);
+  CHECK_EQ(counted_twice(views::scan(views::iota(0, 3), 0,
+                                     [](int^ t, int x) safe -> std2::optional<int> {
+                                       *t += x;
+                                       return .some(*t);
+                                     })), 6u);
+  CHECK_EQ(counted_twice(views::peekable(views::iota(0, 3))), 6u);
+  CHECK_EQ(counted_twice(views::join(views::transform(views::iota(1, 4), [](int x) safe {
+             return views::iota(0, x);
+           }))), 12u);
+}
+
+constexpr void from_the_back() safe {
+  CHECK_EQ(digits(views::reverse(views::transform(views::iota(1, 4), twice))), 642);
+  CHECK_EQ(digits(views::reverse(views::filter(views::iota(1, 7), even))), 642);
+  CHECK_EQ(digits(views::reverse(views::reverse(views::iota(1, 4)))), 123);
+  CHECK_EQ(digits(views::reverse(views::single(7))), 7);
+}
+
+constexpr void nested() safe {
+  // 0; 0 1; 0 1 2.
+  CHECK_EQ(digits(views::join(views::transform(views::iota(1, 4), [](int x) safe {
+             return views::iota(0, x);
+           }))), 1012);
+  CHECK_EQ(digits(views::flat_map(views::iota(1, 4), [](int x) safe {
+             return views::repeat(x, static_cast<std::size_t>(x));
+           })), 122333);
+  int total = 0;
+  for (int x : views::peekable(views::iota(1, 4))) total = total * 10 + x;
+  CHECK_EQ(total, 123);
+}
+
+ALSO_CONSTANT(borrowed);
+ALSO_CONSTANT(from_the_back);
+ALSO_CONSTANT(nested);
 ALSO_CONSTANT(sources);
 ALSO_CONSTANT(adaptors);
 ALSO_CONSTANT(pairs);
@@ -124,6 +194,9 @@ ALSO_CONSTANT(consuming);
 ALSO_CONSTANT(over_slices);
 
 int main() safe {
+  borrowed();
+  from_the_back();
+  nested();
   sources();
   adaptors();
   pairs();

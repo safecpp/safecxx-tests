@@ -1,7 +1,7 @@
 // The algorithms on slices, over arrays, so that every check runs in a
 // constant expression as well as in the program: ordering, searching,
-// sorted searches, comparing, copying, rearranging, and the pieces of a
-// slice. The other algorithm tests hold their data in a vector, which a
+// sorted searches, comparing, copying, rearranging, the pieces of a slice,
+// and the iterators over arrays, slices and text. The other algorithm tests hold their data in a vector, which a
 // constant expression can't make.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -O1 %s -lstdc++ -o %t
@@ -217,6 +217,128 @@ constexpr void pieces_in_turn() safe {
   CHECK_EQ(count, 2);
 }
 
+constexpr void iterating() safe {
+  [int; 4] a{1, 2, 3, 4};
+  int total = 0;
+  // An array through a shared borrow and through a mutable one. By value
+  // it is moved into an iterator that a constant expression can't hold.
+  for (const int^ x : ^const a) total = total * 10 + *x;
+  CHECK_EQ(total, 1234);
+  for (int^ x : ^a) *x += 1;
+  CHECK_EQ(a[0] * 10 + a[3], 25);
+  // A slice, the same two ways.
+  {
+    const [int; dyn]^ s = ^const a;
+    total = 0;
+    for (const int^ x : s) total += *x;
+    CHECK_EQ(total, 14);
+  }
+  {
+    [int; dyn]^ m = ^a;
+    for (int^ x : m) *x -= 1;
+  }
+  CHECK_EQ(a[0] * 10 + a[3], 14);
+  // A slice_iterator: some elements, then the rest in one piece.
+  const [int; dyn]^ s = ^const a;
+  std2::slice_iterator<const int> it(s);
+  CHECK_EQ(*mut it.next().or_panic(), 1);
+  std2::slice_iterator<const int> rest = mut it.take_rest();
+  CHECK(mut it.next().is_none());
+  total = 0;
+  for (const int^ x : ^const rest) total = total * 10 + *x;
+  CHECK_EQ(total, 234);
+  total = 0;
+  for (const int^ x : ^rest) total += *x;
+  CHECK_EQ(total, 9);
+}
+
+constexpr void pieces_from_the_back() safe {
+  [int; 5] a{1, 2, 3, 4, 5};
+  const [int; dyn]^ s = ^const a;
+  int total = 0;
+  for (const [int; dyn]^ chunk : std2::views::reverse(std2::chunks(s, 2)))
+    total = total * 100 + digits(chunk);
+  CHECK_EQ(total, 53412);
+  total = 0;
+  for (const [int; dyn]^ window : std2::views::reverse(std2::windows(s, 4)))
+    total = total * 10000 + digits(window);
+  CHECK_EQ(total, 23451234);
+  // The chunks not yet given, in an iterator of their own.
+  auto chunks = std2::chunks(s, 2);
+  CHECK_EQ(digits(mut chunks.next().or_panic()), 12);
+  auto rest = mut chunks.take_rest();
+  CHECK(mut chunks.next().is_none());
+  total = 0;
+  for (const [int; dyn]^ chunk : rel rest) total = total * 100 + digits(chunk);
+  CHECK_EQ(total, 3405);
+  // The iterators through a borrow of them.
+  auto again = std2::chunks(s, 2);
+  std::size_t count = 0;
+  for (const [int; dyn]^ chunk : ^const again) count += (*chunk)~length;
+  for (const [int; dyn]^ chunk : ^again) count += (*chunk)~length;
+  CHECK_EQ(count, 10u);
+  auto windows = std2::windows(s, 2);
+  count = 0;
+  for (const [int; dyn]^ window : ^const windows) count += (*window)~length;
+  for (const [int; dyn]^ window : ^windows) count += (*window)~length;
+  CHECK_EQ(count, 16u);
+}
+
+constexpr void partial_orders_by() safe {
+  [int; 6] a{6, 2, 5, 1, 4, 3};
+  {
+    [int; dyn]^ s = ^a;
+    CHECK(std2::try_partial_sort(s, 2, descending));
+    CHECK_EQ(s[0] * 10 + s[1], 65);
+    CHECK(!std2::try_partial_sort(s, 7, descending));
+    CHECK(std2::try_nth_element(s, 5, descending));
+    CHECK_EQ(s[5], 1);
+    CHECK(!std2::try_nth_element(s, 6, descending));
+  }
+}
+
+constexpr void text_pieces() safe {
+  std2::string_view text = "ab cd\nef";
+  std::size_t count = 0;
+  for (char32_t c : text.chars()) count += c == U'\n' ? 100 : 1;
+  CHECK_EQ(count, 107u);
+  count = 0;
+  for (std2::string_view word : text.split_whitespace()) count = count * 10 + word.size();
+  CHECK_EQ(count, 222u);
+  count = 0;
+  for (std2::string_view line : text.lines()) count = count * 10 + line.size();
+  CHECK_EQ(count, 52u);
+  count = 0;
+  for (std2::string_view part : text.split(" ")) count = count * 10 + part.size();
+  CHECK_EQ(count, 25u);
+  // The same iterators through a borrow of them.
+  auto chars = text.chars();
+  auto words = text.split_whitespace();
+  auto lines = text.lines();
+  auto parts = text.split(" ");
+  count = 0;
+  for (char32_t c : ^const chars) ++count;
+  for (char32_t c : ^chars) ++count;
+  for (std2::string_view w : ^const words) ++count;
+  for (std2::string_view w : ^words) ++count;
+  for (std2::string_view l : ^const lines) ++count;
+  for (std2::string_view l : ^lines) ++count;
+  for (std2::string_view p : ^const parts) ++count;
+  for (std2::string_view p : ^parts) ++count;
+  CHECK_EQ(count, 16u + 6u + 4u + 4u);
+  // Text from code units, checked.
+  [char; 2] good{'o', 'k'};
+  [char; 2] bad{'o', static_cast<char>(0xff)};
+  const [char; dyn]^ good_units = ^const good;
+  const [char; dyn]^ bad_units = ^const bad;
+  CHECK(std2::checked_string_view(good_units).is_some());
+  CHECK(std2::checked_string_view(bad_units).is_none());
+}
+
+ALSO_CONSTANT(iterating);
+ALSO_CONSTANT(pieces_from_the_back);
+ALSO_CONSTANT(partial_orders_by);
+ALSO_CONSTANT(text_pieces);
 ALSO_CONSTANT(ordering);
 ALSO_CONSTANT(partial_orders);
 ALSO_CONSTANT(searching);
@@ -228,6 +350,10 @@ ALSO_CONSTANT(pieces);
 ALSO_CONSTANT(pieces_in_turn);
 
 int main() safe {
+  iterating();
+  pieces_from_the_back();
+  partial_orders_by();
+  text_pieces();
   ordering();
   partial_orders();
   searching();
