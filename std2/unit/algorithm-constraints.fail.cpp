@@ -38,7 +38,7 @@ void numeric_types() safe {
   auto c = std2::wrapping_mul(1.0f, 2.0f); // expected-error {{no matching function for call to 'wrapping_mul'}}
   int d = std2::popcount(-1); // expected-error {{no matching function for call to 'popcount'}}
   int e = std2::countl_zero(5); // expected-error {{no matching function for call to 'countl_zero'}}
-  auto f = std2::rotl(1, 1); // expected-error {{no matching function for call to 'rotl'}}
+  auto f = std2::rotl(1.0, 1); // expected-error {{no matching function for call to 'rotl'}}
   auto g = std2::byteswap(1L); // expected-error {{no matching function for call to 'byteswap'}}
   auto h = std2::gcd(1.0, 2.0); // expected-error {{no matching function for call to 'gcd'}}
   auto i = std2::checked_add(1, 2L); // expected-error {{no matching function for call to 'checked_add'}}

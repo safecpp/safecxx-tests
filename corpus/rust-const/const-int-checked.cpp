@@ -1,6 +1,7 @@
-// Arithmetic that reports overflow, in constants. Rust's overflowing_add
-// gives the wrapped value and a flag; std2's checked_add gives the value or
-// none, so each case is the flag, and the value where there is one.
+// Arithmetic that reports overflow as an optional, in constants: the cases
+// of Rust's overflowing_add test with std2's checked forms, which give the
+// value or none. const-int-overflowing.cpp has them with the overflowing
+// forms.
 //
 // Translated from rust-lang/rust tests/ui/consts/const-int-overflowing-rpass.rs
 // (MIT/Apache-2.0, see THIRD_PARTY.md). Each Rust

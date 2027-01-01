@@ -289,7 +289,86 @@ void call_from_ne_bytes() safe {
 }
 // end
 
+// example: overflowing_add
+void call_overflowing_add() safe {
+  uint8_t a = 250;
+  uint8_t b = 10;
+  (uint8_t, bool) sum = overflowing_add(a, b);
+  assert(sum.0 == 4);  // 260 - 256
+  assert(sum.1);       // it didn't fit
+}
+
+// example: overflowing_sub
+void call_overflowing_sub() safe {
+  assert(overflowing_sub(5u, 2u) == (3u, false));
+  assert(overflowing_sub(0u, 1u).1);
+}
+
+// example: overflowing_mul
+void call_overflowing_mul() safe {
+  assert(overflowing_mul(1000000000u, 10u) == (1410065408u, true));
+}
+
+// example: overflowing_neg
+void call_overflowing_neg() safe {
+  int lowest = std::numeric_limits<int>::min();
+  assert(overflowing_neg(5) == (-5, false));
+  assert(overflowing_neg(lowest) == (lowest, true));
+}
+
+// example: overflowing_abs
+void call_overflowing_abs() safe {
+  int lowest = std::numeric_limits<int>::min();
+  assert(overflowing_abs(-10) == (10, false));
+  assert(overflowing_abs(lowest) == (lowest, true));
+}
+
+// example: pow
+void call_pow() safe {
+  assert(pow(2, 10) == 1024);
+  assert(pow(-3, 3) == -27);
+  assert(pow(7, 0) == 1);
+}
+
+// example: checked_pow
+void call_checked_pow() safe {
+  uint8_t three = 3;
+  assert(checked_pow(three, 5).or_panic() == 243);
+  assert(checked_pow(three, 6).is_none());  // 729
+}
+
+// example: wrapping_pow
+void call_wrapping_pow() safe {
+  uint8_t three = 3;
+  assert(wrapping_pow(three, 6) == 217);  // 729 - 2 * 256
+}
+
+// example: saturating_pow
+void call_saturating_pow() safe {
+  int highest = std::numeric_limits<int>::max();
+  int lowest = std::numeric_limits<int>::min();
+  assert(saturating_pow(10, 20) == highest);
+  assert(saturating_pow(-10, 21) == lowest);
+}
+
+// example: overflowing_pow
+void call_overflowing_pow() safe {
+  uint8_t three = 3;
+  (uint8_t, bool) power = overflowing_pow(three, 6);
+  assert(power.0 == 217);
+  assert(power.1);
+}
+
+// example: signum
+void call_signum() safe {
+  assert(signum(42) == 1);
+  assert(signum(0) == 0);
+  assert(signum(-42) == -1);
+}
+
 int main() {
+  call_overflowing_add(); call_overflowing_sub(); call_overflowing_mul(); call_overflowing_neg(); call_overflowing_abs(); call_pow();
+  call_checked_pow(); call_wrapping_pow(); call_saturating_pow(); call_overflowing_pow(); call_signum();
   call_checked_add(); call_checked_sub(); call_checked_mul(); call_checked_div();
   call_checked_rem(); call_checked_neg(); call_wrapping_add();
   call_wrapping_sub(); call_wrapping_mul(); call_wrapping_neg();

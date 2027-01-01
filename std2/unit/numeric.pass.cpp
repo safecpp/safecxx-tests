@@ -1,7 +1,8 @@
-// std2 numerics: checked, wrapping and saturating add / sub / mul; gcd;
-// midpoint; and the bit operations popcount, countl_zero, countr_zero, rotl,
-// rotr and byteswap. Checked at the edges of 8-, 32- and 64-bit types, and
-// for every pair of 8-bit values against wider arithmetic.
+// std2 numerics: checked, wrapping, saturating and overflowing add / sub /
+// mul; pow in each of those forms; signum; gcd; midpoint; and the bit
+// operations popcount, countl_zero, countr_zero, rotl, rotr and byteswap.
+// Checked at the edges of 8-, 32- and 64-bit types, and for every pair of
+// 8-bit values against wider arithmetic.
 // REQUIRES: safecxx, asan
 // RUN: %safecxx -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined %s -lstdc++ -o %t
 // RUN: %t
@@ -230,6 +231,111 @@ constexpr void byteswap() safe {
   CHECK_EQ(std2::byteswap(std2::byteswap(0xcafef00du)), 0xcafef00du);
 }
 
+constexpr void signed_rotations() safe {
+  // A signed value is rotated as its bits.
+  CHECK_EQ(std2::rotl(1, 31), INT_LOW);
+  CHECK_EQ(std2::rotr(INT_LOW, 31), 1);
+  CHECK_EQ(std2::rotl(-1, 7), -1);
+  CHECK_EQ(std2::rotl((std::int8_t)0x21, 0), (std::int8_t)0x21);
+  CHECK_EQ(std2::rotl((std::int8_t)0x41, 1), (std::int8_t)-126);   // 0x82
+  CHECK_EQ(std2::rotr((std::int8_t)1, 1), (std::int8_t)-128);
+  CHECK_EQ(std2::rotl((std::int16_t)0, 124), (std::int16_t)0);
+  CHECK_EQ(std2::rotl(0x21, 128), 0x21);
+  for (int count = -70; count <= 70; ++count)
+    CHECK_EQ(std2::rotr(std2::rotl(-559038737, count), count), -559038737);
+}
+
+constexpr void overflowing() safe {
+  CHECK(std2::overflowing_add(5u, 2u) == (7u, false));
+  CHECK(std2::overflowing_add(4294967295u, 1u) == (0u, true));
+  CHECK(std2::overflowing_add(INT_HIGH, 1) == (INT_LOW, true));
+  CHECK(std2::overflowing_add(INT_LOW, -1) == (INT_HIGH, true));
+  CHECK(std2::overflowing_sub(5u, 2u) == (3u, false));
+  CHECK(std2::overflowing_sub(0u, 1u) == (4294967295u, true));
+  CHECK(std2::overflowing_sub(INT_LOW, 1) == (INT_HIGH, true));
+  CHECK(std2::overflowing_mul(5u, 2u) == (10u, false));
+  CHECK(std2::overflowing_mul(1000000000u, 10u) == (1410065408u, true));
+  CHECK(std2::overflowing_mul(INT_LOW, -1) == (INT_LOW, true));
+  CHECK(std2::overflowing_neg(0u) == (0u, false));
+  CHECK(std2::overflowing_neg(4294967295u) == (1u, true));
+  CHECK(std2::overflowing_neg(5) == (-5, false));
+  CHECK(std2::overflowing_neg(INT_LOW) == (INT_LOW, true));
+  CHECK(std2::overflowing_abs(10) == (10, false));
+  CHECK(std2::overflowing_abs(-10) == (10, false));
+  CHECK(std2::overflowing_abs(INT_LOW) == (INT_LOW, true));
+  CHECK(std2::overflowing_abs(7u) == (7u, false));
+  CHECK(std2::overflowing_add(LONG_HIGH, std::int64_t(1)) == (LONG_LOW, true));
+}
+
+constexpr void powers() safe {
+  CHECK_EQ(std2::pow((std::uint8_t)3, 5), (std::uint8_t)243);
+  CHECK_EQ(std2::pow(2, 30), 1073741824);
+  CHECK_EQ(std2::pow(-2, 31), INT_LOW);          // the lowest value fits
+  CHECK_EQ(std2::pow(-3, 3), -27);
+  CHECK_EQ(std2::pow(0, 0), 1);
+  CHECK_EQ(std2::pow(7, 0), 1);
+  CHECK_EQ(std2::pow(0, 9), 0);
+  CHECK_EQ(std2::pow(1, 4000000000u), 1);
+  CHECK_EQ(std2::pow(-1, 4000000001u), -1);
+  CHECK_EQ(std2::pow(std::uint64_t(2), 63), std::uint64_t(1) << 63);
+
+  CHECK_EQ(std2::checked_pow((std::uint8_t)3, 5).or_panic(), (std::uint8_t)243);
+  CHECK(none(std2::checked_pow((std::uint8_t)3, 6)));
+  CHECK(none(std2::checked_pow(2, 31)));
+  CHECK_EQ(std2::checked_pow(-2, 31).or_panic(), INT_LOW);
+  CHECK(none(std2::checked_pow(-2, 32)));
+  CHECK(none(std2::checked_pow(std::uint64_t(2), 64)));
+  // A square that overflows but is never a factor of the result.
+  CHECK_EQ(std2::checked_pow(46341, 1).or_panic(), 46341);
+  CHECK_EQ(std2::checked_pow(65536u, 1).or_panic(), 65536u);
+  CHECK(none(std2::checked_pow(65536u, 2)));
+  CHECK_EQ(std2::checked_pow(65535u, 2).or_panic(), 4294836225u);
+
+  CHECK_EQ(std2::wrapping_pow((std::uint8_t)3, 6), (std::uint8_t)217);
+  CHECK_EQ(std2::wrapping_pow(2u, 32), 0u);
+  CHECK_EQ(std2::wrapping_pow(2, 31), INT_LOW);
+  CHECK(std2::overflowing_pow((std::uint8_t)3, 6) == ((std::uint8_t)217, true));
+  CHECK(std2::overflowing_pow((std::uint8_t)3, 5) == ((std::uint8_t)243, false));
+  CHECK(std2::overflowing_pow(2, 31) == (INT_LOW, true));
+  CHECK(std2::overflowing_pow(-2, 31) == (INT_LOW, false));
+
+  CHECK_EQ(std2::saturating_pow((std::uint8_t)3, 6), (std::uint8_t)255);
+  CHECK_EQ(std2::saturating_pow((std::uint8_t)3, 5), (std::uint8_t)243);
+  CHECK_EQ(std2::saturating_pow(10, 20), INT_HIGH);
+  CHECK_EQ(std2::saturating_pow(-10, 20), INT_HIGH);
+  CHECK_EQ(std2::saturating_pow(-10, 21), INT_LOW);
+
+  // Every 8-bit base and small exponent against repeated multiplication.
+  for (int base = -128; base <= 127; ++base) {
+    int exact = 1;
+    for (unsigned exp = 0; exp <= 9; ++exp) {
+      bool fits = exact >= -128 && exact <= 127;
+      std2::optional<std::int8_t> got = std2::checked_pow((std::int8_t)base, exp);
+      CHECK(got.is_some() == fits);
+      if (fits) CHECK_EQ(got.or_panic(), (std::int8_t)exact);
+      CHECK_EQ(std2::wrapping_pow((std::int8_t)base, exp), (std::int8_t)exact);
+      CHECK_EQ(std2::saturating_pow((std::int8_t)base, exp),
+               (std::int8_t)(fits ? exact : exact < 0 ? -128 : 127));
+      // Past the range of an 8-bit result the exact value is only tracked
+      // while it stays well inside int.
+      if (exact > 100000 || exact < -100000) break;
+      exact *= base;
+    }
+  }
+}
+
+constexpr void signs() safe {
+  CHECK_EQ(std2::signum(10), 1);
+  CHECK_EQ(std2::signum(0), 0);
+  CHECK_EQ(std2::signum(-42), -1);
+  CHECK_EQ(std2::signum(INT_LOW), -1);
+  CHECK_EQ(std2::signum(INT_HIGH), 1);
+  CHECK_EQ(std2::signum(0u), 0u);
+  CHECK_EQ(std2::signum(7u), 1u);
+  CHECK_EQ(std2::signum((std::int8_t)-128), (std::int8_t)-1);
+  CHECK_EQ(std2::signum(LONG_LOW), std::int64_t(-1));
+}
+
 // The same checks in constant expressions, for the tests that can run in one.
 ALSO_CONSTANT(checked);
 ALSO_CONSTANT(wrapping);
@@ -239,6 +345,10 @@ ALSO_CONSTANT(midpoint);
 ALSO_CONSTANT(bits);
 ALSO_CONSTANT(rotations);
 ALSO_CONSTANT(byteswap);
+ALSO_CONSTANT(signed_rotations);
+ALSO_CONSTANT(overflowing);
+ALSO_CONSTANT(powers);
+ALSO_CONSTANT(signs);
 
 int main() safe {
   checked();
@@ -250,5 +360,9 @@ int main() safe {
   bits();
   rotations();
   byteswap();
+  signed_rotations();
+  overflowing();
+  powers();
+  signs();
   return 0;
 }
