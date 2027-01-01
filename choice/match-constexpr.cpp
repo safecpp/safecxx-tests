@@ -66,6 +66,18 @@ constexpr int statement(int n) safe {
 }
 static_assert(statement(0) == 1 && statement(9) == 2);
 
+// The concise form, which is whether the operand matches: both answers, and
+// with a guard.
+constexpr bool is_circle(const shape^ s) safe { return match(*s; .circle(r)); }
+constexpr bool big_circle(const shape^ s) safe { return match(*s; .circle(r) if r > 5); }
+constexpr int concise() safe {
+  shape c = .circle(9), small = .circle(2), r = .rect(1, 2);
+  return (is_circle(c) ? 1 : 0) + (is_circle(r) ? 10 : 0) +
+         (big_circle(c) ? 100 : 0) + (big_circle(small) ? 1000 : 0) +
+         (big_circle(r) ? 10000 : 0);
+}
+static_assert(concise() == 101);
+
 // An arm that can't be evaluated is reported where it is.
 int at_run_time(int); // expected-note {{declared here}}
 constexpr int not_constant(int n) {
@@ -84,7 +96,8 @@ int main(int argc, char**) {
             guard(z) == 10 && guard(3 + z) == 20 && guard(500 + z) == 30 &&
             show(quarter(8 + z)) == 2 && show(quarter(6 + z)) == -3 &&
             show(quarter(7 + z)) == -7 && loop() == 13 && block(z) == 10 &&
-            block(20 + z) == -1 && modes() == 15 && statement(z) == 1;
+            block(20 + z) == -1 && modes() == 15 && statement(z) == 1 &&
+            concise() == 101;
   return ok ? 0 : 1;
 }
 #endif

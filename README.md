@@ -97,9 +97,15 @@ Each is given as `--param name=value`.
 | `check` | `behaviour` compares where errors are reported and ignores their wording |
 | `apps`, `safe_cpp`, `circle` | Other projects' files; see [THIRD_PARTY.md](THIRD_PARTY.md) |
 
-The scripts in `tools/` whose names end in `.sh`, and `tools/cross-check.py`,
-are the compiler developers' own. They expect the compiler's sources and
-build beside this directory and are of no use without them.
+## Reproducing our checks
+
+The suite is one part of how the compiler is checked. The rest is scripts,
+all in `tools/`: comparisons with rustc and Polonius, fuzzing of std2 and of
+the parser, the checks of constant evaluation (coverage, generated tables,
+mutations), the other build modes and the ported libraries.
+[tools/README.md](tools/README.md) says what each one does, what it needs
+and the command to run it. Some need only this repository and a compiler;
+the ones that rebuild the compiler need its sources beside this directory.
 
 ## In CI
 

@@ -209,9 +209,9 @@ if safecxx:
     elif check != "wording":
         lit_config.fatal("check must be wording or behaviour, not %s" % check)
     # --param constexpr_trace=FILE has every compile add to FILE the functions
-    # that constant expressions evaluated (-fsafecxx-constexpr-trace). The
-    # fork's clang/utils/safecxx-std2-constexpr/constexpr_coverage.py compares
-    # the file with std2's constexpr functions.
+    # that constant expressions evaluated (-fsafecxx-constexpr-trace).
+    # tools/constexpr-coverage.py compares the file with std2's constexpr
+    # functions.
     trace = lit_config.params.get("constexpr_trace")
     if trace:
         compiler = dict(config.substitutions)["%safecxx"]

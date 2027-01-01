@@ -27,6 +27,14 @@ static_assert(from_pointer(text, 4) == 22);
 static_assert(from_pointer(text + 1, 2) == 11);
 static_assert(from_pointer(text + 4, 0) == 0);
 static_assert(from_pointer(nullptr, 0) == 0);
+// All five elements of the array, with its terminating null, and no more.
+constexpr std::size_t counted(const char* p, std::size_t n) {
+  return (*std2::slice_from_raw_parts(p, n))~length;
+}
+static_assert(counted(text, 5) == 5);
+constexpr std::size_t one_too_many = counted(text, 6); // expected-error {{must be initialized by a constant expression}} expected-note {{in call to 'counted(&text[0], 6)'}} \
+                                                       // expected-note@*:* {{cannot refer to element 6 of array of 5 elements in a constant expression}} \
+                                                       // expected-note@-3 {{in call to 'slice_from_raw_parts<char>(&text[0], 6)'}}
 
 // A local, a copy of the borrow, and a call that passes it on.
 constexpr int twice(const [char; dyn]^ s) safe {

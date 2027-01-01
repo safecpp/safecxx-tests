@@ -146,6 +146,14 @@ constexpr void other_characters() safe {
   CHECK(u"h\u00e9"sv2 == u16);
   CHECK(U"h\u00e9"sv2 == u32);
   CHECK(L"ab"sv2 == w);
+  // Views that differ in one unit, which the wider types compare a unit at
+  // a time in a constant expression.
+  CHECK(!(u"ab"sv2 == u"ac"sv2));
+  CHECK(!(U"ab"sv2 == U"bb"sv2));
+  CHECK(!(L"ab"sv2 == L"ac"sv2));
+  CHECK(!(u8"ab"sv2 == u8"ac"sv2));
+  CHECK(u"ab"sv2 != u"ac"sv2);
+  CHECK(!(u"ab"sv2 == u"abc"sv2));
 }
 
 constexpr void pairs() safe {
