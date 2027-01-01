@@ -339,6 +339,10 @@ if os.access(polonius_check, os.X_OK):
 config.substitutions.append(
     ("%borrow_diff", shlex.quote(sys.executable) + " " + os.path.join(
         config.test_source_root, "tools", "borrow-diff.py")))
+# The differential test of constant evaluation against rustc (%const_diff).
+config.substitutions.append(
+    ("%const_diff", shlex.quote(sys.executable) + " " + os.path.join(
+        config.test_source_root, "tools", "const-diff.py")))
 rustc = shutil.which("rustc", path=config.environment.get("PATH"))
 if rustc:
     config.available_features.add("rustc")

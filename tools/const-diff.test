@@ -1,0 +1,12 @@
+# The differential test of constant evaluation against rustc, on a fixed
+# range of seeds: each generated program gives the same constant in Rust and
+# in Safe C++, or is refused by both, and the compiled C++ function gives the
+# same number when it runs. A failure leaves the programs the two disagree
+# on, with both compilers' messages, under the output directory this prints.
+#
+# A wider run, with other seeds, is a direct call of the script:
+#   test/tools/const-diff.py --clang <clang> --count 3000 --seed <n>
+#
+# REQUIRES: safecxx, rustc
+# RUN: rm -rf %t
+# RUN: %const_diff --clang %safecxx --rustc %rustc --out %t --count 80 --seed 1 --jobs 4

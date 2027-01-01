@@ -1,8 +1,8 @@
 // The members of optional, expected, string_view and pair that the other
 // tests leave out of constant expressions: the ones that take a callable,
 // the ones that give a borrow of the value, the ones that change an optional
-// in place, the comparisons of string_view and pair, and text in the other
-// character types. Every check runs in a constant expression as well as in
+// in place, the comparisons of string_view and pair, text in the other
+// character types, bytes of numbers, dates and points of the clock. Every check runs in a constant expression as well as in
 // the program.
 // REQUIRES: safecxx
 // RUN: %safecxx -std=c++20 -O1 -Wno-deprecated-declarations %s -lstdc++ -o %t
@@ -173,6 +173,69 @@ constexpr void dropping() safe {
   std2::forget(some(5));
 }
 
+constexpr void numbers_and_bytes() safe {
+  CHECK(std2::abs(-5) == 5);
+  CHECK(std2::abs(5) == 5);
+  CHECK(std2::abs(-2.5) == 2.5);
+  [unsigned char; 4] le = std2::to_le_bytes(0x01020304);
+  CHECK(le[0] == 4 && le[3] == 1);
+  CHECK(std2::from_le_bytes<int>(le) == 0x01020304);
+  [unsigned char; 4] be{1, 2, 3, 4};
+  CHECK(std2::from_be_bytes<int>(be) == 0x01020304);
+  // The machine's own order is one of the two.
+  int native = std2::from_ne_bytes<int>(be);
+  CHECK(native == 0x01020304 || native == 0x04030201);
+}
+
+constexpr void array_pieces() safe {
+  [int; 5] a{1, 2, 3, 4, 5};
+  {
+    const [int; dyn]^ middle = std2::subslice(^const a, 1, 4);
+    CHECK((*middle)~length == 3 && middle[0] == 2 && middle[2] == 4);
+  }
+  {
+    [int; dyn]^ tail = std2::subslice(^a, 3, 5);
+    tail[0] = 9;
+  }
+  CHECK(a[3] == 9);
+}
+
+constexpr void dates() safe {
+  using std2::chrono::date_time;
+  date_time a{2026, 12, 31}, same{2026, 12, 31}, later{2027, 1, 1};
+  CHECK(a == same);
+  CHECK(a < later);
+  CHECK(a <= same && a <= later && !(later <= a));
+  CHECK(later > a && !(a > same));
+  CHECK(a >= same && later >= a && !(a >= later));
+  // A point of the clock and the date it is, both ways.
+  std2::chrono::time_point<std2::chrono::system_clock> new_year(
+      std2::chrono::seconds(1798761600));
+  date_time d = std2::chrono::to_utc(new_year);
+  CHECK(d == later);
+  CHECK(std2::chrono::from_utc(later).or_panic() == new_year);
+  // Before 1970, where the count of seconds is negative.
+  date_time old = std2::chrono::to_utc(
+      std2::chrono::time_point<std2::chrono::system_clock>(std2::chrono::seconds(-1)));
+  CHECK(old.year == 1969 && old.month == 12 && old.day == 31 && old.second == 59);
+  CHECK(date_time::is_leap_year(2000) && !date_time::is_leap_year(1900));
+  CHECK(date_time::days_in_month(2024, 2) == 29 && date_time::days_in_month(2023, 13) == 0);
+}
+
+constexpr void time_points() safe {
+  using T = std2::chrono::time_point<std2::chrono::system_clock>;
+  T a(std2::chrono::seconds(1)), same(std2::chrono::seconds(1)), later(std2::chrono::seconds(2));
+  CHECK(impl<T, std2::equal>::eq(a, same));
+  CHECK(!impl<T, std2::equal>::eq(a, later));
+  CHECK(impl<T, std2::ordered>::cmp(a, later) == std2::ordering::less);
+  T copy = impl<T, std2::cloneable>::clone(a);
+  CHECK(impl<T, std2::equal>::eq(copy, a));
+}
+
+ALSO_CONSTANT(numbers_and_bytes);
+ALSO_CONSTANT(array_pieces);
+ALSO_CONSTANT(dates);
+ALSO_CONSTANT(time_points);
 ALSO_CONSTANT(optional_callables);
 ALSO_CONSTANT(optional_borrows);
 ALSO_CONSTANT(optional_in_place);
@@ -185,6 +248,10 @@ ALSO_CONSTANT(pairs);
 ALSO_CONSTANT(dropping);
 
 int main() safe {
+  numbers_and_bytes();
+  array_pieces();
+  dates();
+  time_points();
   optional_callables();
   optional_borrows();
   optional_in_place();

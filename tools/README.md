@@ -93,6 +93,26 @@ python3 tools/mutate-constexpr.py            # all of them, a build each
 python3 tools/mutate-constexpr.py --only 1,7
 ```
 
+**Against rustc.** `const-diff.py` (Clone, and `rustc`) writes random
+programs as a Rust `const fn` and as a constexpr safe function, and compares
+the constant each compiler works out, or that both refuse, and what the
+compiled C++ gives when it runs. `const-diff.test` runs 80 of them.
+
+```sh
+python3 tools/const-diff.py --clang CLANG --count 3000 --seed 100
+```
+
+**The compiler under the sanitizers.** `sanitized-compiler.sh` (Project)
+builds the compiler itself with AddressSanitizer and
+UndefinedBehaviorSanitizer and runs tests with that build, which finds
+faults of the compiler that a test's result doesn't show.
+
+```sh
+bash tools/sanitized-compiler.sh build      # a build of its own, about 20 GB
+bash tools/sanitized-compiler.sh test       # the tests of constant expressions
+bash tools/sanitized-compiler.sh test borrow lifetime
+```
+
 The other tests of constant expressions are ordinary ones:
 `array/slice-constexpr*.cpp`, `choice/match-constexpr*.cpp`,
 `std2/constexpr.cpp` and `std2/constexpr-panics.cpp`.
