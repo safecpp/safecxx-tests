@@ -131,7 +131,7 @@ The other tests of constant expressions are ordinary ones:
 | `legacy-sweep.sh`, `sweep-compare.py` | Compiles Clang's own C++ tests with the safety feature on, and compares two such runs, to see what ordinary C++ the feature changes | Project |
 | `port-check.sh` | Rebuilds one ported library (json11, snappy, double-conversion, tinyxml2), plain and under AddressSanitizer, runs its own tests and compares its output with the original's | Project: the port in `apps/`, its baselines in `build/` |
 | `boost-url/build-tests.sh` | Builds Boost.URL's whole unit-test program from a source tree and runs it | A Boost.URL checkout, the rest of Boost (`$BOOST_ROOT`), `CXX=CLANG` |
-| `boost-url/difftest.sh`, `difftest.cpp` | Runs generated inputs through the original Boost.URL and through the port and compares every result | The two source trees, both built with `build-tests.sh` |
+| `boost-url/difftest.sh`, `difftest.cc` | Runs generated inputs through the original Boost.URL and through the port and compares every result | The two source trees, both built with `build-tests.sh` |
 
 ```sh
 export CXX=CLANG BOOST_ROOT=/path/to/boost_1_93_0

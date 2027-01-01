@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds difftest.cpp against the original Boost.URL and against the port,
+# Builds difftest.cc against the original Boost.URL and against the port,
 # runs both with the same inputs and compares what they print.
 # Usage: difftest.sh ORIG_SRC PORT_SRC ORIG_OUT PORT_OUT [COUNT [SEED]]
 # ORIG_SRC is a checkout of the original (tag boost-1.93.0) and PORT_SRC
@@ -15,7 +15,7 @@ COUNT="${5:-200000}"; SEED="${6:-1}"
 build() { # source tree, build directory
   "$CXX" -std=c++20 -O1 -w -DBOOST_URL_NO_LIB -DBOOST_URL_STATIC_LINK \
     -I"$1/include" -I"${BOOST_ROOT:-$ROOT/apps/boost/boost_1_93_0}" \
-    "$HERE/difftest.cpp" "$2"/obj/src_*.o -o "$2/difftest" -lstdc++ -lm || exit 1
+    "$HERE/difftest.cc" "$2"/obj/src_*.o -o "$2/difftest" -lstdc++ -lm || exit 1
 }
 build "$ORIG_SRC" "$ORIG"
 build "$PORT_SRC" "$PORT"
