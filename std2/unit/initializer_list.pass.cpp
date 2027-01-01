@@ -9,7 +9,7 @@
 
 #feature on safety
 
-int total(std2::initializer_list<int> list) safe {
+constexpr int total(std2::initializer_list<int> list) safe {
   int sum = 0;
   for (;;) {
     auto item = mut list.next();
@@ -20,11 +20,11 @@ int total(std2::initializer_list<int> list) safe {
   return sum;
 }
 
-std::size_t count(std2::initializer_list<int> list) safe {
+constexpr std::size_t count(std2::initializer_list<int> list) safe {
   return list.size();
 }
 
-int through_slice(std2::initializer_list<int> list) safe {
+constexpr int through_slice(std2::initializer_list<int> list) safe {
   const [int; dyn]^ s = list.slice();
   int sum = 0;
   for (std::size_t i = 0; i < (*s)~length; ++i) sum += s[i];
@@ -51,7 +51,7 @@ void ints() safe {
   CHECK_EQ(through_slice({ 1, 2, 3 }), 106);
 }
 
-void default_constructed() safe {
+constexpr void default_constructed() safe {
   std2::initializer_list<int> none { };
   CHECK_EQ(none.size(), 0u);
   CHECK(mut none.next().is_none());
@@ -84,7 +84,7 @@ void into_vector() safe {
 
 // data() and advance() are what a container uses to take the elements in
 // one piece.
-void data_and_advance(std2::initializer_list<int> list) safe {
+constexpr void data_and_advance(std2::initializer_list<int> list) safe {
   CHECK_EQ(list.size(), 3u);
   unsafe {
     const int* p = list.data();
@@ -118,6 +118,9 @@ void assigned() safe {
   std2::initializer_list<int> e { };
   CHECK_EQ((e = { 6, 7 }).size(), 2u);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(default_constructed);
 
 int main() safe {
   assigned();

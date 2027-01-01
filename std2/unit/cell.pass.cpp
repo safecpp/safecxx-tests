@@ -14,7 +14,7 @@ struct point {
   int y;
 };
 
-void cell_get_set() safe {
+constexpr void cell_get_set() safe {
   std2::cell<int> c(1);
   CHECK_EQ(c.get(), 1);
   c.set(2);
@@ -26,14 +26,14 @@ void cell_get_set() safe {
   CHECK_EQ(shared.get(), 3);
 }
 
-void cell_replace() safe {
+constexpr void cell_replace() safe {
   std2::cell<int> c(1);
   CHECK_EQ(c.replace(5), 1);
   CHECK_EQ(c.replace(6), 5);
   CHECK_EQ(c.get(), 6);
 }
 
-void cell_of_other_types() safe {
+constexpr void cell_of_other_types() safe {
   std2::cell<bool> b(false);
   b.set(true);
   CHECK(b.get());
@@ -127,6 +127,11 @@ void ref_cell_owns() safe {
   }
   CHECK_EQ((*s.borrow()).size(), 5u);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(cell_get_set);
+ALSO_CONSTANT(cell_replace);
+ALSO_CONSTANT(cell_of_other_types);
 
 int main() safe {
   cell_get_set();

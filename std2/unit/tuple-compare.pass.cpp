@@ -41,7 +41,7 @@ void operators() safe {
 }
 
 // A NaN is neither equal to nor ordered with anything, itself included.
-void nan() safe {
+constexpr void nan() safe {
   double n = std::numeric_limits<double>::quiet_NaN();
   (int, double) a {1, n};
   CHECK(!(a == a));
@@ -84,6 +84,9 @@ void keys() safe {
   std2::sort((mut v).slice());
   CHECK(v[0] == (1, 1) && v[1] == (1, 2) && v[2] == (3, 1));
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(nan);
 
 int main() safe {
   operators();

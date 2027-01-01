@@ -12,10 +12,10 @@
 using unit::counted;
 using result = std2::expected<int, long>;
 
-result ok(int v) safe { return .ok(v); }
-result err(long e) safe { return .err(e); }
+constexpr result ok(int v) safe { return .ok(v); }
+constexpr result err(long e) safe { return .err(e); }
 
-void alternatives() safe {
+constexpr void alternatives() safe {
   result r = .ok(5);
   CHECK(r.is_ok());
   CHECK(!r.is_err());
@@ -26,13 +26,13 @@ void alternatives() safe {
   CHECK_EQ(seen, -7L);
 }
 
-void unwrap() safe {
+constexpr void unwrap() safe {
   CHECK_EQ(ok(3).or_panic(), 3);
   CHECK_EQ(ok(4).expect("has a value"), 4);
   CHECK_EQ(err(8).err_or_panic(), 8L);
 }
 
-void unwrap_or() safe {
+constexpr void unwrap_or() safe {
   CHECK_EQ(ok(3).unwrap_or(9), 3);
   CHECK_EQ(err(8).unwrap_or(9), 9);
 }
@@ -40,7 +40,7 @@ void unwrap_or() safe {
 double never(int) safe { std2::panic("called for an error"); }
 int never_err(long) safe { std2::panic("called for a value"); }
 
-void map() safe {
+constexpr void map() safe {
   // The value type becomes what the callable returns; the error type stays.
   std2::expected<double, long> halved = ok(3).map([](int v) safe { return v / 2.0; });
   CHECK_EQ((rel halved).or_panic(), 1.5);
@@ -48,19 +48,19 @@ void map() safe {
   CHECK_EQ((rel kept).err_or_panic(), 8L);
 }
 
-void map_err() safe {
+constexpr void map_err() safe {
   std2::expected<int, int> narrowed = err(8).map_err([](long e) safe { return (int)e + 1; });
   CHECK_EQ((rel narrowed).err_or_panic(), 9);
   std2::expected<int, int> kept = ok(3).map_err(never_err);
   CHECK_EQ((rel kept).or_panic(), 3);
 }
 
-result half(int v) safe {
+constexpr result half(int v) safe {
   if (v % 2 != 0) return .err(v);
   return .ok(v / 2);
 }
 
-void and_then() safe {
+constexpr void and_then() safe {
   CHECK_EQ(ok(8).and_then(half).or_panic(), 4);
   CHECK_EQ(ok(7).and_then(half).err_or_panic(), 7L);
   CHECK_EQ(err(1).and_then(half).err_or_panic(), 1L);
@@ -73,7 +73,7 @@ void and_then() safe {
   CHECK((rel big).or_panic());
 }
 
-void equality() safe {
+constexpr void equality() safe {
   CHECK(ok(1) == ok(1));
   CHECK(!(ok(1) == ok(2)));
   CHECK(err(1) == err(1));
@@ -160,6 +160,15 @@ void drops() safe {
   }
   CHECK_EQ(unit::live(), 0);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(alternatives);
+ALSO_CONSTANT(unwrap);
+ALSO_CONSTANT(unwrap_or);
+ALSO_CONSTANT(map);
+ALSO_CONSTANT(map_err);
+ALSO_CONSTANT(and_then);
+ALSO_CONSTANT(equality);
 
 int main() safe {
   alternatives();

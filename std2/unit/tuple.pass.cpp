@@ -18,7 +18,7 @@ static_assert(sizeof((int, double)) == sizeof(std2::tuple<int, double>));
   return (n, std2::to_string(n));
 }
 
-void members() safe {
+constexpr void members() safe {
   (int, double) t = (1, 2.5);
   CHECK_EQ(t.0, 1);
   CHECK_EQ(t.1, 2.5);
@@ -85,6 +85,9 @@ void library_tuple() safe {
   }
   CHECK_EQ(unit::live(), 0);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(members);
 
 int main() safe {
   library_tuple();

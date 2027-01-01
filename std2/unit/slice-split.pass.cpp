@@ -76,7 +76,7 @@ void joining() safe {
   CHECK_EQ(n, 0);
 }
 
-void middle() safe {
+constexpr void middle() safe {
   constexpr double max = std::numeric_limits<double>::max();
   constexpr double min = std::numeric_limits<double>::denorm_min();
   CHECK(std2::midpoint(1.0, 4.0) == 2.5);
@@ -86,6 +86,9 @@ void middle() safe {
   CHECK(std2::midpoint(min, min) == min);
   CHECK(std2::midpoint(max, min) == max / 2);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(middle);
 
 int main() safe {
   splitting();

@@ -17,7 +17,7 @@ void members() safe {
   CHECK_EQ(p.second.size(), 4u);
 }
 
-void make_pair() safe {
+constexpr void make_pair() safe {
   auto p = std2::make_pair(3, 4.5);
   CHECK_EQ(p.first, 3);
   CHECK_EQ(p.second, 4.5);
@@ -42,7 +42,7 @@ void copy_and_relocate() safe {
   CHECK_EQ(unit::live(), 0);
 }
 
-void equality() safe {
+constexpr void equality() safe {
   auto a = std2::make_pair(1, 2);
   auto b = std2::make_pair(1, 2);
   auto c = std2::make_pair(1, 3);
@@ -55,7 +55,7 @@ void equality() safe {
 }
 
 // Ordered by first, then second.
-void ordering() safe {
+constexpr void ordering() safe {
   auto a = std2::make_pair(1, 2);
   auto b = std2::make_pair(1, 3);
   auto c = std2::make_pair(2, 0);
@@ -66,6 +66,11 @@ void ordering() safe {
   CHECK(!(c < a));
   CHECK(!(a < a));
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(make_pair);
+ALSO_CONSTANT(equality);
+ALSO_CONSTANT(ordering);
 
 int main() safe {
   members();

@@ -27,7 +27,7 @@ bool valid8(int a, int b = -1, int c = -1, int d = -1, int e = -1) safe {
   return std2::string_view::is_valid_utf(v.slice());
 }
 
-void string_constant() safe {
+constexpr void string_constant() safe {
   std2::string_constant<char> c = "abc";
   const [char; dyn]^/static text = c.text();
   CHECK_EQ((*text)~length, 3u);
@@ -37,7 +37,7 @@ void string_constant() safe {
   CHECK_EQ((*empty.text())~length, 0u);
 }
 
-void from_literal() safe {
+constexpr void from_literal() safe {
   std2::string_view v = "hello";
   CHECK_EQ(v.size(), 5u);
   CHECK(!v.empty());
@@ -112,7 +112,7 @@ void equality() safe {
   CHECK(!(w == std2::u32string_view(U"a\U0001f601")));
 }
 
-void compare() safe {
+constexpr void compare() safe {
   std2::string_view a = "abc";
   CHECK_EQ(a.compare("abc"), 0);
   CHECK(a.compare("abd") < 0);
@@ -128,7 +128,7 @@ void compare() safe {
   CHECK(std2::u16string_view(u"￿").compare(u"a") > 0);
 }
 
-void less() safe {
+constexpr void less() safe {
   CHECK(std2::string_view("a") < std2::string_view("b"));
   CHECK(!(std2::string_view("b") < std2::string_view("a")));
   CHECK(!(std2::string_view("a") < std2::string_view("a")));
@@ -137,7 +137,7 @@ void less() safe {
   CHECK(std2::string_view("z") < std2::string_view("é"));
 }
 
-void slice() safe {
+constexpr void slice() safe {
   std2::string_view v = "xyz";
   const [char; dyn]^ s = v.slice();
   CHECK_EQ((*s)~length, 3u);
@@ -145,7 +145,7 @@ void slice() safe {
   CHECK_EQ((*std2::string_view("").slice())~length, 0u);
 }
 
-void char_boundary_utf8() safe {
+constexpr void char_boundary_utf8() safe {
   // 'a', two bytes, three bytes, four bytes: boundaries at 0 1 3 6 10.
   std2::string_view v = "aé€\U0001f600";
   CHECK_EQ(v.size(), 10u);
@@ -156,7 +156,7 @@ void char_boundary_utf8() safe {
   CHECK(!std2::string_view("").is_char_boundary(1));
 }
 
-void char_boundary_wide() safe {
+constexpr void char_boundary_wide() safe {
   // A surrogate pair is one character of two units.
   std2::u16string_view v = u"a\U0001f600b";
   CHECK_EQ(v.size(), 4u);
@@ -279,6 +279,15 @@ void checked_view() safe {
   mut u32.push_back(U'x');
   CHECK(std2::checked_string_view(u32.slice()).is_some());
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(string_constant);
+ALSO_CONSTANT(from_literal);
+ALSO_CONSTANT(compare);
+ALSO_CONSTANT(less);
+ALSO_CONSTANT(slice);
+ALSO_CONSTANT(char_boundary_utf8);
+ALSO_CONSTANT(char_boundary_wide);
 
 int main() safe {
   string_constant();

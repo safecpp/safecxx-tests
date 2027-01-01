@@ -17,7 +17,7 @@ namespace chrono = std2::chrono;
 const std::int64_t max64 = 0x7fffffffffffffffLL;
 const std::int64_t min64 = -max64 - 1;
 
-void units() safe {
+constexpr void units() safe {
   CHECK_EQ(chrono::duration().count(), 0);
   CHECK_EQ(chrono::duration(17).count(), 17);
   CHECK_EQ(chrono::nanoseconds(5).count(), 5);
@@ -31,7 +31,7 @@ void units() safe {
 }
 
 // Conversions round toward zero, for negative spans too.
-void conversions() safe {
+constexpr void conversions() safe {
   chrono::duration d = chrono::nanoseconds(2500000999LL);
   CHECK_EQ(d.to_microseconds(), 2500000);
   CHECK_EQ(d.to_milliseconds(), 2500);
@@ -46,7 +46,7 @@ void conversions() safe {
   CHECK_EQ(chrono::milliseconds(500).to_seconds_double(), 0.5);
 }
 
-void arithmetic() safe {
+constexpr void arithmetic() safe {
   chrono::duration a = chrono::seconds(3);
   chrono::duration b = chrono::milliseconds(500);
   CHECK_EQ((a + b).to_milliseconds(), 3500);
@@ -63,7 +63,7 @@ void arithmetic() safe {
 }
 
 // The whole 64-bit range is usable; only leaving it panics (chrono.panic.cpp).
-void limits() safe {
+constexpr void limits() safe {
   chrono::duration most = chrono::nanoseconds(max64);
   chrono::duration least = chrono::nanoseconds(min64);
   CHECK_EQ((most + chrono::duration()).count(), max64);
@@ -79,7 +79,7 @@ void limits() safe {
   CHECK(most.to_seconds() > 9000000000LL);
 }
 
-void comparisons() safe {
+constexpr void comparisons() safe {
   chrono::duration a = chrono::seconds(1);
   chrono::duration b = chrono::milliseconds(1000);
   chrono::duration c = chrono::seconds(2);
@@ -165,6 +165,13 @@ void sleeping() safe {
   // Generous: the three calls above must not have slept for an hour.
   CHECK((stop - mid) < chrono::seconds(30));
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(units);
+ALSO_CONSTANT(conversions);
+ALSO_CONSTANT(arithmetic);
+ALSO_CONSTANT(limits);
+ALSO_CONSTANT(comparisons);
 
 int main() safe {
   units();

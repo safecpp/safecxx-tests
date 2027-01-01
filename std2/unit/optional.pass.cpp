@@ -11,13 +11,13 @@
 
 using unit::counted;
 
-std2::optional<int> some(int v) safe { return .some(v); }
-std2::optional<int> none() safe { return .none; }
+constexpr std2::optional<int> some(int v) safe { return .some(v); }
+constexpr std2::optional<int> none() safe { return .none; }
 
 // A callable that must not be called.
 int never(int) safe { std2::panic("called for none"); }
 
-void alternatives() safe {
+constexpr void alternatives() safe {
   // A default-constructed optional is none.
   std2::optional<int> d{};
   CHECK(d.is_none());
@@ -31,17 +31,17 @@ void alternatives() safe {
   CHECK(s.is_none());
 }
 
-void unwrap() safe {
+constexpr void unwrap() safe {
   CHECK_EQ(some(3).or_panic(), 3);
   CHECK_EQ(some(4).expect("has a value"), 4);
 }
 
-void unwrap_or() safe {
+constexpr void unwrap_or() safe {
   CHECK_EQ(some(3).unwrap_or(9), 3);
   CHECK_EQ(none().unwrap_or(9), 9);
 }
 
-void ok_or() safe {
+constexpr void ok_or() safe {
   std2::expected<int, long> ok = some(3).ok_or(7L);
   CHECK(ok.is_ok());
   CHECK_EQ((rel ok).or_panic(), 3);
@@ -50,7 +50,7 @@ void ok_or() safe {
   CHECK_EQ((rel err).err_or_panic(), 7L);
 }
 
-void map() safe {
+constexpr void map() safe {
   // The result type is what the callable returns.
   std2::optional<long> doubled = some(4).map([](int v) safe { return v * 2L; });
   CHECK_EQ((rel doubled).or_panic(), 8L);
@@ -58,19 +58,19 @@ void map() safe {
   CHECK(kept.is_none());
 }
 
-std2::optional<int> half(int v) safe {
+constexpr std2::optional<int> half(int v) safe {
   if (v % 2 != 0) return .none;
   return .some(v / 2);
 }
 
-void and_then() safe {
+constexpr void and_then() safe {
   CHECK_EQ(some(8).and_then(half).or_panic(), 4);
   CHECK(some(7).and_then(half).is_none());
   CHECK(none().and_then(half).is_none());
   CHECK_EQ(some(8).and_then(half).and_then(half).or_panic(), 2);
 }
 
-void take() safe {
+constexpr void take() safe {
   std2::optional<int> o = .some(6);
   std2::optional<int> taken = mut o.take();
   CHECK_EQ((rel taken).or_panic(), 6);
@@ -80,7 +80,7 @@ void take() safe {
   CHECK(o.is_none());
 }
 
-void take_if() safe {
+constexpr void take_if() safe {
   std2::optional<int> o = .some(6);
   // The predicate sees the value through a mutable borrow.
   std2::optional<int> kept = mut o.take_if([](int^ v) safe { return *v > 10; });
@@ -94,7 +94,7 @@ void take_if() safe {
 
 // The concept take_if is constrained by: the callable can be called in a
 // safe context with a mutable borrow of the value.
-void fn_mut_concept() safe {
+constexpr void fn_mut_concept() safe {
   auto safe_test = [](int^ v) safe { return *v > 0; };
   auto plain_test = [](int^ v) { return *v > 0; };
   auto wrong_argument = [](std2::string^ v) safe { return true; };
@@ -103,23 +103,23 @@ void fn_mut_concept() safe {
   static_assert(!std2::FnMut<decltype(wrong_argument), bool, int>);
 }
 
-void filter() safe {
+constexpr void filter() safe {
   CHECK_EQ(some(4).filter([](int v) safe { return v % 2 == 0; }).or_panic(), 4);
   CHECK(some(5).filter([](int v) safe { return v % 2 == 0; }).is_none());
   CHECK(none().filter([](int v) safe { return true; }).is_none());
 }
 
-std2::optional<int> nine() safe { return .some(9); }
-std2::optional<int> still_none() safe { return .none; }
+constexpr std2::optional<int> nine() safe { return .some(9); }
+constexpr std2::optional<int> still_none() safe { return .none; }
 std2::optional<int> not_called() safe { std2::panic("called for a value"); }
 
-void or_else() safe {
+constexpr void or_else() safe {
   CHECK_EQ(some(1).or_else(not_called).or_panic(), 1);
   CHECK_EQ(none().or_else(nine).or_panic(), 9);
   CHECK(none().or_else(still_none).is_none());
 }
 
-void equality() safe {
+constexpr void equality() safe {
   CHECK(some(1) == some(1));
   CHECK(!(some(1) == some(2)));
   CHECK(!(some(1) == none()));
@@ -131,7 +131,7 @@ void equality() safe {
 }
 
 // An optional of a borrow: the borrow is copied out, the object stays.
-void borrows() safe {
+constexpr void borrows() safe {
   int x = 3;
   std2::optional<const int^> o = .some(^const x);
   const int^ r = (rel o).or_panic();
@@ -144,7 +144,7 @@ void borrows() safe {
 
 std2::optional<counted> counted_some(int v) safe { return .some(counted(v)); }
 std2::optional<counted> counted_none() safe { return .none; }
-bool even(const counted^ c) safe { return c->value % 2 == 0; }
+constexpr bool even(const counted^ c) safe { return c->value % 2 == 0; }
 
 // Every member consumes or keeps its value without dropping it twice or
 // leaking it.
@@ -233,6 +233,21 @@ void drops() safe {
   }
   CHECK_EQ(unit::live(), 0);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(alternatives);
+ALSO_CONSTANT(unwrap);
+ALSO_CONSTANT(unwrap_or);
+ALSO_CONSTANT(ok_or);
+ALSO_CONSTANT(map);
+ALSO_CONSTANT(and_then);
+ALSO_CONSTANT(take);
+ALSO_CONSTANT(take_if);
+ALSO_CONSTANT(fn_mut_concept);
+ALSO_CONSTANT(filter);
+ALSO_CONSTANT(or_else);
+ALSO_CONSTANT(equality);
+ALSO_CONSTANT(borrows);
 
 int main() safe {
   alternatives();

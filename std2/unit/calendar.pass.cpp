@@ -13,8 +13,8 @@ using chrono::date_time;
 using std2::string_view;
 using point = chrono::time_point<chrono::system_clock>;
 
-point at(std::int64_t ns) safe { return point(chrono::duration(ns)); }
-point at_seconds(std::int64_t s) safe { return point(chrono::seconds(s)); }
+constexpr point at(std::int64_t ns) safe { return point(chrono::duration(ns)); }
+constexpr point at_seconds(std::int64_t s) safe { return point(chrono::seconds(s)); }
 
 template<class T>
 void shows(const T^ x, string_view want) safe {
@@ -61,7 +61,7 @@ void every_day() safe {
   shows(chrono::weekday_of(date_time{2000, 2, 29}), "Tuesday");
 }
 
-void invalid() safe {
+constexpr void invalid() safe {
   CHECK(chrono::from_utc(date_time{2023, 2, 29}).is_none());
   CHECK(chrono::from_utc(date_time{1900, 2, 29}).is_none());
   CHECK(chrono::from_utc(date_time{2024, 2, 29}).is_some());
@@ -117,6 +117,9 @@ void durations() safe {
   shows(chrono::nanoseconds(std::numeric_limits<std::int64_t>::min()), "-9223372036.854775808s");
   CHECK(std2::format("{:>6}", chrono::seconds(2)).str() == string_view("    2s"));
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(invalid);
 
 int main() safe {
   known_dates();

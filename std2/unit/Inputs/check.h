@@ -74,4 +74,14 @@ struct std2::hash<unit::counted> {
 
 #define CHECK_EQ(a, b) CHECK((a) == (b))
 
+// Runs a test function in a constant expression too. A CHECK that fails
+// there calls check_failed, which is not constexpr, so it is a compile error
+// at the line of the CHECK. The program still calls the test from main: the
+// same source is checked both ways.
+#define ALSO_CONSTANT(test)                                                    \
+  static_assert([]() safe {                                                    \
+    test();                                                                    \
+    return true;                                                               \
+  }())
+
 #endif // SAFECXX_TEST_STD2_UNIT_CHECK_H

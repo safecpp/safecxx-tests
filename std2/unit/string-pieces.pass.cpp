@@ -42,7 +42,7 @@ void words() safe {
   CHECK((mut none.next()).is_none());
 }
 
-void strip() safe {
+constexpr void strip() safe {
   CHECK(sv("--name").strip_prefix("--").or_panic() == "name");
   CHECK(sv("name").strip_prefix("--").is_none());
   CHECK(sv("a.txt").strip_suffix(".txt").or_panic() == "a");
@@ -81,7 +81,7 @@ void joining() safe {
   CHECK(std2::join(sv(" x  y ").split_whitespace(), " ").str() == "x y");
 }
 
-void ascii() safe {
+constexpr void ascii() safe {
   using namespace std2;
   CHECK(is_ascii_digit('7') && !is_ascii_digit('a') && !is_ascii_digit(U'\u0663'));
   CHECK(is_ascii_alphabetic('q') && is_ascii_alphabetic('Q') && !is_ascii_alphabetic('['));
@@ -118,6 +118,10 @@ void absolute() safe {
   CHECK(std2::unsigned_abs(-2147483647 - 1) == 2147483648u);
   CHECK(std2::unsigned_abs(static_cast<signed char>(-128)) == 128);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(strip);
+ALSO_CONSTANT(ascii);
 
 int main() safe {
   split_once();

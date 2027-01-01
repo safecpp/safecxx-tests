@@ -16,20 +16,20 @@ using std2::parse_error;
 
 // What parse<T> gives for text: 0 for a value, or 1 + the error.
 template<class T>
-int kind(std2::string_view text) safe {
+constexpr int kind(std2::string_view text) safe {
   auto r = std2::parse<T>(text);
   if (r.is_ok()) return 0;
   return 1 + static_cast<int>((rel r).err_or_panic());
 }
 
 // NaN is the one value that differs from itself.
-bool is_nan(double x) safe { return x != x; }
+constexpr bool is_nan(double x) safe { return x != x; }
 
 constexpr int empty = 1 + static_cast<int>(parse_error::empty);
 constexpr int invalid = 1 + static_cast<int>(parse_error::invalid);
 constexpr int overflow = 1 + static_cast<int>(parse_error::overflow);
 
-void integers() safe {
+constexpr void integers() safe {
   CHECK_EQ(std2::parse<int>("0").or_panic(), 0);
   CHECK_EQ(std2::parse<int>("42").or_panic(), 42);
   CHECK_EQ(std2::parse<int>("-42").or_panic(), -42);
@@ -45,7 +45,7 @@ void integers() safe {
   CHECK_EQ(std2::parse<std::size_t>("18446744073709551615").or_panic(), SIZE_MAX);
 }
 
-void integer_limits() safe {
+constexpr void integer_limits() safe {
   CHECK_EQ(std2::parse<signed char>("-128").or_panic(), static_cast<signed char>(SCHAR_MIN));
   CHECK_EQ(std2::parse<signed char>("127").or_panic(), static_cast<signed char>(SCHAR_MAX));
   CHECK_EQ(kind<signed char>("128"), overflow);
@@ -71,7 +71,7 @@ void integer_limits() safe {
   CHECK_EQ(kind<int>("99999999999999999999999999999999999999"), overflow);
 }
 
-void integer_errors() safe {
+constexpr void integer_errors() safe {
   CHECK_EQ(kind<int>(""), empty);
   CHECK_EQ(kind<unsigned>(""), empty);
   CHECK_EQ(kind<int>("+"), invalid);
@@ -205,6 +205,11 @@ void round_trip() safe {
     CHECK_EQ(std2::parse<double>(text.str()).or_panic(), doubles[i]);
   }
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(integers);
+ALSO_CONSTANT(integer_limits);
+ALSO_CONSTANT(integer_errors);
 
 int main() safe {
   integers();

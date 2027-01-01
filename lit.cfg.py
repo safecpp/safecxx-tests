@@ -208,6 +208,23 @@ if safecxx:
             for key, value in config.substitutions]
     elif check != "wording":
         lit_config.fatal("check must be wording or behaviour, not %s" % check)
+    # --param constexpr_trace=FILE has every compile add to FILE the functions
+    # that constant expressions evaluated (-fsafecxx-constexpr-trace). The
+    # fork's clang/utils/safecxx-std2-constexpr/constexpr_coverage.py compares
+    # the file with std2's constexpr functions.
+    trace = lit_config.params.get("constexpr_trace")
+    if trace:
+        compiler = dict(config.substitutions)["%safecxx"]
+        config.test_exec_root += "-trace"
+        os.makedirs(config.test_exec_root, exist_ok=True)
+        wrapper = os.path.join(config.test_exec_root, "clang")
+        with open(wrapper, "w") as f:
+            f.write("#!/bin/sh\nexec %s -Xclang -fsafecxx-constexpr-trace=%s \"$@\"\n" % (
+                shlex.quote(compiler), shlex.quote(os.path.abspath(trace))))
+        os.chmod(wrapper, 0o755)
+        config.substitutions = [
+            (key, wrapper if key == "%safecxx" else value)
+            for key, value in config.substitutions]
     # std2.h ships with the compiler's resource headers, so tests include
     # <std2.h> with no include path.
     try:

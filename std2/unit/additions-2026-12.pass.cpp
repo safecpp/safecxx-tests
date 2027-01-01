@@ -85,7 +85,7 @@ void sets() safe {
   CHECK_EQ(*s.last().or_panic(), 9);
 }
 
-void numerics() safe {
+constexpr void numerics() safe {
   const int lowest = -2147483647 - 1;
   CHECK_EQ(std2::checked_div(7, 2).or_panic(), 3);
   CHECK_EQ(std2::checked_div(-7, 2).or_panic(), -3);
@@ -159,6 +159,9 @@ void adaptors() safe {
   CHECK(std2::compare(^const before, ^const after) == std2::ordering::less);
   CHECK(before.std2::equal::eq(^const before));
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(numerics);
 
 int main() safe {
   interior();

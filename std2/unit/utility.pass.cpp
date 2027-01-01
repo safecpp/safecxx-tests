@@ -48,7 +48,7 @@ void forget_skips_drop() safe {
 }
 
 // The cell hands out a pointer to its value through a shared borrow.
-void unsafe_cell_get() safe {
+constexpr void unsafe_cell_get() safe {
   std2::unsafe_cell<int> c(4);
   const std2::unsafe_cell<int>^ shared = ^const c;
   unsafe {
@@ -87,6 +87,9 @@ void replace_values() safe {
   }
   CHECK_EQ(unit::live(), before);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(unsafe_cell_get);
 
 int main() safe {
   replace_values();

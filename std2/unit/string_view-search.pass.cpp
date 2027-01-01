@@ -11,7 +11,7 @@
 
 constexpr std::size_t npos = std2::string_view::npos;
 
-void find_text() safe {
+constexpr void find_text() safe {
   std2::string_view v = "one two one";
   CHECK_EQ(v.find("one"), 0u);
   CHECK_EQ(v.find("two"), 4u);
@@ -29,7 +29,7 @@ void find_text() safe {
   CHECK_EQ(v.find("one", npos), npos);
 }
 
-void find_empty_needle() safe {
+constexpr void find_empty_needle() safe {
   std2::string_view v = "abc";
   CHECK_EQ(v.find(""), 0u);
   CHECK_EQ(v.find("", 2), 2u);
@@ -39,7 +39,7 @@ void find_empty_needle() safe {
   CHECK_EQ(std2::string_view("").find("a"), npos);
 }
 
-void find_overlapping() safe {
+constexpr void find_overlapping() safe {
   std2::string_view v = "aaaa";
   CHECK_EQ(v.find("aa"), 0u);
   CHECK_EQ(v.find("aa", 1), 1u);
@@ -50,7 +50,7 @@ void find_overlapping() safe {
   CHECK_EQ(std2::string_view("ababac").find("abac"), 2u);
 }
 
-void find_multibyte() safe {
+constexpr void find_multibyte() safe {
   std2::string_view v = "aé€bé";
   CHECK_EQ(v.find("é"), 1u);
   CHECK_EQ(v.find("é", 2), 7u);
@@ -65,7 +65,7 @@ void find_multibyte() safe {
   CHECK_EQ(u.find(U"z"), std2::u32string_view::npos);
 }
 
-void find_unit() safe {
+constexpr void find_unit() safe {
   std2::string_view v = "a,b,c";
   CHECK_EQ(v.find(','), 1u);
   CHECK_EQ(v.find(',', 1), 1u);
@@ -80,7 +80,7 @@ void find_unit() safe {
   CHECK_EQ(std2::u32string_view(U"ab").find(U'b'), 1u);
 }
 
-void rfind() safe {
+constexpr void rfind() safe {
   std2::string_view v = "one two one";
   CHECK_EQ(v.rfind("one"), 8u);
   CHECK_EQ(v.rfind("two"), 4u);
@@ -96,7 +96,7 @@ void rfind() safe {
   CHECK_EQ(std2::u16string_view(u"\U0001f600a\U0001f600").rfind(u"\U0001f600"), 3u);
 }
 
-void contains() safe {
+constexpr void contains() safe {
   std2::string_view v = "hello";
   CHECK(v.contains("ell"));
   CHECK(v.contains("hello"));
@@ -108,7 +108,7 @@ void contains() safe {
   CHECK(!std2::string_view("").contains("a"));
 }
 
-void starts_with() safe {
+constexpr void starts_with() safe {
   std2::string_view v = "prefix and more";
   CHECK(v.starts_with("prefix"));
   CHECK(v.starts_with("p"));
@@ -122,7 +122,7 @@ void starts_with() safe {
   CHECK(std2::u32string_view(U"\U0001f600a").starts_with(U"\U0001f600"));
 }
 
-void ends_with() safe {
+constexpr void ends_with() safe {
   std2::string_view v = "some text.cpp";
   CHECK(v.ends_with(".cpp"));
   CHECK(v.ends_with("p"));
@@ -136,7 +136,7 @@ void ends_with() safe {
   CHECK(std2::u16string_view(u"a\U0001f600").ends_with(u"\U0001f600"));
 }
 
-void first_and_last_of() safe {
+constexpr void first_and_last_of() safe {
   std2::string_view v = "key = value; x";
   CHECK_EQ(v.find_first_of("=;"), 4u);
   CHECK_EQ(v.find_first_of("=;", 5), 11u);
@@ -157,7 +157,7 @@ void first_and_last_of() safe {
   CHECK_EQ(std2::u16string_view(u"a-b+").find_last_of(u"-+"), 3u);
 }
 
-void substr() safe {
+constexpr void substr() safe {
   std2::string_view v = "hello world";
   CHECK(v.substr(0, 5) == std2::string_view("hello"));
   CHECK(v.substr(6, 5) == std2::string_view("world"));
@@ -214,6 +214,19 @@ void trim() safe {
   CHECK(std2::u32string_view(U" x ").trim_start() == std2::u32string_view(U"x "));
   CHECK(std2::u32string_view(U" x ").trim_end() == std2::u32string_view(U" x"));
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(find_text);
+ALSO_CONSTANT(find_empty_needle);
+ALSO_CONSTANT(find_overlapping);
+ALSO_CONSTANT(find_multibyte);
+ALSO_CONSTANT(find_unit);
+ALSO_CONSTANT(rfind);
+ALSO_CONSTANT(contains);
+ALSO_CONSTANT(starts_with);
+ALSO_CONSTANT(ends_with);
+ALSO_CONSTANT(first_and_last_of);
+ALSO_CONSTANT(substr);
 
 int main() safe {
   find_text();

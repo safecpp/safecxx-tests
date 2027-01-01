@@ -21,7 +21,7 @@ const int64_t LONG_HIGH = 9223372036854775807LL;
 const uint64_t ULONG_HIGH = 18446744073709551615ULL;
 
 template<class T, class U>
-void compare(T a, U b, int x, int y) safe {
+constexpr void compare(T a, U b, int x, int y) safe {
   CHECK_EQ(std2::cmp_equal(a, b), x == y);
   CHECK_EQ(std2::cmp_not_equal(a, b), x != y);
   CHECK_EQ(std2::cmp_less(a, b), x < y);
@@ -40,7 +40,7 @@ void every_8_bit_pair() safe {
     }
 }
 
-void narrow() safe {
+constexpr void narrow() safe {
   for (int i = -1000; i <= 1000; ++i) {
     bool fits_signed = i >= -128 && i <= 127;
     bool fits_unsigned = i >= 0 && i <= 255;
@@ -55,7 +55,7 @@ void narrow() safe {
   }
 }
 
-void edges() safe {
+constexpr void edges() safe {
   CHECK(std2::cmp_less(-1, 1u));
   CHECK(std2::cmp_less(LONG_LOW, uint64_t(0)));
   CHECK(std2::cmp_less(LONG_HIGH, ULONG_HIGH));
@@ -70,7 +70,7 @@ void edges() safe {
   CHECK_EQ(std2::saturating_cast<int>(LONG_LOW), -2147483647 - 1);
 }
 
-void bits() safe {
+constexpr void bits() safe {
   CHECK_EQ(std2::to_bits(1.0f), 0x3f800000u);
   CHECK_EQ(std2::to_bits(-0.0), 0x8000000000000000ull);
   CHECK_EQ(std2::from_bits<float>(0x40490fdbu), 3.14159274f);
@@ -82,7 +82,7 @@ void bits() safe {
 }
 
 template<class T>
-void round_trip(T x) safe {
+constexpr void round_trip(T x) safe {
   CHECK_EQ(std2::from_le_bytes<T>(std2::to_le_bytes(x)), x);
   CHECK_EQ(std2::from_be_bytes<T>(std2::to_be_bytes(x)), x);
   CHECK_EQ(std2::from_ne_bytes<T>(std2::to_ne_bytes(x)), x);
@@ -114,6 +114,11 @@ void bytes() safe {
   auto field = std2::to_array<4>(std2::subslice(buffer.slice(), 1, 5));
   CHECK_EQ(std2::from_be_bytes<int>((rel field).or_panic()), 258);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(narrow);
+ALSO_CONSTANT(edges);
+ALSO_CONSTANT(bits);
 
 int main() safe {
   every_8_bit_pair();

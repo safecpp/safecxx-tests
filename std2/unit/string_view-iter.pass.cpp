@@ -9,19 +9,19 @@
 #feature on safety
 
 // The next piece must be `want`.
-void expect(std2::basic_string_split<char>^ it, std2::string_view want) safe {
+constexpr void expect(std2::basic_string_split<char>^ it, std2::string_view want) safe {
   auto got = it.next();
   CHECK(got.is_some());
   CHECK((rel got).or_panic() == want);
 }
 
-void expect_line(std2::basic_string_lines<char>^ it, std2::string_view want) safe {
+constexpr void expect_line(std2::basic_string_lines<char>^ it, std2::string_view want) safe {
   auto got = it.next();
   CHECK(got.is_some());
   CHECK((rel got).or_panic() == want);
 }
 
-void split_basic() safe {
+constexpr void split_basic() safe {
   auto it = std2::string_view("a,b,c").split(",");
   expect(^it, "a");
   expect(^it, "b");
@@ -30,7 +30,7 @@ void split_basic() safe {
   CHECK(mut it.next().is_none());   // stays finished
 }
 
-void split_empty_pieces() safe {
+constexpr void split_empty_pieces() safe {
   auto it = std2::string_view(",a,,b,").split(",");
   expect(^it, "");
   expect(^it, "a");
@@ -45,7 +45,7 @@ void split_empty_pieces() safe {
   CHECK(mut only.next().is_none());
 }
 
-void split_no_separator() safe {
+constexpr void split_no_separator() safe {
   auto it = std2::string_view("whole").split(",");
   expect(^it, "whole");
   CHECK(mut it.next().is_none());
@@ -55,7 +55,7 @@ void split_no_separator() safe {
   CHECK(mut e.next().is_none());
 }
 
-void split_long_separator() safe {
+constexpr void split_long_separator() safe {
   auto it = std2::string_view("one => two => three").split(" => ");
   expect(^it, "one");
   expect(^it, "two");
@@ -93,7 +93,7 @@ void split_multibyte() safe {
 }
 
 // The pieces are views into the text that was split.
-void split_views_text() safe {
+constexpr void split_views_text() safe {
   std2::string_view text = "ab,cd";
   auto it = text.split(",");
   std2::string_view first = mut it.next().or_panic();
@@ -102,7 +102,7 @@ void split_views_text() safe {
   unsafe { CHECK(second.data() == text.data() + 3); }
 }
 
-void lines_basic() safe {
+constexpr void lines_basic() safe {
   auto it = std2::string_view("one\ntwo\nthree").lines();
   expect_line(^it, "one");
   expect_line(^it, "two");
@@ -111,7 +111,7 @@ void lines_basic() safe {
   CHECK(mut it.next().is_none());
 }
 
-void lines_endings() safe {
+constexpr void lines_endings() safe {
   // A final line ending adds no empty line; "\r\n" is one ending.
   auto it = std2::string_view("a\r\nb\n\nc\n").lines();
   expect_line(^it, "a");
@@ -152,7 +152,7 @@ void lines_empty_and_single() safe {
   CHECK(mut u.next().is_none());
 }
 
-void chars_utf8() safe {
+constexpr void chars_utf8() safe {
   // One, two, three and four bytes, with the first and last value of each
   // length.
   auto it = std2::string_view("a\u007f\u0080߿ࠀ￿\U00010000\U0010ffff").chars();
@@ -170,7 +170,7 @@ void chars_utf8() safe {
   CHECK_EQ(it.position(), 20u);
 }
 
-void chars_wide() safe {
+constexpr void chars_wide() safe {
   auto it = std2::u16string_view(u"a퟿\U00010000\U0010ffff").chars();
   char32_t want[5] = { U'a', 0xd7ff, 0xe000, 0x10000, 0x10ffff };
   std::size_t at[5] = { 0, 1, 2, 3, 5 };
@@ -199,14 +199,14 @@ void chars_wide() safe {
   CHECK(mut u8.next().is_none());
 }
 
-void chars_empty() safe {
+constexpr void chars_empty() safe {
   auto it = std2::string_view("").chars();
   CHECK_EQ(it.position(), 0u);
   CHECK(mut it.next().is_none());
 }
 
 // Counting characters, the usual use.
-void chars_count() safe {
+constexpr void chars_count() safe {
   auto it = std2::string_view("naïve \U0001f600").chars();
   std::size_t n = 0;
   for (;;) {
@@ -216,6 +216,19 @@ void chars_count() safe {
   }
   CHECK_EQ(n, 7u);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(split_basic);
+ALSO_CONSTANT(split_empty_pieces);
+ALSO_CONSTANT(split_no_separator);
+ALSO_CONSTANT(split_long_separator);
+ALSO_CONSTANT(split_views_text);
+ALSO_CONSTANT(lines_basic);
+ALSO_CONSTANT(lines_endings);
+ALSO_CONSTANT(chars_utf8);
+ALSO_CONSTANT(chars_wide);
+ALSO_CONSTANT(chars_empty);
+ALSO_CONSTANT(chars_count);
 
 int main() safe {
   split_basic();

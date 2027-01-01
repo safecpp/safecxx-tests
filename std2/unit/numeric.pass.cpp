@@ -18,11 +18,11 @@ const std::int64_t LONG_HIGH = 9223372036854775807LL;
 const std::uint64_t ULONG_HIGH = 18446744073709551615ULL;
 
 template<class T>
-bool none(std2::optional<T> v) safe {
+constexpr bool none(std2::optional<T> v) safe {
   return v.is_none();
 }
 
-void checked() safe {
+constexpr void checked() safe {
   CHECK_EQ(std2::checked_add(1, 2).or_panic(), 3);
   CHECK_EQ(std2::checked_add(INT_HIGH, 0).or_panic(), INT_HIGH);
   CHECK(none(std2::checked_add(INT_HIGH, 1)));
@@ -48,7 +48,7 @@ void checked() safe {
   CHECK(none(std2::checked_sub(LONG_LOW, std::int64_t(1))));
 }
 
-void wrapping() safe {
+constexpr void wrapping() safe {
   CHECK_EQ(std2::wrapping_add(INT_HIGH, 1), INT_LOW);
   CHECK_EQ(std2::wrapping_sub(INT_LOW, 1), INT_HIGH);
   CHECK_EQ(std2::wrapping_mul(INT_LOW, -1), INT_LOW);
@@ -61,7 +61,7 @@ void wrapping() safe {
   CHECK_EQ(std2::wrapping_add(LONG_HIGH, std::int64_t(1)), LONG_LOW);
 }
 
-void saturating() safe {
+constexpr void saturating() safe {
   CHECK_EQ(std2::saturating_add(INT_HIGH, 1), INT_HIGH);
   CHECK_EQ(std2::saturating_add(INT_LOW, -1), INT_LOW);
   CHECK_EQ(std2::saturating_add(1, 2), 3);
@@ -126,7 +126,7 @@ void exhaustive_8_bit() safe {
   }
 }
 
-void gcd() safe {
+constexpr void gcd() safe {
   CHECK_EQ(std2::gcd(12, 18), 6u);
   CHECK_EQ(std2::gcd(18, 12), 6u);
   CHECK_EQ(std2::gcd(-12, 18), 6u);
@@ -147,7 +147,7 @@ void gcd() safe {
   CHECK_EQ(std2::gcd(LONG_LOW, std::int64_t(0)), std::uint64_t(1) << 63);
 }
 
-void midpoint() safe {
+constexpr void midpoint() safe {
   CHECK_EQ(std2::midpoint(0, 10), 5);
   CHECK_EQ(std2::midpoint(10, 0), 5);
   // Rounded toward the first argument.
@@ -174,7 +174,7 @@ void midpoint() safe {
   }
 }
 
-void bits() safe {
+constexpr void bits() safe {
   CHECK_EQ(std2::popcount(0u), 0);
   CHECK_EQ(std2::popcount(1u), 1);
   CHECK_EQ(std2::popcount(0xffu), 8);
@@ -200,7 +200,7 @@ void bits() safe {
   CHECK_EQ(std2::countr_zero(std::uint64_t(1) << 63), 63);
 }
 
-void rotations() safe {
+constexpr void rotations() safe {
   CHECK_EQ(std2::rotl(0x80000001u, 1), 0x00000003u);
   CHECK_EQ(std2::rotr(0x80000001u, 1), 0xc0000000u);
   CHECK_EQ(std2::rotl(0x12345678u, 0), 0x12345678u);
@@ -221,7 +221,7 @@ void rotations() safe {
     CHECK_EQ(std2::rotr(std2::rotl(0xdeadbeefu, count), count), 0xdeadbeefu);
 }
 
-void byteswap() safe {
+constexpr void byteswap() safe {
   CHECK_EQ(std2::byteswap(0x12345678u), 0x78563412u);
   CHECK_EQ(std2::byteswap((std::uint16_t)0x1234), (std::uint16_t)0x3412);
   CHECK_EQ(std2::byteswap((std::uint8_t)0x12), (std::uint8_t)0x12);
@@ -229,6 +229,16 @@ void byteswap() safe {
   CHECK_EQ(std2::byteswap(0u), 0u);
   CHECK_EQ(std2::byteswap(std2::byteswap(0xcafef00du)), 0xcafef00du);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(checked);
+ALSO_CONSTANT(wrapping);
+ALSO_CONSTANT(saturating);
+ALSO_CONSTANT(gcd);
+ALSO_CONSTANT(midpoint);
+ALSO_CONSTANT(bits);
+ALSO_CONSTANT(rotations);
+ALSO_CONSTANT(byteswap);
 
 int main() safe {
   checked();

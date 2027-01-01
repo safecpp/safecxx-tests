@@ -140,13 +140,16 @@ struct sum final : job {
   sum(int a, int b) safe : a(a), b(b) {}
   int run() safe override { return a + b; }
 };
-void send() safe {
+constexpr void send() safe {
   static_assert(box<job>~is_send);
   static_assert(!box<job>~is_sync);
   static_assert(!box<shape>~is_send);
   static_assert(box<counted>~is_send);
   static_assert(box<int>~is_send && box<int>~is_sync);
 }
+
+// The same checks in constant expressions, for the tests that can run in one.
+ALSO_CONSTANT(send);
 
 int main() {
   conversions();
