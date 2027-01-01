@@ -78,6 +78,16 @@ constexpr int concise() safe {
 }
 static_assert(concise() == 101);
 
+// A match outside every function, in the initializer of a constant and in a
+// static_assert, whose operand and bindings have no function to belong to.
+constexpr int outside = match(std2::optional<int>(.some(3))) -> int { .some(v) => v; .none => 0; };
+static_assert(outside == 3);
+constexpr std2::optional<int> constant_operand = .some(4);
+constexpr int from_constant = match(constant_operand) -> int { .some(cpy v) => v + 1; .none => 0; };
+static_assert(from_constant == 5);
+static_assert(match(std2::optional<int>(.none)) -> int { .some(v) => v; .none => 7; } == 7);
+static_assert(match(constant_operand; .some(v) if v > 3));
+
 // An arm that can't be evaluated is reported where it is.
 int at_run_time(int); // expected-note {{declared here}}
 constexpr int not_constant(int n) {

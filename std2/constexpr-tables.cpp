@@ -133,6 +133,181 @@ constexpr bool checked_mul(int a, int b, bool fits, int value) safe {
   CASE(utf8("\000", 1) == true) \
   CASE(utf8("\303\251\342\202\254\360\237\230\200", 9) == true) \
   CASE(utf8("\357\273\277\141\142\143", 6) == true) \
+  CASE(utf8("\200", 1) == false) \
+  CASE(utf8("\201", 1) == false) \
+  CASE(utf8("\202", 1) == false) \
+  CASE(utf8("\203", 1) == false) \
+  CASE(utf8("\204", 1) == false) \
+  CASE(utf8("\205", 1) == false) \
+  CASE(utf8("\206", 1) == false) \
+  CASE(utf8("\207", 1) == false) \
+  CASE(utf8("\210", 1) == false) \
+  CASE(utf8("\211", 1) == false) \
+  CASE(utf8("\212", 1) == false) \
+  CASE(utf8("\213", 1) == false) \
+  CASE(utf8("\214", 1) == false) \
+  CASE(utf8("\215", 1) == false) \
+  CASE(utf8("\216", 1) == false) \
+  CASE(utf8("\217", 1) == false) \
+  CASE(utf8("\220", 1) == false) \
+  CASE(utf8("\221", 1) == false) \
+  CASE(utf8("\222", 1) == false) \
+  CASE(utf8("\223", 1) == false) \
+  CASE(utf8("\224", 1) == false) \
+  CASE(utf8("\225", 1) == false) \
+  CASE(utf8("\226", 1) == false) \
+  CASE(utf8("\227", 1) == false) \
+  CASE(utf8("\230", 1) == false) \
+  CASE(utf8("\231", 1) == false) \
+  CASE(utf8("\232", 1) == false) \
+  CASE(utf8("\233", 1) == false) \
+  CASE(utf8("\234", 1) == false) \
+  CASE(utf8("\235", 1) == false) \
+  CASE(utf8("\236", 1) == false) \
+  CASE(utf8("\237", 1) == false) \
+  CASE(utf8("\240", 1) == false) \
+  CASE(utf8("\241", 1) == false) \
+  CASE(utf8("\242", 1) == false) \
+  CASE(utf8("\243", 1) == false) \
+  CASE(utf8("\244", 1) == false) \
+  CASE(utf8("\245", 1) == false) \
+  CASE(utf8("\246", 1) == false) \
+  CASE(utf8("\247", 1) == false) \
+  CASE(utf8("\250", 1) == false) \
+  CASE(utf8("\251", 1) == false) \
+  CASE(utf8("\252", 1) == false) \
+  CASE(utf8("\253", 1) == false) \
+  CASE(utf8("\254", 1) == false) \
+  CASE(utf8("\255", 1) == false) \
+  CASE(utf8("\256", 1) == false) \
+  CASE(utf8("\257", 1) == false) \
+  CASE(utf8("\260", 1) == false) \
+  CASE(utf8("\261", 1) == false) \
+  CASE(utf8("\262", 1) == false) \
+  CASE(utf8("\263", 1) == false) \
+  CASE(utf8("\264", 1) == false) \
+  CASE(utf8("\265", 1) == false) \
+  CASE(utf8("\266", 1) == false) \
+  CASE(utf8("\267", 1) == false) \
+  CASE(utf8("\270", 1) == false) \
+  CASE(utf8("\271", 1) == false) \
+  CASE(utf8("\272", 1) == false) \
+  CASE(utf8("\273", 1) == false) \
+  CASE(utf8("\274", 1) == false) \
+  CASE(utf8("\275", 1) == false) \
+  CASE(utf8("\276", 1) == false) \
+  CASE(utf8("\277", 1) == false) \
+  CASE(utf8("\300\040", 2) == false) \
+  CASE(utf8("\301\040", 2) == false) \
+  CASE(utf8("\302\040", 2) == false) \
+  CASE(utf8("\303\040", 2) == false) \
+  CASE(utf8("\304\040", 2) == false) \
+  CASE(utf8("\305\040", 2) == false) \
+  CASE(utf8("\306\040", 2) == false) \
+  CASE(utf8("\307\040", 2) == false) \
+  CASE(utf8("\310\040", 2) == false) \
+  CASE(utf8("\311\040", 2) == false) \
+  CASE(utf8("\312\040", 2) == false) \
+  CASE(utf8("\313\040", 2) == false) \
+  CASE(utf8("\314\040", 2) == false) \
+  CASE(utf8("\315\040", 2) == false) \
+  CASE(utf8("\316\040", 2) == false) \
+  CASE(utf8("\317\040", 2) == false) \
+  CASE(utf8("\320\040", 2) == false) \
+  CASE(utf8("\321\040", 2) == false) \
+  CASE(utf8("\322\040", 2) == false) \
+  CASE(utf8("\323\040", 2) == false) \
+  CASE(utf8("\324\040", 2) == false) \
+  CASE(utf8("\325\040", 2) == false) \
+  CASE(utf8("\326\040", 2) == false) \
+  CASE(utf8("\327\040", 2) == false) \
+  CASE(utf8("\330\040", 2) == false) \
+  CASE(utf8("\331\040", 2) == false) \
+  CASE(utf8("\332\040", 2) == false) \
+  CASE(utf8("\333\040", 2) == false) \
+  CASE(utf8("\334\040", 2) == false) \
+  CASE(utf8("\335\040", 2) == false) \
+  CASE(utf8("\336\040", 2) == false) \
+  CASE(utf8("\337\040", 2) == false) \
+  CASE(utf8("\340\040", 2) == false) \
+  CASE(utf8("\341\040", 2) == false) \
+  CASE(utf8("\342\040", 2) == false) \
+  CASE(utf8("\343\040", 2) == false) \
+  CASE(utf8("\344\040", 2) == false) \
+  CASE(utf8("\345\040", 2) == false) \
+  CASE(utf8("\346\040", 2) == false) \
+  CASE(utf8("\347\040", 2) == false) \
+  CASE(utf8("\350\040", 2) == false) \
+  CASE(utf8("\351\040", 2) == false) \
+  CASE(utf8("\352\040", 2) == false) \
+  CASE(utf8("\353\040", 2) == false) \
+  CASE(utf8("\354\040", 2) == false) \
+  CASE(utf8("\355\040", 2) == false) \
+  CASE(utf8("\356\040", 2) == false) \
+  CASE(utf8("\357\040", 2) == false) \
+  CASE(utf8("\360\040", 2) == false) \
+  CASE(utf8("\361\040", 2) == false) \
+  CASE(utf8("\362\040", 2) == false) \
+  CASE(utf8("\363\040", 2) == false) \
+  CASE(utf8("\364\040", 2) == false) \
+  CASE(utf8("\365\040", 2) == false) \
+  CASE(utf8("\366\040", 2) == false) \
+  CASE(utf8("\367\040", 2) == false) \
+  CASE(utf8("\370\040", 2) == false) \
+  CASE(utf8("\371\040", 2) == false) \
+  CASE(utf8("\372\040", 2) == false) \
+  CASE(utf8("\373\040", 2) == false) \
+  CASE(utf8("\374\040", 2) == false) \
+  CASE(utf8("\375\040", 2) == false) \
+  CASE(utf8("\376\040", 2) == false) \
+  CASE(utf8("\377\040", 2) == false) \
+  CASE(utf8("\303", 1) == false) \
+  CASE(utf8("\342\202", 2) == false) \
+  CASE(utf8("\360\237\230", 3) == false) \
+  CASE(utf8("\370\210\200\200", 4) == false) \
+  CASE(utf8("\374\204\200\200\200", 5) == false) \
+  CASE(utf8("\337", 1) == false) \
+  CASE(utf8("\357\277", 2) == false) \
+  CASE(utf8("\367\277\277", 3) == false) \
+  CASE(utf8("\376", 1) == false) \
+  CASE(utf8("\377", 1) == false) \
+  CASE(utf8("\376\376\377\377", 4) == false) \
+  CASE(utf8("\300\257", 2) == false) \
+  CASE(utf8("\340\200\257", 3) == false) \
+  CASE(utf8("\360\200\200\257", 4) == false) \
+  CASE(utf8("\370\200\200\200\257", 5) == false) \
+  CASE(utf8("\374\200\200\200\200\257", 6) == false) \
+  CASE(utf8("\300\200", 2) == false) \
+  CASE(utf8("\340\200\200", 3) == false) \
+  CASE(utf8("\360\200\200\200", 4) == false) \
+  CASE(utf8("\370\200\200\200\200", 5) == false) \
+  CASE(utf8("\374\200\200\200\200\200", 6) == false) \
+  CASE(utf8("\301\277", 2) == false) \
+  CASE(utf8("\340\237\277", 3) == false) \
+  CASE(utf8("\360\217\277\277", 4) == false) \
+  CASE(utf8("\370\207\277\277\277", 5) == false) \
+  CASE(utf8("\374\203\277\277\277\277", 6) == false) \
+  CASE(utf8("\355\240\200", 3) == false) \
+  CASE(utf8("\355\255\277", 3) == false) \
+  CASE(utf8("\355\256\200", 3) == false) \
+  CASE(utf8("\355\257\277", 3) == false) \
+  CASE(utf8("\355\260\200", 3) == false) \
+  CASE(utf8("\355\276\200", 3) == false) \
+  CASE(utf8("\355\277\277", 3) == false) \
+  CASE(utf8("\355\240\200\355\260\200", 6) == false) \
+  CASE(utf8("\355\257\277\355\277\277", 6) == false) \
+  CASE(utf8("\000", 1) == true) \
+  CASE(utf8("\302\200", 2) == true) \
+  CASE(utf8("\340\240\200", 3) == true) \
+  CASE(utf8("\360\220\200\200", 4) == true) \
+  CASE(utf8("\177", 1) == true) \
+  CASE(utf8("\337\277", 2) == true) \
+  CASE(utf8("\357\277\277", 3) == true) \
+  CASE(utf8("\364\217\277\277", 4) == true) \
+  CASE(utf8("\357\277\276", 3) == true) \
+  CASE(utf8("\357\277\275", 3) == true) \
+  CASE(utf8("\356\200\200", 3) == true) \
+  CASE(utf8("\364\220\200\200", 4) == false) \
   CASE(utf8("\342\202\254", 3) == true) \
   CASE(utf8("\377\360\237\230\200\303\251\200", 8) == false) \
   CASE(utf8("\364\141\364\220\342\202\254", 7) == false) \
@@ -232,6 +407,57 @@ constexpr bool checked_mul(int a, int b, bool fits, int value) safe {
   CASE(utf8("\012\017\174\205\151", 5) == false) \
   CASE(utf8("\303\251\342\202\254", 5) == true) \
   CASE(utf8("\364\220\302\360", 4) == false) \
+  CASE(utf8("\303\251", 2) == true) \
+  CASE(utf8("\150\221\067\014", 4) == false) \
+  CASE(utf8("\355", 1) == false) \
+  CASE(utf8("\046\277", 2) == false) \
+  CASE(utf8("\337\266\245", 3) == false) \
+  CASE(utf8("\364\220\360\355\360\237\230\200", 8) == false) \
+  CASE(utf8("\200\360\237\230\200\360\237\230\200\303\251", 11) == false) \
+  CASE(utf8("\145\354\321", 3) == false) \
+  CASE(utf8("\127\346\145", 3) == false) \
+  CASE(utf8("\360\237\230\200", 4) == true) \
+  CASE(utf8("\254\042\374\176", 4) == false) \
+  CASE(utf8("\012\320\117", 3) == false) \
+  CASE(utf8("\212\133\045\005", 4) == false) \
+  CASE(utf8("\364\355\277", 3) == false) \
+  CASE(utf8("\377\302\364\220", 4) == false) \
+  CASE(utf8("\062\330\043", 3) == false) \
+  CASE(utf8("\141\302\240\302", 4) == false) \
+  CASE(utf8("\215\233\152\152", 4) == false) \
+  CASE(utf8("\342\202\254\177\177", 5) == true) \
+  CASE(utf8("\274\357\031\126\230", 5) == false) \
+  CASE(utf8("\212\266\166\310\314", 5) == false) \
+  CASE(utf8("\355\240\340\342\202\254", 6) == false) \
+  CASE(utf8("\017\316", 2) == false) \
+  CASE(utf8("\340\342\202\254\303\251\177", 7) == false) \
+  CASE(utf8("\343\113", 2) == false) \
+  CASE(utf8("\353\123\106", 3) == false) \
+  CASE(utf8("\270\236\315\173", 4) == false) \
+  CASE(utf8("\355\177", 2) == false) \
+  CASE(utf8("\355\240\377\200\302", 5) == false) \
+  CASE(utf8("\303\251", 2) == true) \
+  CASE(utf8("\342\257\214\074", 4) == true) \
+  CASE(utf8("\060\161", 2) == true) \
+  CASE(utf8("\364\220\360\237\230\200\302\340", 8) == false) \
+  CASE(utf8("\364\220\360\237\230\200\303\251", 8) == false) \
+  CASE(utf8("\355\240\377\200", 4) == false) \
+  CASE(utf8("\027", 1) == true) \
+  CASE(utf8("\377", 1) == false) \
+  CASE(utf8("\355\303\251\360\237\230\200\302", 8) == false) \
+  CASE(utf8("\017\007", 2) == true) \
+  CASE(utf8("\360\237\230\200", 4) == true) \
+  CASE(utf8("\364\220", 2) == false) \
+  CASE(utf8("\007\022\037", 3) == true) \
+  CASE(utf8("\025\214", 2) == false) \
+  CASE(utf8("\056\141\016\377", 4) == false) \
+  CASE(utf8("\142\345\307", 3) == false) \
+  CASE(utf8("\342\202\254\340\340", 5) == false) \
+  CASE(utf8("\360\364", 2) == false) \
+  CASE(utf8("\037\264\323\146\331", 5) == false) \
+  CASE(utf8("\210", 1) == false) \
+  CASE(utf8("\200", 1) == false) \
+  CASE(utf8("\277", 1) == false) \
 
 UTF8(IN_A_CONSTANT_EXPRESSION)
 static int run_utf8() {
@@ -258,64 +484,64 @@ static int run_utf8() {
   CASE(utf16<2>({0x0041, 0xd800}) == false) \
   CASE(utf16<3>({0xd83d, 0xde00, 0x0041}) == true) \
   CASE(utf16<3>({0x0041, 0xdc00, 0x0042}) == false) \
-  CASE(utf16<4>({0xdfff, 0x007f, 0xd800, 0xdfff}) == false) \
-  CASE(utf16<2>({0xdbff, 0x007f}) == false) \
-  CASE(utf16<1>({0x007f}) == true) \
+  CASE(utf16<1>({0xd800}) == false) \
+  CASE(utf16<4>({0x0041, 0x0041, 0x007f, 0xffff}) == true) \
+  CASE(utf16<4>({0xffff, 0xdc00, 0x007f, 0xdc00}) == false) \
+  CASE(utf16<1>({0xd7ff}) == true) \
+  CASE(utf16<1>({0xe000}) == true) \
+  CASE(utf16<2>({0xdfff, 0xe000}) == false) \
   CASE(utf16<1>({0xffff}) == true) \
-  CASE(utf16<3>({0xd7ff, 0x007f, 0xffff}) == true) \
-  CASE(utf16<3>({0xdbff, 0xdfff, 0xffff}) == true) \
-  CASE(utf16<3>({0xffff, 0xdc00, 0x0041}) == false) \
-  CASE(utf16<1>({0xe000}) == true) \
-  CASE(utf16<4>({0xdc00, 0xdbff, 0xffff, 0xdfff}) == false) \
-  CASE(utf16<3>({0xe000, 0x007f, 0xdfff}) == false) \
-  CASE(utf16<4>({0xd800, 0xffff, 0x0041, 0xdbff}) == false) \
-  CASE(utf16<2>({0xe000, 0xffff}) == true) \
-  CASE(utf16<4>({0xdbff, 0xd7ff, 0xe000, 0xffff}) == false) \
-  CASE(utf16<2>({0xdc00, 0xffff}) == false) \
+  CASE(utf16<3>({0x007f, 0xdbff, 0xdc00}) == true) \
+  CASE(utf16<1>({0xdbff}) == false) \
   CASE(utf16<1>({0xdfff}) == false) \
-  CASE(utf16<4>({0xdfff, 0xdc00, 0x007f, 0xe000}) == false) \
-  CASE(utf16<2>({0xdbff, 0x0041}) == false) \
-  CASE(utf16<4>({0xd7ff, 0xdfff, 0xdbff, 0xd7ff}) == false) \
-  CASE(utf16<1>({0x0041}) == true) \
-  CASE(utf16<3>({0xdbff, 0xdfff, 0xffff}) == true) \
-  CASE(utf16<3>({0xd7ff, 0xe000, 0xdbff}) == false) \
-  CASE(utf16<4>({0xd7ff, 0xe000, 0xffff, 0x0041}) == true) \
-  CASE(utf16<3>({0xffff, 0x007f, 0xdfff}) == false) \
-  CASE(utf16<1>({0xdc00}) == false) \
-  CASE(utf16<1>({0xe000}) == true) \
-  CASE(utf16<1>({0xd7ff}) == true) \
-  CASE(utf16<2>({0x007f, 0xdfff}) == false) \
-  CASE(utf16<3>({0xdbff, 0xd800, 0xffff}) == false) \
+  CASE(utf16<1>({0xdbff}) == false) \
+  CASE(utf16<3>({0xd7ff, 0xdbff, 0xdfff}) == true) \
+  CASE(utf16<1>({0xdbff}) == false) \
+  CASE(utf16<1>({0xdfff}) == false) \
+  CASE(utf16<2>({0xffff, 0xffff}) == true) \
+  CASE(utf16<2>({0xdc00, 0xdc00}) == false) \
+  CASE(utf16<4>({0xe000, 0x007f, 0xd7ff, 0xe000}) == true) \
+  CASE(utf16<1>({0xdbff}) == false) \
   CASE(utf16<2>({0xd800, 0xdc00}) == true) \
-  CASE(utf16<3>({0x007f, 0x007f, 0xffff}) == true) \
-  CASE(utf16<3>({0xe000, 0xffff, 0xffff}) == true) \
+  CASE(utf16<4>({0xffff, 0xdc00, 0x007f, 0xdfff}) == false) \
+  CASE(utf16<3>({0xd7ff, 0x007f, 0x0041}) == true) \
+  CASE(utf16<3>({0xffff, 0xdc00, 0xdfff}) == false) \
+  CASE(utf16<3>({0xdc00, 0xdc00, 0xdbff}) == false) \
+  CASE(utf16<3>({0xffff, 0xffff, 0x0041}) == true) \
   CASE(utf16<1>({0xd7ff}) == true) \
-  CASE(utf16<3>({0xffff, 0xdbff, 0xdc00}) == true) \
-  CASE(utf16<2>({0xdfff, 0xffff}) == false) \
-  CASE(utf16<4>({0xd7ff, 0xe000, 0xdbff, 0xdc00}) == true) \
-  CASE(utf16<2>({0xdbff, 0xd800}) == false) \
-  CASE(utf16<1>({0xdfff}) == false) \
-  CASE(utf16<3>({0xdfff, 0xd800, 0xdbff}) == false) \
-  CASE(utf16<2>({0x007f, 0xd7ff}) == true) \
-  CASE(utf16<4>({0xd7ff, 0xdbff, 0xe000, 0xffff}) == false) \
-  CASE(utf16<2>({0xd7ff, 0xd7ff}) == true) \
-  CASE(utf16<4>({0xdc00, 0xdbff, 0xdfff, 0xd800}) == false) \
-  CASE(utf16<1>({0xd800}) == false) \
-  CASE(utf16<3>({0x007f, 0x007f, 0xd800}) == false) \
-  CASE(utf16<4>({0xdc00, 0xe000, 0x007f, 0xd7ff}) == false) \
+  CASE(utf16<3>({0xdc00, 0xdc00, 0x007f}) == false) \
+  CASE(utf16<4>({0xdbff, 0xe000, 0xe000, 0xdc00}) == false) \
+  CASE(utf16<4>({0x007f, 0x0041, 0xd7ff, 0x0041}) == true) \
+  CASE(utf16<4>({0xdbff, 0xd800, 0xdc00, 0xdc00}) == false) \
+  CASE(utf16<3>({0xdfff, 0xdbff, 0xe000}) == false) \
+  CASE(utf16<3>({0xffff, 0xffff, 0xd7ff}) == true) \
+  CASE(utf16<1>({0xd7ff}) == true) \
+  CASE(utf16<3>({0xd800, 0xd7ff, 0x007f}) == false) \
+  CASE(utf16<2>({0xdfff, 0x0041}) == false) \
+  CASE(utf16<1>({0xffff}) == true) \
+  CASE(utf16<3>({0x007f, 0xd800, 0xdbff}) == false) \
+  CASE(utf16<1>({0xffff}) == true) \
+  CASE(utf16<1>({0x007f}) == true) \
+  CASE(utf16<2>({0xd7ff, 0xffff}) == true) \
+  CASE(utf16<4>({0x0041, 0xdc00, 0xe000, 0xdbff}) == false) \
+  CASE(utf16<2>({0xd800, 0xe000}) == false) \
+  CASE(utf16<2>({0xdfff, 0xe000}) == false) \
+  CASE(utf16<3>({0xffff, 0xd800, 0xe000}) == false) \
+  CASE(utf16<1>({0xdbff}) == false) \
+  CASE(utf16<4>({0xd800, 0x0041, 0xffff, 0xdfff}) == false) \
+  CASE(utf16<4>({0x007f, 0xdfff, 0xffff, 0xdfff}) == false) \
+  CASE(utf16<1>({0xdc00}) == false) \
+  CASE(utf16<4>({0x0041, 0xd800, 0xdbff, 0x0041}) == false) \
+  CASE(utf16<1>({0xdbff}) == false) \
+  CASE(utf16<3>({0xffff, 0xffff, 0xdbff}) == false) \
+  CASE(utf16<4>({0xffff, 0xffff, 0xdfff, 0xdbff}) == false) \
+  CASE(utf16<4>({0xdbff, 0xd7ff, 0xffff, 0xe000}) == false) \
+  CASE(utf16<2>({0xffff, 0xd7ff}) == true) \
+  CASE(utf16<3>({0x0041, 0xdfff, 0x0041}) == false) \
+  CASE(utf16<3>({0xdfff, 0xdfff, 0xdbff}) == false) \
+  CASE(utf16<1>({0x007f}) == true) \
   CASE(utf16<1>({0x0041}) == true) \
-  CASE(utf16<1>({0xd800}) == false) \
-  CASE(utf16<1>({0xe000}) == true) \
-  CASE(utf16<4>({0xdc00, 0xdbff, 0x007f, 0xd7ff}) == false) \
-  CASE(utf16<1>({0xd800}) == false) \
-  CASE(utf16<4>({0xd800, 0xe000, 0xe000, 0xdfff}) == false) \
-  CASE(utf16<2>({0xd800, 0xd800}) == false) \
-  CASE(utf16<3>({0xe000, 0xffff, 0xdfff}) == false) \
-  CASE(utf16<2>({0xe000, 0xdbff}) == false) \
-  CASE(utf16<3>({0xe000, 0x007f, 0xd800}) == false) \
-  CASE(utf16<1>({0x0041}) == true) \
-  CASE(utf16<1>({0x0041}) == true) \
-  CASE(utf16<4>({0xdc00, 0xdfff, 0xdbff, 0xd800}) == false) \
+  CASE(utf16<4>({0xdbff, 0xe000, 0xdbff, 0xdc00}) == false) \
 
 UTF16(IN_A_CONSTANT_EXPRESSION)
 static int run_utf16() {
@@ -338,68 +564,68 @@ static int run_utf16() {
   CASE(utf32<1>({0x80000000u}) == false) \
   CASE(utf32<2>({0x41u, 0xd800u}) == false) \
   CASE(utf32<2>({0x1f600u, 0x41u}) == true) \
-  CASE(utf32<2>({0xd7ffu, 0xffffffffu}) == false) \
+  CASE(utf32<3>({0x110000u, 0xe000u, 0x10ffffu}) == false) \
+  CASE(utf32<2>({0x41u, 0x110000u}) == false) \
+  CASE(utf32<2>({0xd7ffu, 0x10ffffu}) == true) \
   CASE(utf32<1>({0x0u}) == true) \
-  CASE(utf32<1>({0x10ffffu}) == true) \
-  CASE(utf32<1>({0xffffffffu}) == false) \
-  CASE(utf32<3>({0x0u, 0x80000000u, 0x10ffffu}) == false) \
-  CASE(utf32<2>({0xd7ffu, 0x41u}) == true) \
-  CASE(utf32<2>({0xffffffffu, 0xdfffu}) == false) \
-  CASE(utf32<1>({0x0u}) == true) \
-  CASE(utf32<3>({0x0u, 0x7fffffffu, 0xd7ffu}) == false) \
   CASE(utf32<1>({0xdfffu}) == false) \
-  CASE(utf32<1>({0x10ffffu}) == true) \
-  CASE(utf32<1>({0xd800u}) == false) \
-  CASE(utf32<1>({0x110000u}) == false) \
-  CASE(utf32<3>({0xd7ffu, 0xdfffu, 0xffffffffu}) == false) \
-  CASE(utf32<1>({0xffffffffu}) == false) \
-  CASE(utf32<2>({0x10ffffu, 0xe000u}) == true) \
-  CASE(utf32<3>({0xdfffu, 0xdfffu, 0xffffffffu}) == false) \
-  CASE(utf32<3>({0xd800u, 0xd800u, 0x0u}) == false) \
-  CASE(utf32<3>({0x80000000u, 0xd7ffu, 0xe000u}) == false) \
-  CASE(utf32<2>({0x80000000u, 0x7fffffffu}) == false) \
-  CASE(utf32<3>({0x7fffffffu, 0x0u, 0xe000u}) == false) \
-  CASE(utf32<3>({0x10ffffu, 0x7fffffffu, 0xd800u}) == false) \
-  CASE(utf32<3>({0x7fffffffu, 0x10ffffu, 0xffffffffu}) == false) \
-  CASE(utf32<1>({0xdfffu}) == false) \
-  CASE(utf32<3>({0x80000000u, 0x41u, 0xdfffu}) == false) \
-  CASE(utf32<1>({0x41u}) == true) \
-  CASE(utf32<1>({0x0u}) == true) \
-  CASE(utf32<1>({0x10ffffu}) == true) \
-  CASE(utf32<1>({0x0u}) == true) \
-  CASE(utf32<3>({0x41u, 0x7fffffffu, 0x110000u}) == false) \
-  CASE(utf32<3>({0xe000u, 0x41u, 0xe000u}) == true) \
-  CASE(utf32<1>({0xd7ffu}) == true) \
-  CASE(utf32<3>({0x0u, 0x110000u, 0xffffffffu}) == false) \
-  CASE(utf32<1>({0x10ffffu}) == true) \
-  CASE(utf32<3>({0x110000u, 0x0u, 0x7fffffffu}) == false) \
-  CASE(utf32<2>({0x41u, 0xdfffu}) == false) \
-  CASE(utf32<2>({0x41u, 0xdfffu}) == false) \
-  CASE(utf32<1>({0x10ffffu}) == true) \
-  CASE(utf32<1>({0xdfffu}) == false) \
-  CASE(utf32<2>({0xd7ffu, 0xdfffu}) == false) \
-  CASE(utf32<2>({0x41u, 0xffffffffu}) == false) \
-  CASE(utf32<2>({0x41u, 0x10ffffu}) == true) \
-  CASE(utf32<1>({0x7fffffffu}) == false) \
-  CASE(utf32<3>({0xd800u, 0xe000u, 0xe000u}) == false) \
-  CASE(utf32<3>({0x10ffffu, 0x80000000u, 0x110000u}) == false) \
-  CASE(utf32<1>({0xd7ffu}) == true) \
-  CASE(utf32<3>({0x110000u, 0x7fffffffu, 0x7fffffffu}) == false) \
-  CASE(utf32<3>({0x80000000u, 0x7fffffffu, 0x7fffffffu}) == false) \
-  CASE(utf32<1>({0xdfffu}) == false) \
-  CASE(utf32<3>({0xd7ffu, 0xd800u, 0xe000u}) == false) \
-  CASE(utf32<2>({0x7fffffffu, 0xe000u}) == false) \
-  CASE(utf32<1>({0x10ffffu}) == true) \
   CASE(utf32<2>({0xd7ffu, 0x80000000u}) == false) \
-  CASE(utf32<1>({0x0u}) == true) \
-  CASE(utf32<2>({0xffffffffu, 0x7fffffffu}) == false) \
   CASE(utf32<2>({0x10ffffu, 0xdfffu}) == false) \
-  CASE(utf32<2>({0xe000u, 0xdfffu}) == false) \
-  CASE(utf32<2>({0x7fffffffu, 0x7fffffffu}) == false) \
-  CASE(utf32<1>({0x7fffffffu}) == false) \
+  CASE(utf32<3>({0xdfffu, 0x10ffffu, 0xdfffu}) == false) \
+  CASE(utf32<2>({0xe000u, 0x110000u}) == false) \
+  CASE(utf32<1>({0x110000u}) == false) \
+  CASE(utf32<2>({0x10ffffu, 0x41u}) == true) \
   CASE(utf32<1>({0xd7ffu}) == true) \
-  CASE(utf32<2>({0xe000u, 0xe000u}) == true) \
-  CASE(utf32<3>({0x41u, 0x110000u, 0xdfffu}) == false) \
+  CASE(utf32<1>({0xd7ffu}) == true) \
+  CASE(utf32<1>({0x0u}) == true) \
+  CASE(utf32<1>({0xdfffu}) == false) \
+  CASE(utf32<1>({0x110000u}) == false) \
+  CASE(utf32<1>({0x10ffffu}) == true) \
+  CASE(utf32<3>({0xd7ffu, 0x0u, 0x41u}) == true) \
+  CASE(utf32<2>({0x80000000u, 0x0u}) == false) \
+  CASE(utf32<3>({0xd800u, 0x7fffffffu, 0x10ffffu}) == false) \
+  CASE(utf32<2>({0x0u, 0xffffffffu}) == false) \
+  CASE(utf32<1>({0x7fffffffu}) == false) \
+  CASE(utf32<3>({0x10ffffu, 0xffffffffu, 0x41u}) == false) \
+  CASE(utf32<2>({0xffffffffu, 0xdfffu}) == false) \
+  CASE(utf32<1>({0x110000u}) == false) \
+  CASE(utf32<3>({0x0u, 0xd800u, 0xffffffffu}) == false) \
+  CASE(utf32<3>({0x41u, 0x10ffffu, 0x41u}) == true) \
+  CASE(utf32<3>({0x110000u, 0xdfffu, 0xffffffffu}) == false) \
+  CASE(utf32<3>({0x110000u, 0x10ffffu, 0x41u}) == false) \
+  CASE(utf32<3>({0x110000u, 0x41u, 0xd7ffu}) == false) \
+  CASE(utf32<2>({0x80000000u, 0xd800u}) == false) \
+  CASE(utf32<1>({0x7fffffffu}) == false) \
+  CASE(utf32<2>({0x10ffffu, 0x7fffffffu}) == false) \
+  CASE(utf32<2>({0x110000u, 0xffffffffu}) == false) \
+  CASE(utf32<3>({0xd800u, 0x80000000u, 0xe000u}) == false) \
+  CASE(utf32<2>({0x41u, 0x0u}) == true) \
+  CASE(utf32<3>({0xffffffffu, 0xe000u, 0xdfffu}) == false) \
+  CASE(utf32<1>({0x7fffffffu}) == false) \
+  CASE(utf32<3>({0x110000u, 0xdfffu, 0x41u}) == false) \
+  CASE(utf32<1>({0x7fffffffu}) == false) \
+  CASE(utf32<2>({0xdfffu, 0xd800u}) == false) \
+  CASE(utf32<2>({0xd7ffu, 0xd7ffu}) == true) \
+  CASE(utf32<2>({0xd800u, 0x10ffffu}) == false) \
+  CASE(utf32<3>({0xffffffffu, 0x80000000u, 0x0u}) == false) \
+  CASE(utf32<3>({0x80000000u, 0x7fffffffu, 0xd7ffu}) == false) \
+  CASE(utf32<2>({0xdfffu, 0xdfffu}) == false) \
+  CASE(utf32<2>({0xdfffu, 0xdfffu}) == false) \
+  CASE(utf32<2>({0xd800u, 0x110000u}) == false) \
+  CASE(utf32<2>({0x80000000u, 0x110000u}) == false) \
+  CASE(utf32<1>({0xe000u}) == true) \
+  CASE(utf32<1>({0x80000000u}) == false) \
+  CASE(utf32<1>({0x80000000u}) == false) \
+  CASE(utf32<3>({0x110000u, 0x7fffffffu, 0xd7ffu}) == false) \
+  CASE(utf32<1>({0x7fffffffu}) == false) \
+  CASE(utf32<2>({0x7fffffffu, 0xd7ffu}) == false) \
+  CASE(utf32<3>({0xd800u, 0xe000u, 0x80000000u}) == false) \
+  CASE(utf32<2>({0x110000u, 0xe000u}) == false) \
+  CASE(utf32<1>({0xd7ffu}) == true) \
+  CASE(utf32<1>({0xdfffu}) == false) \
+  CASE(utf32<1>({0x41u}) == true) \
+  CASE(utf32<3>({0x7fffffffu, 0x0u, 0x80000000u}) == false) \
+  CASE(utf32<1>({0xffffffffu}) == false) \
 
 UTF32(IN_A_CONSTANT_EXPRESSION)
 static int run_utf32() {
@@ -448,117 +674,117 @@ static int run_utf32() {
   CASE(parsed<unsigned>("99999999999999999999999999x", 2, 0u)) \
   CASE(parsed<long long>("00000000000000000000000000001", 0, 1LL)) \
   CASE(parsed<unsigned char>("-00000000000000000000000000001", 2, 0)) \
-  CASE(parsed<short>("-9223372036854775806", 3, 0)) \
-  CASE(parsed<int>(" 3-", 2, 0)) \
-  CASE(parsed<unsigned>("-9223372036854775808", 2, 0u)) \
-  CASE(parsed<long long>("32784", 0, 32784LL)) \
-  CASE(parsed<unsigned char>("90 18+", 2, 0)) \
-  CASE(parsed<short>("104", 0, 104)) \
-  CASE(parsed<int>("+x", 2, 0)) \
-  CASE(parsed<unsigned>("+9223372036854775807", 3, 0u)) \
-  CASE(parsed<long long>("4294967295", 0, 4294967295LL)) \
-  CASE(parsed<unsigned char>("630", 3, 0)) \
-  CASE(parsed<short>("8716", 0, 8716)) \
-  CASE(parsed<int>(" 9960", 2, 0)) \
-  CASE(parsed<unsigned>("+9223372036854775810", 3, 0u)) \
-  CASE(parsed<long long>("5 8+98", 2, 0LL)) \
-  CASE(parsed<unsigned char>("+2147483648", 3, 0)) \
-  CASE(parsed<short>("+2147483647", 3, 0)) \
-  CASE(parsed<int>("-2147483645", 0, -2147483645)) \
-  CASE(parsed<unsigned>(" 567", 2, 0u)) \
-  CASE(parsed<long long>("5262", 0, 5262LL)) \
-  CASE(parsed<unsigned char>("2147483646", 3, 0)) \
-  CASE(parsed<short>("-6-", 2, 0)) \
-  CASE(parsed<int>("-248", 0, -248)) \
-  CASE(parsed<unsigned>("9223372036854775806", 3, 0u)) \
-  CASE(parsed<long long>("8", 0, 8LL)) \
-  CASE(parsed<unsigned char>("+990204026722927936782", 3, 0)) \
-  CASE(parsed<short>("+42", 0, 42)) \
-  CASE(parsed<int>("11428", 0, 11428)) \
-  CASE(parsed<unsigned>("20344165545183596828", 3, 0u)) \
-  CASE(parsed<long long>("408+74", 2, 0LL)) \
-  CASE(parsed<unsigned char>("3", 0, 3)) \
-  CASE(parsed<short>("-2147483646", 3, 0)) \
-  CASE(parsed<int>("-2147483646", 0, -2147483646)) \
+  CASE(parsed<short>("257", 0, 257)) \
+  CASE(parsed<int>("-71", 0, -71)) \
+  CASE(parsed<unsigned>("153", 0, 153u)) \
+  CASE(parsed<long long>("+832173431200014932166", 3, 0LL)) \
+  CASE(parsed<unsigned char>("9x", 2, 0)) \
+  CASE(parsed<short>("2147483648", 3, 0)) \
+  CASE(parsed<int>("482098", 0, 482098)) \
   CASE(parsed<unsigned>("9223372036854775805", 3, 0u)) \
-  CASE(parsed<long long>("-416215225720523117837", 3, 0LL)) \
-  CASE(parsed<unsigned char>("257", 3, 0)) \
-  CASE(parsed<short>("-71", 0, -71)) \
-  CASE(parsed<int>("153", 0, 153)) \
-  CASE(parsed<unsigned>("+832173431200014932166", 3, 0u)) \
-  CASE(parsed<long long>("9x", 2, 0LL)) \
-  CASE(parsed<unsigned char>("2147483648", 3, 0)) \
-  CASE(parsed<short>("482098", 3, 0)) \
-  CASE(parsed<int>("9223372036854775805", 3, 0)) \
+  CASE(parsed<long long>("4294967295", 0, 4294967295LL)) \
+  CASE(parsed<unsigned char>("19", 0, 19)) \
+  CASE(parsed<short>("4294967295", 3, 0)) \
+  CASE(parsed<int>("9223372036854775810", 3, 0)) \
+  CASE(parsed<unsigned>("26-817", 2, 0u)) \
+  CASE(parsed<long long>("+216", 0, 216LL)) \
+  CASE(parsed<unsigned char>("9223372036854775806", 3, 0)) \
+  CASE(parsed<short>("5 7x-3", 2, 0)) \
+  CASE(parsed<int>("3185x", 2, 0)) \
   CASE(parsed<unsigned>("4294967295", 0, 4294967295u)) \
-  CASE(parsed<long long>("19", 0, 19LL)) \
-  CASE(parsed<unsigned char>("4294967295", 3, 0)) \
-  CASE(parsed<short>("9223372036854775810", 3, 0)) \
-  CASE(parsed<int>("26-817", 2, 0)) \
-  CASE(parsed<unsigned>("+216", 0, 216u)) \
-  CASE(parsed<long long>("9223372036854775806", 0, 9223372036854775806LL)) \
-  CASE(parsed<unsigned char>("5 7x-3", 2, 0)) \
-  CASE(parsed<short>("3185x", 2, 0)) \
-  CASE(parsed<int>("4294967295", 3, 0)) \
-  CASE(parsed<unsigned>("-174", 2, 0u)) \
-  CASE(parsed<long long>("809709075854088786740", 3, 0LL)) \
-  CASE(parsed<unsigned char>("245", 0, 245)) \
-  CASE(parsed<short>("-4294967296", 3, 0)) \
-  CASE(parsed<int>("+16412", 0, 16412)) \
-  CASE(parsed<unsigned>("+4294967294", 0, 4294967294u)) \
-  CASE(parsed<long long>("- 38-6", 2, 0LL)) \
-  CASE(parsed<unsigned char>(" 362+", 2, 0)) \
-  CASE(parsed<short>("4294967296", 3, 0)) \
-  CASE(parsed<int>("4294967297", 3, 0)) \
-  CASE(parsed<unsigned>("9", 0, 9u)) \
-  CASE(parsed<long long>("181+", 2, 0LL)) \
-  CASE(parsed<unsigned char>("8", 0, 8)) \
-  CASE(parsed<short>("9223372036854775810", 3, 0)) \
-  CASE(parsed<int>(" 682-", 2, 0)) \
-  CASE(parsed<unsigned>("+64932", 0, 64932u)) \
-  CASE(parsed<long long>("1-552", 2, 0LL)) \
-  CASE(parsed<unsigned char>("-50366", 2, 0)) \
+  CASE(parsed<long long>("-174", 0, -174LL)) \
+  CASE(parsed<unsigned char>("809709075854088786740", 3, 0)) \
+  CASE(parsed<short>("245", 0, 245)) \
+  CASE(parsed<int>("-4294967296", 3, 0)) \
+  CASE(parsed<unsigned>("+16412", 0, 16412u)) \
+  CASE(parsed<long long>("+4294967294", 0, 4294967294LL)) \
+  CASE(parsed<unsigned char>("- 38-6", 2, 0)) \
+  CASE(parsed<short>(" 362+", 2, 0)) \
+  CASE(parsed<int>("4294967296", 3, 0)) \
+  CASE(parsed<unsigned>("4294967297", 3, 0u)) \
+  CASE(parsed<long long>("9", 0, 9LL)) \
+  CASE(parsed<unsigned char>("181+", 2, 0)) \
+  CASE(parsed<short>("8", 0, 8)) \
+  CASE(parsed<int>("9223372036854775810", 3, 0)) \
+  CASE(parsed<unsigned>(" 682-", 2, 0u)) \
+  CASE(parsed<long long>("+64932", 0, 64932LL)) \
+  CASE(parsed<unsigned char>("1-552", 2, 0)) \
+  CASE(parsed<short>("-50366", 3, 0)) \
+  CASE(parsed<int>("4294967294", 3, 0)) \
+  CASE(parsed<unsigned>("+", 2, 0u)) \
+  CASE(parsed<long long>(" +", 2, 0LL)) \
+  CASE(parsed<unsigned char>("+54690", 3, 0)) \
+  CASE(parsed<short>("43", 0, 43)) \
+  CASE(parsed<int>("5-x2", 2, 0)) \
+  CASE(parsed<unsigned>("64503", 0, 64503u)) \
+  CASE(parsed<long long>("4", 0, 4LL)) \
+  CASE(parsed<unsigned char>("9195 ", 2, 0)) \
   CASE(parsed<short>("4294967294", 3, 0)) \
-  CASE(parsed<int>("+", 2, 0)) \
-  CASE(parsed<unsigned>(" +", 2, 0u)) \
-  CASE(parsed<long long>("+54690", 0, 54690LL)) \
-  CASE(parsed<unsigned char>("43", 0, 43)) \
-  CASE(parsed<short>("5-x2", 2, 0)) \
-  CASE(parsed<int>("64503", 0, 64503)) \
-  CASE(parsed<unsigned>("4", 0, 4u)) \
-  CASE(parsed<long long>("9195 ", 2, 0LL)) \
-  CASE(parsed<unsigned char>("4294967294", 3, 0)) \
-  CASE(parsed<short>("-3", 0, -3)) \
-  CASE(parsed<int>("+27810", 0, 27810)) \
-  CASE(parsed<unsigned>("6+789", 2, 0u)) \
-  CASE(parsed<long long>("4294967296", 0, 4294967296LL)) \
-  CASE(parsed<unsigned char>("24464", 3, 0)) \
-  CASE(parsed<short>("-4294967298", 3, 0)) \
-  CASE(parsed<int>("2147483649", 3, 0)) \
-  CASE(parsed<unsigned>("  150", 2, 0u)) \
-  CASE(parsed<long long>("2147483648", 0, 2147483648LL)) \
-  CASE(parsed<unsigned char>("62541", 3, 0)) \
-  CASE(parsed<short>("-9223372036854775809", 3, 0)) \
-  CASE(parsed<int>("9223372036854775805", 3, 0)) \
-  CASE(parsed<unsigned>("02553", 0, 2553u)) \
-  CASE(parsed<long long>("9223372036854775808", 3, 0LL)) \
-  CASE(parsed<unsigned char>("126", 0, 126)) \
-  CASE(parsed<short>("-2147483645", 3, 0)) \
-  CASE(parsed<int>("207x5", 2, 0)) \
-  CASE(parsed<unsigned>("0", 0, 0u)) \
-  CASE(parsed<long long>("-280", 0, -280LL)) \
-  CASE(parsed<unsigned char>("++x862", 2, 0)) \
-  CASE(parsed<short>("31", 0, 31)) \
-  CASE(parsed<int>("9223372036854775807", 3, 0)) \
-  CASE(parsed<unsigned>("+0", 0, 0u)) \
-  CASE(parsed<long long>("+9223372036854775805", 0, 9223372036854775805LL)) \
-  CASE(parsed<unsigned char>("+9223372036854775807", 3, 0)) \
-  CASE(parsed<short>("-297", 0, -297)) \
-  CASE(parsed<int>("+9x6x", 2, 0)) \
-  CASE(parsed<unsigned>("51+", 2, 0u)) \
-  CASE(parsed<long long>("+9223372036854775810", 3, 0LL)) \
-  CASE(parsed<unsigned char>("-2147483649", 2, 0)) \
-  CASE(parsed<short>("791835782417689024406", 3, 0)) \
+  CASE(parsed<int>("-3", 0, -3)) \
+  CASE(parsed<unsigned>("+27810", 0, 27810u)) \
+  CASE(parsed<long long>("6+789", 2, 0LL)) \
+  CASE(parsed<unsigned char>("4294967296", 3, 0)) \
+  CASE(parsed<short>("24464", 0, 24464)) \
+  CASE(parsed<int>("-4294967298", 3, 0)) \
+  CASE(parsed<unsigned>("2147483649", 0, 2147483649u)) \
+  CASE(parsed<long long>("  150", 2, 0LL)) \
+  CASE(parsed<unsigned char>("2147483648", 3, 0)) \
+  CASE(parsed<short>("62541", 3, 0)) \
+  CASE(parsed<int>("-9223372036854775809", 3, 0)) \
+  CASE(parsed<unsigned>("9223372036854775805", 3, 0u)) \
+  CASE(parsed<long long>("02553", 0, 2553LL)) \
+  CASE(parsed<unsigned char>("9223372036854775808", 3, 0)) \
+  CASE(parsed<short>("126", 0, 126)) \
+  CASE(parsed<int>("-2147483645", 0, -2147483645)) \
+  CASE(parsed<unsigned>("207x5", 2, 0u)) \
+  CASE(parsed<long long>("0", 0, 0LL)) \
+  CASE(parsed<unsigned char>("-280", 2, 0)) \
+  CASE(parsed<short>("++x862", 2, 0)) \
+  CASE(parsed<int>("31", 0, 31)) \
+  CASE(parsed<unsigned>("9223372036854775807", 3, 0u)) \
+  CASE(parsed<long long>("+0", 0, 0LL)) \
+  CASE(parsed<unsigned char>("+9223372036854775805", 3, 0)) \
+  CASE(parsed<short>("+9223372036854775807", 3, 0)) \
+  CASE(parsed<int>("-297", 0, -297)) \
+  CASE(parsed<unsigned>("+9x6x", 2, 0u)) \
+  CASE(parsed<long long>("51+", 2, 0LL)) \
+  CASE(parsed<unsigned char>("+9223372036854775810", 3, 0)) \
+  CASE(parsed<short>("-2147483649", 3, 0)) \
+  CASE(parsed<int>("791835782417689024406", 3, 0)) \
+  CASE(parsed<unsigned>("6x", 2, 0u)) \
+  CASE(parsed<long long>("182", 0, 182LL)) \
+  CASE(parsed<unsigned char>("-27336", 2, 0)) \
+  CASE(parsed<short>("695", 0, 695)) \
+  CASE(parsed<int>("47944", 0, 47944)) \
+  CASE(parsed<unsigned>("31556", 0, 31556u)) \
+  CASE(parsed<long long>("4--50-", 2, 0LL)) \
+  CASE(parsed<unsigned char>("772", 3, 0)) \
+  CASE(parsed<short>("5", 0, 5)) \
+  CASE(parsed<int>("-9223372036854775805", 3, 0)) \
+  CASE(parsed<unsigned>("0x4 ", 2, 0u)) \
+  CASE(parsed<long long>("+4294967297", 0, 4294967297LL)) \
+  CASE(parsed<unsigned char>("2147483649", 3, 0)) \
+  CASE(parsed<short>("3", 0, 3)) \
+  CASE(parsed<int>("2147483645", 0, 2147483645)) \
+  CASE(parsed<unsigned>("08373", 0, 8373u)) \
+  CASE(parsed<long long>("-2147483646", 0, -2147483646LL)) \
+  CASE(parsed<unsigned char>("24254", 3, 0)) \
+  CASE(parsed<short>("41138", 3, 0)) \
+  CASE(parsed<int>("-549592277283873372834", 3, 0)) \
+  CASE(parsed<unsigned>("2147483650", 0, 2147483650u)) \
+  CASE(parsed<long long>("6x3-0", 2, 0LL)) \
+  CASE(parsed<unsigned char>("55", 0, 55)) \
+  CASE(parsed<short>("+4294967294", 3, 0)) \
+  CASE(parsed<int>("45 x5", 2, 0)) \
+  CASE(parsed<unsigned>("-2147483648", 2, 0u)) \
+  CASE(parsed<long long>("19594", 0, 19594LL)) \
+  CASE(parsed<unsigned char>("-2147483650", 2, 0)) \
+  CASE(parsed<short>("153400221844427796521", 3, 0)) \
+  CASE(parsed<int>("9223372036854775810", 3, 0)) \
+  CASE(parsed<unsigned>("55+126", 2, 0u)) \
+  CASE(parsed<long long>("-2147483646", 0, -2147483646LL)) \
+  CASE(parsed<unsigned char>("4-", 2, 0)) \
+  CASE(parsed<short>("17754", 0, 17754)) \
 
 PARSE(IN_A_CONSTANT_EXPRESSION)
 static int run_parse() {
@@ -577,22 +803,10 @@ static int run_parse() {
   CASE(sorts<4>({0, 0, 0, 0}, {0, 0, 0, 0})) \
   CASE(sorts<3>({2147483647, (-2147483647 - 1), 0}, {(-2147483647 - 1), 0, 2147483647})) \
   CASE(sorts<5>({5, 5, 1, 5, 1}, {1, 1, 5, 5, 5})) \
-  CASE(sorts<12>({2147483647, -8, 2, -1, 0, (-2147483647 - 1), 9, -3, 1, (-2147483647 - 1), (-2147483647 - 1), -945}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -945, -8, -3, -1, 0, 1, 2, 9, 2147483647})) \
-  CASE(sorts<14>({(-2147483647 - 1), 2147483647, 2147483647, 925, 920, 264, 2147483647, -570, (-2147483647 - 1), (-2147483647 - 1), 19, (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -570, 19, 264, 920, 925, 2147483647, 2147483647, 2147483647})) \
-  CASE(sorts<11>({(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), 2147483647, 26, (-2147483647 - 1), -2, 53, -5, -7, -8}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -8, -7, -5, -2, 26, 53, 2147483647})) \
-  CASE(sorts<3>({-8, (-2147483647 - 1), -9}, {(-2147483647 - 1), -9, -8})) \
-  CASE(sorts<10>({-40, (-2147483647 - 1), -626, 3, 2147483647, (-2147483647 - 1), 4, 9, -553, -4}, {(-2147483647 - 1), (-2147483647 - 1), -626, -553, -40, -4, 3, 4, 9, 2147483647})) \
-  CASE(sorts<2>({798, 2147483647}, {798, 2147483647})) \
-  CASE(sorts<4>({(-2147483647 - 1), 2, -590, -4}, {(-2147483647 - 1), -590, -4, 2})) \
-  CASE(sorts<5>({-8, 950, (-2147483647 - 1), -135, (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), -135, -8, 950})) \
-  CASE(sorts<14>({(-2147483647 - 1), 2147483647, 2147483647, 2147483647, 865, -6, (-2147483647 - 1), (-2147483647 - 1), 2147483647, (-2147483647 - 1), 2147483647, (-2147483647 - 1), -381, 160}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -381, -6, 160, 865, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647})) \
-  CASE(sorts<10>({2147483647, -724, (-2147483647 - 1), (-2147483647 - 1), 2147483647, 2147483647, (-2147483647 - 1), 5, (-2147483647 - 1), 403}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -724, 5, 403, 2147483647, 2147483647, 2147483647})) \
-  CASE(sorts<9>({8, (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), 1, 2147483647, -446, (-2147483647 - 1), 2147483647}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -446, 1, 8, 2147483647, 2147483647})) \
-  CASE(sorts<5>({2, (-2147483647 - 1), -987, 998, (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), -987, 2, 998})) \
-  CASE(sorts<4>({-4, 2147483647, 2147483647, (-2147483647 - 1)}, {(-2147483647 - 1), -4, 2147483647, 2147483647})) \
-  CASE(sorts<5>({4, -580, -727, 2147483647, 2}, {-727, -580, 2, 4, 2147483647})) \
-  CASE(sorts<14>({-832, 2147483647, (-2147483647 - 1), -4, 2147483647, 8, (-2147483647 - 1), -5, (-2147483647 - 1), 1, 2147483647, -7, -961, (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -961, -832, -7, -5, -4, 1, 8, 2147483647, 2147483647, 2147483647})) \
-  CASE(sorts<6>({(-2147483647 - 1), 6, (-2147483647 - 1), 2147483647, 898, 2147483647}, {(-2147483647 - 1), (-2147483647 - 1), 6, 898, 2147483647, 2147483647})) \
+  CASE(sorts<5>({2147483647, 2147483647, (-2147483647 - 1), -3, -580}, {(-2147483647 - 1), -580, -3, 2147483647, 2147483647})) \
+  CASE(sorts<14>({-727, 2147483647, 2, -832, 2147483647, (-2147483647 - 1), -4, 2147483647, 8, (-2147483647 - 1), -5, (-2147483647 - 1), 1, 2147483647}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -832, -727, -5, -4, 1, 2, 8, 2147483647, 2147483647, 2147483647, 2147483647})) \
+  CASE(sorts<3>({(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1)})) \
+  CASE(sorts<6>({2147483647, 4, (-2147483647 - 1), 2147483647, 898, 2147483647}, {(-2147483647 - 1), 4, 898, 2147483647, 2147483647, 2147483647})) \
   CASE(sorts<11>({(-2147483647 - 1), -340, 2147483647, 69, -80, 988, 495, -7, 2147483647, (-2147483647 - 1), 628}, {(-2147483647 - 1), (-2147483647 - 1), -340, -80, -7, 69, 495, 628, 988, 2147483647, 2147483647})) \
   CASE(sorts<11>({6, 2147483647, (-2147483647 - 1), (-2147483647 - 1), -104, 8, (-2147483647 - 1), -670, 5, (-2147483647 - 1), 2147483647}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -670, -104, 5, 6, 8, 2147483647, 2147483647})) \
   CASE(sorts<9>({179, -91, 2147483647, (-2147483647 - 1), -717, -731, -369, 2147483647, (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), -731, -717, -369, -91, 179, 2147483647, 2147483647})) \
@@ -642,6 +856,18 @@ static int run_parse() {
   CASE(sorts<6>({(-2147483647 - 1), 2147483647, 2147483647, -551, -6, -4}, {(-2147483647 - 1), -551, -6, -4, 2147483647, 2147483647})) \
   CASE(sorts<9>({2147483647, (-2147483647 - 1), 2147483647, 2147483647, (-2147483647 - 1), 2147483647, -831, (-2147483647 - 1), 2147483647}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -831, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647})) \
   CASE(sorts<11>({-618, (-2147483647 - 1), (-2147483647 - 1), 848, -5, 2147483647, -266, -388, 2147483647, (-2147483647 - 1), -8}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -618, -388, -266, -8, -5, 848, 2147483647, 2147483647})) \
+  CASE(sorts<2>({-491, 2147483647}, {-491, 2147483647})) \
+  CASE(sorts<9>({(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -7, 2147483647, -4, -951, 2147483647, (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -951, -7, -4, 2147483647, 2147483647})) \
+  CASE(sorts<13>({2147483647, 2147483647, 5, 1, 3, 0, 5, 2147483647, 2147483647, 2147483647, -6, 2147483647, 2147483647}, {-6, 0, 1, 3, 5, 5, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647})) \
+  CASE(sorts<13>({(-2147483647 - 1), 2147483647, 2147483647, (-2147483647 - 1), 2147483647, 2147483647, -337, -195, 7, 2147483647, 2147483647, (-2147483647 - 1), (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), (-2147483647 - 1), -337, -195, 7, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647, 2147483647})) \
+  CASE(sorts<8>({(-2147483647 - 1), -9, -42, -507, -8, -6, -8, 2147483647}, {(-2147483647 - 1), -507, -42, -9, -8, -8, -6, 2147483647})) \
+  CASE(sorts<4>({2, 996, 2147483647, 2147483647}, {2, 996, 2147483647, 2147483647})) \
+  CASE(sorts<10>({368, 1, -8, 9, 5, (-2147483647 - 1), (-2147483647 - 1), 5, -374, 7}, {(-2147483647 - 1), (-2147483647 - 1), -374, -8, 1, 5, 5, 7, 9, 368})) \
+  CASE(sorts<7>({2147483647, -5, -484, 888, 8, 2147483647, 313}, {-484, -5, 8, 313, 888, 2147483647, 2147483647})) \
+  CASE(sorts<8>({2147483647, -6, (-2147483647 - 1), 1000, 712, (-2147483647 - 1), 7, 2147483647}, {(-2147483647 - 1), (-2147483647 - 1), -6, 7, 712, 1000, 2147483647, 2147483647})) \
+  CASE(sorts<3>({(-2147483647 - 1), -6, -171}, {(-2147483647 - 1), -171, -6})) \
+  CASE(sorts<3>({685, (-2147483647 - 1), (-2147483647 - 1)}, {(-2147483647 - 1), (-2147483647 - 1), 685})) \
+  CASE(sorts<7>({160, (-2147483647 - 1), 6, -966, -469, (-2147483647 - 1), 541}, {(-2147483647 - 1), (-2147483647 - 1), -966, -469, 6, 160, 541})) \
 
 SORT(IN_A_CONSTANT_EXPRESSION)
 static int run_sort() {
@@ -732,75 +958,75 @@ static int run_sort() {
   CASE(checked_add(-2147483647, (-2147483647 - 1), false, 0)) \
   CASE(checked_sub(-2147483647, 2147483646, false, 0)) \
   CASE(checked_mul(-2147483647, -2147483647, false, 0)) \
-  CASE(checked_add(2147483646, (-2147483647 - 1), true, -2)) \
-  CASE(checked_sub(-65536, -2147483647, true, 2147418111)) \
-  CASE(checked_mul(1543029113, -1, true, -1543029113)) \
-  CASE(checked_add(2147483647, 0, true, 2147483647)) \
-  CASE(checked_sub(2147483647, (-2147483647 - 1), false, 0)) \
-  CASE(checked_mul(-46341, -2147483647, false, 0)) \
-  CASE(checked_add(-46341, -46341, true, -92682)) \
-  CASE(checked_sub(-1, 46341, true, -46342)) \
-  CASE(checked_mul(-46341, 1, true, -46341)) \
-  CASE(checked_add(0, -65536, true, -65536)) \
-  CASE(checked_sub(-46341, 1, true, -46342)) \
-  CASE(checked_mul(2, -46341, true, -92682)) \
-  CASE(checked_add(0, 65536, true, 65536)) \
-  CASE(checked_sub(-46341, 1, true, -46342)) \
-  CASE(checked_mul(624261313, 46340, false, 0)) \
-  CASE(checked_add(-46341, 65536, true, 19195)) \
-  CASE(checked_sub(46341, -65536, true, 111877)) \
-  CASE(checked_mul(-1, -46341, true, 46341)) \
-  CASE(checked_add(-1028654287, 1, true, -1028654286)) \
-  CASE(checked_sub(2147483647, -2147483647, false, 0)) \
-  CASE(checked_mul(2, 0, true, 0)) \
-  CASE(checked_add(2, -2, true, 0)) \
-  CASE(checked_sub(2147483646, 2147483646, true, 0)) \
-  CASE(checked_mul(2, 1, true, 2)) \
-  CASE(checked_add(-2147483647, -2, false, 0)) \
-  CASE(checked_sub(2, -46341, true, 46343)) \
-  CASE(checked_mul(2147483647, 40588, false, 0)) \
-  CASE(checked_add(-46341, 2147483647, true, 2147437306)) \
-  CASE(checked_sub(1, 46340, true, -46339)) \
-  CASE(checked_mul(-1, 1, true, -1)) \
+  CASE(checked_add(46341, 65536, true, 111877)) \
+  CASE(checked_sub(-46341, -2147483647, true, 2147437306)) \
+  CASE(checked_mul(-1, 2147483646, true, -2147483646)) \
+  CASE(checked_add(-46340, 0, true, -46340)) \
+  CASE(checked_sub(2147483646, -65536, false, 0)) \
+  CASE(checked_mul(65536, 0, true, 0)) \
+  CASE(checked_add(-2, (-2147483647 - 1), false, 0)) \
+  CASE(checked_sub(1862267336, 65536, true, 1862201800)) \
+  CASE(checked_mul(46340, 1, true, 46340)) \
   CASE(checked_add(46340, -2147483647, true, -2147437307)) \
-  CASE(checked_sub(2, 2147483646, true, -2147483644)) \
-  CASE(checked_mul(-65536, 65536, false, 0)) \
-  CASE(checked_add(2, -2147483647, true, -2147483645)) \
-  CASE(checked_sub(-2, 2147483646, true, (-2147483647 - 1))) \
-  CASE(checked_mul(-2115549980, -2, false, 0)) \
-  CASE(checked_add(-65536, -2147483647, false, 0)) \
-  CASE(checked_sub((-2147483647 - 1), 2147483646, false, 0)) \
-  CASE(checked_mul(-46340, 0, true, 0)) \
-  CASE(checked_add(-2, 12125, true, 12123)) \
-  CASE(checked_sub(2147483646, 65536, true, 2147418110)) \
-  CASE(checked_mul(2, -65536, true, -131072)) \
-  CASE(checked_add(2147483647, -2147483647, true, 0)) \
-  CASE(checked_sub(-46340, -2147483647, true, 2147437307)) \
-  CASE(checked_mul(2147483646, -32562, false, 0)) \
-  CASE(checked_add(0, (-2147483647 - 1), true, (-2147483647 - 1))) \
-  CASE(checked_sub(-1, -46340, true, 46339)) \
-  CASE(checked_mul(0, 46341, true, 0)) \
-  CASE(checked_add(65536, -2147483647, true, -2147418111)) \
-  CASE(checked_sub(-2147483647, -1, true, -2147483646)) \
-  CASE(checked_mul(-269373077, 46340, false, 0)) \
-  CASE(checked_add(2, 1, true, 3)) \
-  CASE(checked_sub(-65536, 65536, true, -131072)) \
-  CASE(checked_mul(-46341, (-2147483647 - 1), false, 0)) \
-  CASE(checked_add(1862267336, 65536, true, 1862332872)) \
-  CASE(checked_sub(46340, 1, true, 46339)) \
+  CASE(checked_sub(61379841, 65536, true, 61314305)) \
+  CASE(checked_mul(-2147483647, 46340, false, 0)) \
+  CASE(checked_add(46340, 2147483647, false, 0)) \
+  CASE(checked_sub(46341, -2147483647, false, 0)) \
+  CASE(checked_mul(744543622, 2147483647, false, 0)) \
+  CASE(checked_add(-1, (-2147483647 - 1), false, 0)) \
+  CASE(checked_sub(46340, 65536, true, -19196)) \
+  CASE(checked_mul(46341, 0, true, 0)) \
+  CASE(checked_add(-46340, 65536, true, 19196)) \
+  CASE(checked_sub(46341, -65536, true, 111877)) \
+  CASE(checked_mul(-2147483647, (-2147483647 - 1), false, 0)) \
+  CASE(checked_add(2147483647, 1, false, 0)) \
+  CASE(checked_sub(2, 46340, true, -46338)) \
+  CASE(checked_mul(2147483646, 65536, false, 0)) \
+  CASE(checked_add(-46341, 2147483647, true, 2147437306)) \
+  CASE(checked_sub(-46341, -2147483647, true, 2147437306)) \
   CASE(checked_mul(46340, -2147483647, false, 0)) \
-  CASE(checked_add(61379841, 65536, true, 61445377)) \
-  CASE(checked_sub(-2147483647, 46340, false, 0)) \
-  CASE(checked_mul(46340, 2147483647, false, 0)) \
-  CASE(checked_add(46341, -2147483647, true, -2147437306)) \
-  CASE(checked_sub(744543622, 2147483647, true, -1402940025)) \
-  CASE(checked_mul(-1, (-2147483647 - 1), false, 0)) \
-  CASE(checked_add(46340, 65536, true, 111876)) \
-  CASE(checked_sub(46341, 0, true, 46341)) \
-  CASE(checked_mul(-46340, 65536, false, 0)) \
-  CASE(checked_add(46341, -65536, true, -19195)) \
-  CASE(checked_sub(-2147483647, (-2147483647 - 1), true, 1)) \
+  CASE(checked_add(2147483647, -2147483647, true, 0)) \
+  CASE(checked_sub(65536, 2, true, 65534)) \
+  CASE(checked_mul(2147483647, (-2147483647 - 1), false, 0)) \
+  CASE(checked_add(-46341, 0, true, -46341)) \
+  CASE(checked_sub(-46341, 2, true, -46343)) \
+  CASE(checked_mul((-2147483647 - 1), 2147483647, false, 0)) \
+  CASE(checked_add(0, -46341, true, -46341)) \
+  CASE(checked_sub(0, 65536, true, -65536)) \
+  CASE(checked_mul(-46341, 65536, false, 0)) \
+  CASE(checked_add(2147483646, -65536, true, 2147418110)) \
+  CASE(checked_sub(-2147483647, 2147483646, false, 0)) \
+  CASE(checked_mul(-2147483647, -2, false, 0)) \
+  CASE(checked_add(-2147483647, 2147483646, true, -1)) \
+  CASE(checked_sub(2, -2147483647, false, 0)) \
   CASE(checked_mul(2147483647, 1, true, 2147483647)) \
+  CASE(checked_add(-46341, -2147483647, false, 0)) \
+  CASE(checked_sub(1, -2, true, 3)) \
+  CASE(checked_mul(65536, -46340, false, 0)) \
+  CASE(checked_add((-2147483647 - 1), -2147483647, false, 0)) \
+  CASE(checked_sub(-2, -46340, true, 46338)) \
+  CASE(checked_mul(1, -2147483647, true, -2147483647)) \
+  CASE(checked_add(-65536, 1, true, -65535)) \
+  CASE(checked_sub(0, 80346, true, -80346)) \
+  CASE(checked_mul(65536, -46340, false, 0)) \
+  CASE(checked_add((-2147483647 - 1), 65536, true, -2147418112)) \
+  CASE(checked_sub(46340, -1, true, 46341)) \
+  CASE(checked_mul(-46341, 65536, false, 0)) \
+  CASE(checked_add(2, -39919, true, -39917)) \
+  CASE(checked_sub(-2, 2, true, -4)) \
+  CASE(checked_mul(46341, -65536, false, 0)) \
+  CASE(checked_add(-46341, 65360, true, 19019)) \
+  CASE(checked_sub((-2147483647 - 1), 2147483646, false, 0)) \
+  CASE(checked_mul(2, 0, true, 0)) \
+  CASE(checked_add(46340, 1, true, 46341)) \
+  CASE(checked_sub(-2, -1, true, -1)) \
+  CASE(checked_mul(65536, -2, true, -131072)) \
+  CASE(checked_add(65536, -46341, true, 19195)) \
+  CASE(checked_sub(-1, 2147483646, true, -2147483647)) \
+  CASE(checked_mul(-2, (-2147483647 - 1), false, 0)) \
+  CASE(checked_add(-1, -2147483647, true, (-2147483647 - 1))) \
+  CASE(checked_sub(65536, 2147483646, true, -2147418110)) \
+  CASE(checked_mul(2, 65536, true, 131072)) \
 
 CHECKED(IN_A_CONSTANT_EXPRESSION)
 static int run_checked() {

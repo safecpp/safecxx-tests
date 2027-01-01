@@ -113,6 +113,9 @@ bash tools/sanitized-compiler.sh test       # the tests of constant expressions
 bash tools/sanitized-compiler.sh test borrow lifetime
 ```
 
+Give it the folder of the tests to run the whole suite, about 25 minutes:
+`bash tools/sanitized-compiler.sh test $PWD`.
+
 The other tests of constant expressions are ordinary ones:
 `array/slice-constexpr*.cpp`, `choice/match-constexpr*.cpp`,
 `std2/constexpr.cpp` and `std2/constexpr-panics.cpp`.

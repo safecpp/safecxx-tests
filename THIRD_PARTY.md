@@ -9,6 +9,7 @@ derived work and stays under those terms.
 | Tests | Translated from | Version | Licence of the original |
 |---|---|---|---|
 | `corpus/rust/` | The Rust compiler's UI tests (`tests/ui/borrowck`, `nll`, `moves`, `dropck`) in [rust-lang/rust](https://github.com/rust-lang/rust) | commit `90857fc` | MIT or Apache-2.0: [licenses/Rust-LICENSE-MIT](licenses/Rust-LICENSE-MIT), [licenses/Rust-LICENSE-APACHE](licenses/Rust-LICENSE-APACHE) |
+| `corpus/rust-const/` | The Rust compiler's UI tests of constant evaluation (`tests/ui/consts`) in rust-lang/rust | commit `90857fc` | MIT or Apache-2.0, as above |
 | `std2/rust/` | The Rust standard library's tests (`library/alloctests`, `library/coretests`, `library/std/tests`) in rust-lang/rust | commit `7814736` | MIT or Apache-2.0, as above |
 | `corpus/juliet/` | The NIST Juliet Test Suite for C/C++ | 1.3 | A work of the US government, in the public domain |
 

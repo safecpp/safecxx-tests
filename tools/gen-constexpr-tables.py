@@ -10,7 +10,8 @@ constant evaluator and the compiled code. The functions are the ones where a
 wrong answer matters most and is least likely to be noticed by eye:
 
 - whether code units are well-formed UTF-8, UTF-16 and UTF-32, against
-  Python's strict decoders;
+  Python's strict decoders, with the categories of a decoder stress test
+  for UTF-8 written out in full;
 - std2::parse of an integer, against a reading of its rules written here;
 - std2::sort, against sorted();
 - checked_add, checked_sub and checked_mul on int, against Python's integers.
@@ -74,10 +75,36 @@ def utf8_cases(rng, count):
         b"a\xc3\xa9b", b"\xc3\xa9\xc3", b"ab\x00cd", b"\x00",
         "\u00e9\u20ac\U0001f600".encode(), b"\xef\xbb\xbfabc",
     ]
+    # The categories of a decoder stress test, each written out in full:
+    # every continuation byte alone; every lead byte followed by a space;
+    # each length of sequence with its last byte missing; the bytes that
+    # never occur; the overlong forms of '/' and of U+0000 at every length;
+    # the highest overlong form of each length; the surrogates alone and in
+    # pairs; and the first and last code point of each length.
+    stress = [bytes([b]) for b in range(0x80, 0xC0)]
+    stress += [bytes([b, 0x20]) for b in range(0xC0, 0x100)]
+    stress += [b"\xc3", b"\xe2\x82", b"\xf0\x9f\x98", b"\xf8\x88\x80\x80",
+               b"\xfc\x84\x80\x80\x80", b"\xdf", b"\xef\xbf", b"\xf7\xbf\xbf",
+               b"\xfe", b"\xff", b"\xfe\xfe\xff\xff"]
+    stress += [b"\xc0\xaf", b"\xe0\x80\xaf", b"\xf0\x80\x80\xaf",
+               b"\xf8\x80\x80\x80\xaf", b"\xfc\x80\x80\x80\x80\xaf",
+               b"\xc0\x80", b"\xe0\x80\x80", b"\xf0\x80\x80\x80",
+               b"\xf8\x80\x80\x80\x80", b"\xfc\x80\x80\x80\x80\x80",
+               b"\xc1\xbf", b"\xe0\x9f\xbf", b"\xf0\x8f\xbf\xbf",
+               b"\xf8\x87\xbf\xbf\xbf", b"\xfc\x83\xbf\xbf\xbf\xbf"]
+    stress += [b"\xed\xa0\x80", b"\xed\xad\xbf", b"\xed\xae\x80", b"\xed\xaf\xbf",
+               b"\xed\xb0\x80", b"\xed\xbe\x80", b"\xed\xbf\xbf",
+               b"\xed\xa0\x80\xed\xb0\x80", b"\xed\xaf\xbf\xed\xbf\xbf"]
+    stress += [b"\x00", b"\xc2\x80", b"\xe0\xa0\x80", b"\xf0\x90\x80\x80",
+               b"\x7f", b"\xdf\xbf", b"\xef\xbf\xbf", b"\xf4\x8f\xbf\xbf",
+               b"\xef\xbf\xbe", b"\xef\xbf\xbd", b"\xee\x80\x80", b"\xf4\x90\x80\x80"]
+    fixed += stress
     pieces = [b"a", b"\x00", b"\x7f", b"\x80", b"\xbf", b"\xc2", b"\xc3\xa9",
               b"\xe0", b"\xe2\x82\xac", b"\xed", b"\xed\xa0", b"\xf0",
               b"\xf0\x9f\x98\x80", b"\xf4", b"\xf4\x90", b"\xff", b"\xa0"]
     out = list(fixed)
+    # The fixed cases are all kept; the count is of the random ones after.
+    count += len(fixed)
     while len(out) < count:
         if rng.random() < 0.5:
             data = b"".join(rng.choice(pieces) for _ in range(rng.randint(1, 4)))

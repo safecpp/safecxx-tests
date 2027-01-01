@@ -70,7 +70,7 @@ the tests, not of the compiler.
 | `choice/`, `tuple/`, `array/`, `interface/`, `member-pack/` | Choice types and `match`, tuples, arrays and slices, interfaces |
 | `panic/` | Bounds, overflow and the other run-time checks |
 | `std2/`, `std2-support/` | The `std2` library: `std2/unit/` are its unit tests, `std2/rust/` translations of the Rust standard library's tests |
-| `corpus/` | Memory-safety bugs from the Rust compiler's tests and from NIST Juliet, translated |
+| `corpus/` | Memory-safety bugs from the Rust compiler's tests and from NIST Juliet, translated; `corpus/rust-const/` holds the Rust compiler's tests of constant evaluation, translated |
 | `docs/`, `programs/`, `c-migration/` | The programs in the documentation, larger programs, and a C program taken to Safe C++ in stages |
 | `compat/`, `portability/` | Use with ordinary C++, with other compilers, and the check that code can be ported to Rust |
 | `fixit/`, `format/`, `tools/` | Fix-its, clang-format, clang-tidy, clangd and the migration scripts |
