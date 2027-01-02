@@ -365,6 +365,7 @@ void call_signum() safe {
   assert(signum(0) == 0);
   assert(signum(-42) == -1);
 }
+// end
 
 int main() {
   call_overflowing_add(); call_overflowing_sub(); call_overflowing_mul(); call_overflowing_neg(); call_overflowing_abs(); call_pow();
