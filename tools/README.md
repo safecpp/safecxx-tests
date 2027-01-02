@@ -135,6 +135,7 @@ The other tests of constant expressions are ordinary ones:
 | `fuzz-std2.sh` | Builds the drivers in `fuzz/`, which run a std2 container beside the `std` one on the same operations, with libFuzzer and the sanitizers, and runs each for a time | Project |
 | `std2-coverage.sh`, `std2-coverage-report.py` | Which lines and functions of std2 the test programs execute when they run | Project |
 | `std2-api-coverage.py` | The public std2 functions that no test calls by name | Project: reads std2 from the fork's sources |
+| `std2-guide-signatures.py` | Whether the signatures of the std2 guide show `constexpr` and `[[nodiscard]]` where the headers have them; `--write` adds the missing ones | Project: reads `spec/std2-guide/` |
 | `std2-module-clang.py` | Stands for the compiler in `lit --param std2=module` | Clone |
 | `build-libcxx.sh` | Builds libc++ from the fork with the fork, for `--param stdlib=libc++` | Project |
 
