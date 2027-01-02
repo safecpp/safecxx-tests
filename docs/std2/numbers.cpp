@@ -325,9 +325,9 @@ void call_overflowing_abs() safe {
 
 // example: pow
 void call_pow() safe {
-  assert(std2::pow(2, 10) == 1024);
-  assert(std2::pow(-3, 3) == -27);
-  assert(std2::pow(7, 0) == 1);
+  assert(pow(2, 10) == 1024);
+  assert(pow(-3, 3) == -27);
+  assert(pow(7, 0) == 1);
 }
 
 // example: checked_pow
